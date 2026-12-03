@@ -69,7 +69,7 @@ test('P15f exactly one read-only POST, only names, preserves dated evidence and 
  assert.equal(seen[0].options.redirect,'error');
  assert.deepEqual(JSON.parse(seen[0].options.body),valid);
  assert.equal(seen[0].options.headers['Content-Type'],'application/json');
- assert.equal(seen[0].options.headers['User-Agent'],'project-consulting-mcp/0.1.3');
+ assert.equal(seen[0].options.headers['User-Agent'],'project-consulting-mcp/0.1.5');
  assert.equal(Object.keys(seen[0].options.headers)
   .some(k=>/^(origin|sec-fetch-|authorization)/i.test(k)),false);
  assert.notEqual(result.isError,true);

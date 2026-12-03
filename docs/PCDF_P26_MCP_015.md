@@ -1,0 +1,5 @@
+# PCDF-P26 — MCP 0.1.5 candidate
+
+Base 39c228c283ff85def6217fb8115b753f3058dce5; published npm/Registry 0.1.4 per accepted Nov 25 receipts. New seventh offline project_consulting_discover tool returns static product routes, documentation, capability links, package version and negative evidence/consent/payment/file-access boundaries. Use index_capabilities for live flags. No new dependencies, backend or collection. Existing six tool contracts retained except User-Agent version. Fix stale 0.1.3 assertion in exact-compare test. Candidate README keeps installation of current published 0.1.4 clearly distinguished. Portal remains at 0.1.4 until actual publication.
+
+HostPro: pinned private source, existing Node24/npm; npm ci --ignore-scripts --no-audit --no-fund. Run new product-discovery tests and changed exact-compare/metadata/real stdio tests only. Pack exact inspected candidate and retain tgz/hash. Separate owner GO before merge, npm publication and Registry publication. Confirm public readback, then sync portal/README. P27 local billing-file audit separate. Tests NOT RUN; no deployment, publication, DB, CRON, collection, or payments.

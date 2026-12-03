@@ -6,9 +6,9 @@ import {Client} from '@modelcontextprotocol/client';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-test('real SDK v2 stdio starts and lists precisely six read-only tools in a source-only candidate; static guide makes no network calls',
+test('real SDK v2 stdio starts and lists precisely seven read-only tools in a source-only candidate; static guide makes no network calls',
  {timeout:20000},async()=>{
-  const client=new Client({name:'project-consulting-test',version:'0.1.4-next.0'});
+  const client=new Client({name:'project-consulting-test',version:'0.1.5-next.0'});
   const transport=new StdioClientTransport({
     command:process.execPath,args:['src/index.mjs'],cwd:root
   });
@@ -16,7 +16,7 @@ test('real SDK v2 stdio starts and lists precisely six read-only tools in a sour
     await client.connect(transport);
     const {tools}=await client.listTools();
     assert.deepEqual(tools.map(x=>x.name).sort(),[
-      'coster_export_guide','index_capabilities','index_compare_mcp_servers','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers'
+      'coster_export_guide','index_capabilities','index_compare_mcp_servers','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers','project_consulting_discover'
     ]);
     for(const t of tools){
       assert.equal(t.annotations?.readOnlyHint,true,'all phase A operations read-only');
@@ -24,6 +24,16 @@ test('real SDK v2 stdio starts and lists precisely six read-only tools in a sour
       assert.equal(t.outputSchema?.type,'object','every tool advertises an object output schema');
       assert.ok(t.outputSchema?.properties,'output fields must be machine-readable');
     }
+    const discoveryTool=tools.find(x=>x.name==='project_consulting_discover');
+    assert.equal(discoveryTool.annotations.openWorldHint,false);
+    const discovery=await client.callTool({name:'project_consulting_discover',arguments:{}});
+    assert.notEqual(discovery.isError,true);
+    assert.equal(discovery.structuredContent.packageVersion,'0.1.5');
+    assert.equal(discovery.structuredContent.liveAvailabilityChecked,false);
+    assert.deepEqual(discovery.structuredContent.products.map(p=>p.id),['coster','index']);
+    assert.deepEqual([...discovery.structuredContent.mcp.tools].sort(),tools.map(x=>x.name).sort());
+    assert.equal(discovery.structuredContent.mcp.localFileAudit,false);
+    assert.equal(discovery.structuredContent.mcp.researchConsentAuthority,false);
     const searchTool=tools.find(x=>x.name==='index_search_mcp_servers');
     assert.ok(searchTool.outputSchema.required.includes('taskSuccessVerified'));
     assert.ok(searchTool.outputSchema.required.includes('proof'));

@@ -4,7 +4,11 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.4**, published on November 25, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.4) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ramirkoz%2Fproject-consulting). Six read-only tools are available.
 
-## Tools in release 0.1.4
+## Release candidate 0.1.5 (not published yet)
+
+Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies. Until publication is confirmed, install the current published 0.1.4 below; test this candidate from pinned source.
+
+## Tools in published release 0.1.4
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
