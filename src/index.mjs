@@ -6,12 +6,13 @@ import {serveStdio} from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServers,installationMetadata} from './index-tools.mjs';
 import {exportGuide} from './coster-guide.mjs';
+import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.4'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.5'});
   server.registerTool('index_search_mcp_servers',{
     description:'Search dated MCP server metadata in Project Consulting Index. Listings are NOT proof of safety, uptime, or task success.',
     annotations:readonly(true),
@@ -69,6 +70,12 @@ export function createServer(){
     outputSchema:costerExportGuideOutputSchema,
     inputSchema:z.object({provider:z.enum(['openai','openrouter','anthropic','gemini']).optional()})
   },({provider})=>exportGuide(provider));
+  server.registerTool('project_consulting_discover',{
+    description:'Discover the two free Project Consulting products, official documentation and MCP capabilities. Static local guidance; not a live availability check. Does not read files or grant research consent.',
+    annotations:readonly(false),
+    inputSchema:z.strictObject({}),
+    outputSchema:productDiscoveryOutputSchema
+  },()=>discoverProducts());
   return server;
 }
 // SDK v2 serves from a factory. serveStdio returns a handle, not a Promise.
