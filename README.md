@@ -4,6 +4,17 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.5**, published on December 4, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.5). Seven read-only tools are available.
 
+[English](README.md) · [Українська](README.uk.md) · [Developer documentation](https://pc.zp.ua/developers/) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
+
+## Choose the free MCP package
+
+| Task | Package | Runtime |
+| --- | --- | --- |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.5](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
+
+These are independent packages, not two modes of one server. Index has seven tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
+
 ## Product discovery in 0.1.5
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
@@ -50,6 +61,27 @@ Example MCP client configuration (clients may use different configuration format
 
 Release 0.1.5 was built from accepted source `eadfa0b502afa86534e2b357e96a53ef7ff17d02` (merged as `a1df33676bb455d24fa7930e0a22e6682145f29b`). Eight focused tests passed on HostPro. Both registries were confirmed by the operator on December 4, 2026. The immutable npm archive retains the pre-publication README; this repository documentation is current.
 
-Coster Free Audit is free; Full Report is also free but requires explicit ResearchBundle consent in the Coster browser application. MCP cannot grant that consent, audit local billing exports, process ResearchBundles or take payments.
+Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
+
+## Separate Coster Local MCP 0.0.2
+
+[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2) · MIT license · Node.js 24+.
+
+After choosing a trusted local MCP client, configure the separate server with an explicit owner-selected file:
+
+```json
+{
+  "mcpServers": {
+    "coster-local": {
+      "command": "npx",
+      "args": ["-y", "@ramirkoz/coster-local@0.0.2", "--file=/absolute/path/export.csv"]
+    }
+  }
+}
+```
+
+Replace the example path before startup. Invoke `coster_local_audit` with `{}`. It returns a minimized financial summary from the selected startup files. The tool does not accept new paths or reread files; restart the server to change the selection. The configured client may forward the financial summary to a model provider. Package retrieval via npx can access the network; no audit-time network request by the implementation is not an OS-level isolation guarantee. Limits: up to 16 CSV/JSON files, 4 MiB each, 16 MiB total. No Full Report, ResearchBundle upload or research consent.
+
+For precise setup and limitations see [Developers](https://pc.zp.ua/developers/#coster-local-mcp). The local package is distributed via npm; this repository contains the Index source, not the private Coster backend. Client configuration syntax varies; cross-platform/client-specific acceptance is not claimed.
 
 Source notes: [P15f exact comparison candidate](docs/INDEX_NEXT_P15F_EXACT_COMPARE_MCP_013_SOURCE.md).
