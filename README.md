@@ -2,13 +2,13 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Current release: 0.1.4**, published on November 25, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.4) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.ramirkoz%2Fproject-consulting). Six read-only tools are available.
+**Current release: 0.1.5**, published on December 4, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.5). Seven read-only tools are available.
 
-## Release candidate 0.1.5 (not published yet)
+## Product discovery in 0.1.5
 
-Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies. Until publication is confirmed, install the current published 0.1.4 below; test this candidate from pinned source.
+Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in published release 0.1.4
+## Tools in published release 0.1.5
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` f
 | `index_installation_metadata` | Dated publisher package and remote declarations by exact name | Live `/index-agent/v1/agent-installation-metadata` API |
 | `index_capabilities` | Get supported Index features | Existing read-only API |
 | `coster_export_guide` | Static billing-export instructions | No uploaded-file access |
+| `project_consulting_discover` | Product and documentation discovery | Package-local, no network access |
 
 Example for the **exact comparison tool**:
 
@@ -38,16 +39,16 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.4
+npx -y @ramirkoz/project-consulting-mcp@0.1.5
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.4"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.5"]}}}
 ```
 
-Release 0.1.4 was built from commit `cfd081de7ef2b2acb1e62ce93e2dba3954533a12`. Four targeted tests and a live MCP call passed on HostPro. Both registries confirmed publication on November 25, 2026. The published archive retains the pre-publication README; these changes are repository documentation only.
+Release 0.1.5 was built from accepted source `eadfa0b502afa86534e2b357e96a53ef7ff17d02` (merged as `a1df33676bb455d24fa7930e0a22e6682145f29b`). Eight focused tests passed on HostPro. Both registries were confirmed by the operator on December 4, 2026. The immutable npm archive retains the pre-publication README; this repository documentation is current.
 
 Coster Free Audit is free; Full Report is also free but requires explicit ResearchBundle consent in the Coster browser application. MCP cannot grant that consent, audit local billing exports, process ResearchBundles or take payments.
 
