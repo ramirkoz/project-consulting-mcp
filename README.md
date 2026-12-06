@@ -6,6 +6,10 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation](https://pc.zp.ua/developers/) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
+## Glama listing
+
+Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/project-consulting-mcp) for directory metadata and documentation. Directory assessments are not security reviews or proof of successful execution. Glama currently does not offer a deployable release for this server; use the pinned local stdio setup below.
+
 ## Choose the free MCP package
 
 | Task | Package | Runtime |
