@@ -1,0 +1,39 @@
+---
+name: coster-local-billing-audit
+description: Audit owner-selected local AI API billing CSV or JSON exports, summarize model family spend and token usage, report data quality and missing coverage, and identify evidence-based cost review opportunities. Use for OpenAI, OpenRouter, Anthropic or Google Gemini billing exports. Does not upload files or create a web Full Report.
+license: MIT
+compatibility: Local trusted MCP client with Coster Local 0.0.2, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
+metadata:
+  author: ramirkoz
+  version: "1.0"
+  package-version: "0.0.2"
+---
+
+# Audit AI API costs locally
+
+Coster Local is a separate free stdio MCP server and CLI. The owner chooses the billing files before the server starts. The tool does not accept paths or read additional files. Do not confuse it with the Index MCP 0.1.5 static export guide or with the separate browser Coster Full Report.
+
+## Procedure
+
+1. Confirm that the request actually concerns supported billing exports and that the owner authorizes the selected local files and their financial summary being available to this trusted client. Do not search folders, enumerate files, infer file paths, read raw export contents into the model context, or upload them. Explain that the MCP client may forward the financial summary to a model provider; local audit processing does not guarantee local-only model processing.
+2. If Coster Local is already configured with the intended owner-selected files, call `coster_local_audit` with exactly `{}`. The result is a fixed snapshot; repeated calls do not refresh it. If files are missing, outdated, or the intended selection is uncertain, ask the owner to configure/restart the local server. Never pass paths to the tool or silently change the startup configuration.
+3. If stdio MCP is unavailable but the owner explicitly permits local CLI use, follow [the CLI and MCP reference](references/local-audit.md) on the owner's device with only the specified files. Do not invoke a remote shell or upload files to get around environment restrictions. If no local execution is possible, offer setup instructions, not a fabricated audit.
+4. Inspect `status`, source statuses, provider summaries and quality flags. Keep providers separate and show periods. Convert USD micro-units to dollars exactly (divide by 1,000,000); treat null amounts/counts as unknown, not zero. Report duplicates/exclusions and partial coverage before discussing opportunities.
+5. Summarize the largest model families by observed spending where available, usage/caching metrics that are present, and concrete follow-up questions. Treat `savingsStatus` as an observation from the audit, not proof of achievable savings. Do not invent prices, merge provider totals, estimate savings without evidence, or automatically change models, quotas or account settings.
+6. If `PARTIAL` or `NO_SUPPORTED_DATA`, clearly flag the missing evidence. Ask the owner to supply the correct export through the same local selection workflow if needed. The Index MCP `coster_export_guide` can offer static export instructions when already available; it cannot inspect files.
+
+## Output
+
+- Audit status and coverage: sources included, excluded, rejected; evidence limits.
+- Per-provider period, actual observed costs (USD), requests/tokens if available, leading model families.
+- Quality and coverage caveats; data-backed review opportunities, not verified financial savings.
+- Next action for the owner, with no account or billing changes made automatically.
+
+Never send billing data, financial summaries or private file paths to Index discovery, public services, telemetry or an unapproved third party. This skill does not request research consent, create reports on a website, initiate payments, or grant any new data access.
+
+## Setup and references
+
+- [Owner-selected MCP configuration example](assets/mcp-config.example.json) — replace placeholder locally before startup; do not commit actual paths.
+- [Local audit contract and CLI](references/local-audit.md)
+- [Declarative workflow example](assets/workflow.json)
+- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2)
