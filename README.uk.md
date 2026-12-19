@@ -4,7 +4,7 @@
 
 **Поточний реліз: 0.1.5**, опублікований 04.12.2026 у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.5). Доступні сім інструментів лише для читання.
 
-[English](README.md) · [Українська](README.uk.md) · [Документація](https://pc.zp.ua/developers/) · [Безпека](SECURITY.md) · [Перевірка випусків](docs/RELEASE-VERIFICATION.md)
+[English](README.md) · [Українська](README.uk.md) · [Документація (UA)](https://pc.zp.ua/developers/uk/) · [Довідник Index для агентів](https://pc.zp.ua/index/uk/) · [Машинозчитувані можливості](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Безпека](SECURITY.md) · [Перевірка випусків](docs/RELEASE-VERIFICATION.md)
 
 ## Запис у Glama
 
@@ -100,6 +100,6 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
 
 Замініть приклад шляху перед запуском. Викличте `coster_local_audit` з `{}`. Він повертає мінімізований фінансовий підсумок із файлів, вибраних під час запуску. Інструмент не приймає нових шляхів і не перечитує файли; для зміни вибору перезапустіть сервер. Налаштований клієнт може переслати підсумок провайдеру моделі. Завантаження пакета через npx може використовувати мережу; відсутність мережевих запитів у реалізації аудиту не є гарантією ізоляції на рівні ОС. Обмеження: до 16 CSV/JSON файлів, по 4 МіБ, загалом до 16 МіБ. Без Full Report, завантаження ResearchBundle та згоди на дослідження.
 
-Точне налаштування та обмеження: [Developers](https://pc.zp.ua/developers/#coster-local-mcp). Локальний пакет поширюється через npm; цей репозиторій містить код Index, а не закритий backend Coster. Формат конфігурації залежить від клієнта; сумісність з усіма клієнтами та платформами не заявлена.
+Точне налаштування та обмеження: [Налаштування та обмеження Coster Local](https://pc.zp.ua/developers/uk/#coster-local-mcp). Локальний пакет поширюється через npm; цей репозиторій містить код Index, а не закритий backend Coster. Формат конфігурації залежить від клієнта; сумісність з усіма клієнтами та платформами не заявлена.
 
 Технічна документація: [P15f](docs/INDEX_NEXT_P15F_EXACT_COMPARE_MCP_013_SOURCE.md).
