@@ -1,0 +1,435 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Project Consulting Index — Agent Full-text Search",
+    "version": "1.0.0",
+    "description": "Free read-only publisher metadata discovery. Non-browser HTTP clients only. No private financial or personal information in search terms; server/provider logging is not guaranteed absent. Results are candidates, not verification of installation, uptime or task success."
+  },
+  "servers": [
+    {
+      "url": "https://pc.zp.ua"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/index-agent/v1/capabilities": {
+      "get": {
+        "operationId": "getIndexAgentCapabilities",
+        "summary": "Check whether free agent full-text search is configured",
+        "responses": {
+          "200": {
+            "description": "Current capabilities (subset)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "product",
+                    "freeAgentFtsSearch"
+                  ],
+                  "properties": {
+                    "product": {
+                      "const": "Project Consulting Index Agent Sidecar"
+                    },
+                    "freeAgentFtsSearch": {
+                      "type": "object",
+                      "required": [
+                        "endpoint",
+                        "method",
+                        "configured",
+                        "free",
+                        "paymentRequired",
+                        "selectionScope",
+                        "maxLimit",
+                        "totalMatchesAvailable",
+                        "browserTransportAllowed"
+                      ],
+                      "properties": {
+                        "endpoint": {
+                          "const": "/index-agent/v1/agent-fts-search"
+                        },
+                        "method": {
+                          "const": "POST"
+                        },
+                        "configured": {
+                          "type": "boolean"
+                        },
+                        "free": {
+                          "const": true
+                        },
+                        "paymentRequired": {
+                          "const": false
+                        },
+                        "selectionScope": {
+                          "const": "bounded_top_k"
+                        },
+                        "maxLimit": {
+                          "const": 24
+                        },
+                        "totalMatchesAvailable": {
+                          "const": false
+                        },
+                        "browserTransportAllowed": {
+                          "const": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Search disabled or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/index-agent/v1/agent-fts-search": {
+      "post": {
+        "operationId": "searchIndexAgentFullText",
+        "summary": "Find MCP candidates by identifier or public metadata",
+        "description": "Check capabilities first. Send JSON only, at most 512 UTF-8 bytes. No query parameters, Origin or Sec-Fetch headers. Search: NFKC-normalized trimmed text, 2–160 UTF-16 units, 1–12 alphanumeric tokens; letters, numbers, spaces and _ . / : apostrophes - are permitted. No total match count; bounded top-k only. Do not automatically retry.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "search"
+                ],
+                "properties": {
+                  "search": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24,
+                    "default": 12
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Bounded metadata results; count equals items length and does not exceed limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "rankingVersion",
+                    "selectionScope",
+                    "totalMatches",
+                    "limit",
+                    "count",
+                    "sourceRunId",
+                    "catalogRows",
+                    "refreshStatus",
+                    "proof",
+                    "installationVerified",
+                    "currentUptimeVerified",
+                    "taskSuccessVerified",
+                    "paymentRequired",
+                    "researchContributionRecorded",
+                    "attribution",
+                    "items"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "rankingVersion": {
+                      "const": "pcdf-fts5-v3"
+                    },
+                    "selectionScope": {
+                      "const": "bounded_top_k"
+                    },
+                    "totalMatches": {
+                      "type": "null"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 24
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 24
+                    },
+                    "sourceRunId": {
+                      "type": "string",
+                      "pattern": "^\\d{8}T\\d{6}Z$"
+                    },
+                    "catalogRows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 200000
+                    },
+                    "refreshStatus": {
+                      "enum": [
+                        "current",
+                        "last_known_good"
+                      ]
+                    },
+                    "proof": {
+                      "const": "publisher_declared_installation_metadata_only"
+                    },
+                    "installationVerified": {
+                      "const": false
+                    },
+                    "currentUptimeVerified": {
+                      "const": false
+                    },
+                    "taskSuccessVerified": {
+                      "const": false
+                    },
+                    "paymentRequired": {
+                      "const": false
+                    },
+                    "researchContributionRecorded": {
+                      "const": false
+                    },
+                    "attribution": {
+                      "type": "object",
+                      "required": [
+                        "source",
+                        "date",
+                        "license"
+                      ],
+                      "properties": {
+                        "source": {
+                          "const": "RONINFORGE_STATE_OF_MCP"
+                        },
+                        "date": {
+                          "const": "2026-09-13"
+                        },
+                        "license": {
+                          "const": "CC-BY-4.0"
+                        }
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "maxItems": 24,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "status",
+                          "title",
+                          "description",
+                          "descriptionSource",
+                          "reason",
+                          "proof"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                          },
+                          "status": {
+                            "enum": [
+                              "active",
+                              "deprecated",
+                              "deleted",
+                              "unknown"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "descriptionSource": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "reason": {
+                            "enum": [
+                              "exact_id",
+                              "lexical_bm25",
+                              "translated_bm25",
+                              "substring_bm25",
+                              "corrected_query"
+                            ]
+                          },
+                          "proof": {
+                            "const": "publisher_declared_installation_metadata_only"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid term, JSON or query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Browser transport not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; stop rather than retry automatically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Search disabled or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "project-consulting-agent-tools",
+  "version": "1.0.0",
+  "description": "Read-only MCP discovery and consent-first local billing audit guidance.",
+  "author": {
+    "name": "ramirkoz",
+    "url": "https://pc.zp.ua/"
+  },
+  "homepage": "https://pc.zp.ua/",
+  "repository": "https://github.com/ramirkoz/project-consulting-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "agent-skills",
+    "discovery",
+    "billing-audit"
+  ]
+}

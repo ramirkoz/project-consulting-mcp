@@ -107,3 +107,5 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
 Точне налаштування та обмеження: [Налаштування та обмеження Coster Local](https://pc.zp.ua/developers/uk/#coster-local-mcp). Локальний пакет поширюється через npm; цей репозиторій містить код Index, а не закритий backend Coster. Формат конфігурації залежить від клієнта; сумісність з усіма клієнтами та платформами не заявлена.
 
 Технічна документація: [P15f](docs/INDEX_NEXT_P15F_EXACT_COMPARE_MCP_013_SOURCE.md).
+
+- [Інтеграції для агентів (OpenAPI та skills-only plugins)](integrations/README.md)
