@@ -1,0 +1,105 @@
+{
+  "format": "project-consulting-workflow/v1",
+  "kind": "declarative-example-not-executable",
+  "id": "find-mcp-server-for-task",
+  "purpose": "Select candidates by real task fit; never execute candidate tools automatically.",
+  "input": {
+    "publicKeywords": "browser automation",
+    "maxCandidates": 5
+  },
+  "steps": [
+    {
+      "id": "sanitize",
+      "action": "Extract public generic keywords; stop if sensitive input cannot be omitted."
+    },
+    {
+      "id": "discover",
+      "chooseOne": [
+        {
+          "transport": "server-side-http",
+          "when": "HTTPS allowed and live freeAgentFtsSearch.configured=true",
+          "capabilities": {
+            "method": "GET",
+            "url": "https://pc.zp.ua/index-agent/v1/capabilities"
+          },
+          "request": {
+            "method": "POST",
+            "url": "https://pc.zp.ua/index-agent/v1/agent-fts-search",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "exampleBody": {
+              "search": "browser automation",
+              "limit": 5
+            }
+          }
+        },
+        {
+          "transport": "configured-local-mcp",
+          "when": "Index MCP configured and corresponding base capability available",
+          "capabilities": {
+            "tool": "index_capabilities",
+            "arguments": {}
+          },
+          "call": {
+            "tool": "index_search_mcp_servers",
+            "exampleArguments": {
+              "query": "browser automation",
+              "limit": 5,
+              "offset": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shortlist",
+      "action": "Use actual returned metadata, exact names, task relevance and status; report missing descriptions."
+    },
+    {
+      "id": "compare",
+      "when": "2-4 relevant exact names and comparison available",
+      "mcpTool": "index_compare_mcp_servers",
+      "http": {
+        "method": "POST",
+        "url": "https://pc.zp.ua/index-agent/v1/agent-exact-compare"
+      },
+      "argumentShape": {
+        "names": [
+          "<exact-result-name-1>",
+          "<exact-result-name-2>"
+        ]
+      }
+    },
+    {
+      "id": "installation-metadata",
+      "when": "Need package or transport evidence for an actual candidate and feature available",
+      "mcpTool": "index_installation_metadata",
+      "http": {
+        "method": "POST",
+        "url": "https://pc.zp.ua/index-agent/v1/agent-installation-metadata"
+      },
+      "argumentShape": {
+        "name": "<exact-result-name>"
+      }
+    },
+    {
+      "id": "answer",
+      "action": "Return evidence-grounded shortlist and explicit limitations. Seek separate authorization before installation or execution."
+    }
+  ],
+  "failureHandling": {
+    "unavailable": "Report unavailable, offer official source lookup; no invented result.",
+    "rateLimited": "Stop and respect rate limits."
+  },
+  "boundaries": {
+    "readOnly": true,
+    "automaticInstall": false,
+    "thirdPartyExecution": false,
+    "publicKeywordsOnly": true,
+    "securityVerified": false,
+    "currentUptimeVerified": false,
+    "taskSuccessVerified": false
+  },
+  "documentation": "https://pc.zp.ua/developers/en/"
+}
