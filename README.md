@@ -19,6 +19,20 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 These are independent packages, not two modes of one server. Index has seven tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
 
+## Free Index Agent full-text search (direct HTTP)
+
+For task-oriented search across the current Index catalog, agents and server-side clients can use the live full-text HTTP endpoint without an API key:
+
+```bash
+curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
+  --header 'Content-Type: application/json' \
+  --data '{"search":"browser automation","limit":5}'
+```
+
+Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) for availability. Search accepts 2–160 characters, up to 12 tokens, and limit 1–24 (default 12), with a 512-byte JSON body maximum and no URL parameters. Results are bounded, ranked publisher metadata, not verified installation, security, uptime or task success. Check item status and refreshStatus. HTTP 429 means reduce request rate. Browser-origin requests are not supported.
+
+**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This is direct HTTP, not an eighth MCP tool or a new package release.
+
 ## Product discovery in 0.1.5
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
