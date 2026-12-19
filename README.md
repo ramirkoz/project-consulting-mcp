@@ -4,7 +4,7 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.5**, published on December 4, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.5). Seven read-only tools are available.
 
-[English](README.md) · [Українська](README.uk.md) · [Developer documentation](https://pc.zp.ua/developers/) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
+[English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
 ## Glama listing
 
@@ -100,6 +100,6 @@ After choosing a trusted local MCP client, configure the separate server with an
 
 Replace the example path before startup. Invoke `coster_local_audit` with `{}`. It returns a minimized financial summary from the selected startup files. The tool does not accept new paths or reread files; restart the server to change the selection. The configured client may forward the financial summary to a model provider. Package retrieval via npx can access the network; no audit-time network request by the implementation is not an OS-level isolation guarantee. Limits: up to 16 CSV/JSON files, 4 MiB each, 16 MiB total. No Full Report, ResearchBundle upload or research consent.
 
-For precise setup and limitations see [Developers](https://pc.zp.ua/developers/#coster-local-mcp). The local package is distributed via npm; this repository contains the Index source, not the private Coster backend. Client configuration syntax varies; cross-platform/client-specific acceptance is not claimed.
+For precise setup and limitations see [Coster Local setup and limitations](https://pc.zp.ua/developers/en/#coster-local-mcp). The local package is distributed via npm; this repository contains the Index source, not the private Coster backend. Client configuration syntax varies; cross-platform/client-specific acceptance is not claimed.
 
 Source notes: [P15f exact comparison candidate](docs/INDEX_NEXT_P15F_EXACT_COMPARE_MCP_013_SOURCE.md).
