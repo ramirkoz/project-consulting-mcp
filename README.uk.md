@@ -6,6 +6,10 @@
 
 [English](README.md) · [Українська](README.uk.md) · [Документація (UA)](https://pc.zp.ua/developers/uk/) · [Довідник Index для агентів](https://pc.zp.ua/index/uk/) · [Машинозчитувані можливості](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Безпека](SECURITY.md) · [Перевірка випусків](docs/RELEASE-VERIFICATION.md)
 
+## Agent Integration Kit
+
+[Переносні Agent Skills та приклади workflow](skills/README.md) для пошуку MCP-серверів за завданням і локального аудиту файлів білінгу, обраних власником. Оберіть потрібну навичку, перегляньте її інструкції та окремо налаштуйте зафіксовану версію інтерфейсу. [Машинозчитуваний каталог](skills/catalog.json). Новий реліз пакетів або сервера не потрібен.
+
 ## Запис у Glama
 
 Перегляньте [запис Index MCP у Glama](https://glama.ai/mcp/servers/ramirkoz/project-consulting-mcp), щоб ознайомитися з метаданими каталогу та документацією. Оцінки каталогу не є аудитом безпеки чи доказом успішного виконання. Наразі Glama не пропонує розгортання цього сервера; використовуйте локальну конфігурацію stdio із зафіксованою версією нижче.
