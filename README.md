@@ -6,6 +6,10 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
+## Agent Integration Kit
+
+[Portable Agent Skills and workflow examples](skills/README.md) for MCP server discovery and owner-selected local AI billing audit. Use the skill relevant to the task; review its instructions and configure the pinned interface independently. [Machine-readable inventory](skills/catalog.json). No package upgrade or new server required.
+
 ## Glama listing
 
 Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/project-consulting-mcp) for directory metadata and documentation. Directory assessments are not security reviews or proof of successful execution. Glama currently does not offer a deployable release for this server; use the pinned local stdio setup below.
