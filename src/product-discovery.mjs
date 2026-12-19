@@ -1,10 +1,10 @@
 // Package-local product discovery: no network, files, telemetry or consent.
 import * as z from 'zod/v4';
 const root='https://pc.zp.ua/';
-const tools=['index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_capabilities','coster_export_guide','project_consulting_discover'];
+const tools=['index_full_text_search','index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_capabilities','coster_export_guide','project_consulting_discover'];
 export const productDiscoveryOutputSchema=z.strictObject({
   schemaVersion:z.literal(1),
-  packageVersion:z.literal('0.1.5'),
+  packageVersion:z.literal('0.1.6'),
   source:z.literal('package_static'),
   liveAvailabilityChecked:z.literal(false),
   website:z.literal(root),
@@ -22,12 +22,12 @@ export const productDiscoveryOutputSchema=z.strictObject({
       verification:z.strictObject({installation:z.literal(false),security:z.literal(false),uptime:z.literal(false),taskSuccess:z.literal(false)})})
   ]),
   mcp:z.strictObject({transport:z.literal('stdio'),readOnly:z.literal(true),
-    tools:z.tuple([z.literal('index_search_mcp_servers'),z.literal('index_shortlist_mcp_servers'),z.literal('index_compare_mcp_servers'),z.literal('index_installation_metadata'),z.literal('index_capabilities'),z.literal('coster_export_guide'),z.literal('project_consulting_discover')]),
+    tools:z.tuple([z.literal('index_full_text_search'),z.literal('index_search_mcp_servers'),z.literal('index_shortlist_mcp_servers'),z.literal('index_compare_mcp_servers'),z.literal('index_installation_metadata'),z.literal('index_capabilities'),z.literal('coster_export_guide'),z.literal('project_consulting_discover')]),
     remoteTransport:z.literal(false),localFileAudit:z.literal(false),researchConsentAuthority:z.literal(false),paymentSupport:z.literal(false)})
 });
 export function discoverProducts(){
   const structuredContent={
-    schemaVersion:1,packageVersion:'0.1.5',source:'package_static',liveAvailabilityChecked:false,
+    schemaVersion:1,packageVersion:'0.1.6',source:'package_static',liveAvailabilityChecked:false,
     website:root,documentation:root+'developers/',productCatalog:root+'capabilities.json',
     llms:root+'llms.txt',indexRuntimeCapabilities:root+'api/v1/index/capabilities',
     indexOpenApi:root+'api/v1/index/openapi.json',
