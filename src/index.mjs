@@ -5,6 +5,7 @@ import {McpServer} from '@modelcontextprotocol/server';
 import {serveStdio} from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServers,installationMetadata} from './index-tools.mjs';
+import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} from './index-full-text.mjs';
 import {exportGuide} from './coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
@@ -12,7 +13,13 @@ const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.5'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.6'});
+  server.registerTool('index_full_text_search',{
+    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
+    annotations:readonly(true),
+    inputSchema:indexFullTextInputSchema,
+    outputSchema:indexFullTextOutputSchema
+  },args=>indexFullTextSearch(args));
   server.registerTool('index_search_mcp_servers',{
     description:'Search dated MCP server metadata in Project Consulting Index. Listings are NOT proof of safety, uptime, or task success.',
     annotations:readonly(true),
