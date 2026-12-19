@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "kind": "project-consulting-agent-skill-catalog",
+  "publisher": "ramirkoz",
+  "license": "MIT",
+  "status": "public-source-documentation",
+  "note": "This is a publisher-owned catalog, not an external standard or client installation manifest. Workflow JSON is descriptive, not executable. Client setup and live route availability must be checked separately.",
+  "skills": [
+    {
+      "name": "index-mcp-discovery",
+      "skillPath": "index-mcp-discovery/SKILL.md",
+      "configPath": "index-mcp-discovery/assets/mcp-config.example.json",
+      "workflowPath": "index-mcp-discovery/assets/workflow.json",
+      "skillVersion": "1.0",
+      "publishedPackage": "@ramirkoz/project-consulting-mcp@0.1.5",
+      "registryId": "io.github.ramirkoz/project-consulting",
+      "transport": "stdio or separate direct server-side HTTP",
+      "node": "20+ for local MCP",
+      "documentation": "https://pc.zp.ua/developers/en/#official-index-mcp",
+      "liveCapabilities": "https://pc.zp.ua/index-agent/v1/capabilities"
+    },
+    {
+      "name": "coster-local-billing-audit",
+      "skillPath": "coster-local-billing-audit/SKILL.md",
+      "configPath": "coster-local-billing-audit/assets/mcp-config.example.json",
+      "workflowPath": "coster-local-billing-audit/assets/workflow.json",
+      "skillVersion": "1.0",
+      "publishedPackage": "@ramirkoz/coster-local@0.0.2",
+      "registryId": "io.github.ramirkoz/coster-local",
+      "transport": "local stdio or local CLI",
+      "node": "24+",
+      "documentation": "https://pc.zp.ua/developers/en/#coster-local-mcp",
+      "dataBoundary": "Owner-selected local exports; trusted client may forward financial summary."
+    }
+  ]
+}
