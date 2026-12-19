@@ -1,0 +1,37 @@
+# Coster Local 0.0.2
+
+Published package: [@ramirkoz/coster-local@0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2), MIT, Node.js 24+. Supports recognized UTF-8 CSV/JSON billing exports from OpenAI, OpenRouter, Anthropic and Google Gemini. Up to 16 regular files, 4 MiB each, 16 MiB total; no ZIP. Coverage depends on the exact export. Package installation may access the network; the audit implementation itself does not. A trusted client receives exact summaries and may forward them to a model provider.
+
+## Local stdio
+
+Owner-selected example:
+
+```json
+{"mcpServers":{"coster-local":{"command":"npx","args":["-y","@ramirkoz/coster-local@0.0.2","--file=/absolute/path/export.csv"]}}}
+```
+
+Replace the path **before startup**. Check client documentation for the configuration format. CLI/MCP configuration and package installation require owner approval. The one tool `coster_local_audit` accepts only `{}`. It returns the fixed startup selection without rereading or accepting new paths. For a different file selection, the owner restarts the configured server.
+
+## Result contract
+
+Read the actual response, not a synthetic example. The published local MCP contract includes:
+- `schemaVersion`: `coster-local-audit-v1`
+- `status`: OK, PARTIAL, or NO_SUPPORTED_DATA
+- `sources`: sourceIndex, provider when recognized, source status (included, excluded_duplicate, excluded_unrecognized, rejected), and optional reason
+- `providers`: per-provider USD actualCostMicroUsd, period (start/end), requests, input/output/cached/cache-write/reasoning-token counts if known, modelFamilies with spendMicroUsd and usage, dataQualityFlags, otherQualityFlagCount, savingsStatus (FOUND, NONE_IN_CLASS, INSUFFICIENT_DATA)
+- `limitations`: provider totals not combined, format-dependent coverage, savings not verified, no Full Report
+
+Amounts are integer USD micro-units or null; divide by 1,000,000 for dollars and preserve adjustments and missing values. Null never means zero. Summarize providers separately, handle periods and coverage before comparison. Do not recalculate costs from unsupported assumptions or claim that pricing suggestions are proven savings.
+
+## Authorized local CLI
+
+If the owner explicitly selects files and allows the local CLI, install the pinned package in an appropriate local working directory, not on a remote shared service:
+
+```bash
+npm install --ignore-scripts --no-audit --no-fund @ramirkoz/coster-local@0.0.2
+node node_modules/@ramirkoz/coster-local/local-coster/bin-cli.mjs audit -- /absolute/path/export.csv
+```
+
+The placeholder is not a real path. Do not automatically run the commands, inspect unrelated files or send the output outside the authorized context. CLI result may contain financial details; consume only what the user authorized. Non-OK status is not a successful complete audit. If the client cannot keep the required data boundary, stop and provide setup guidance instead.
+
+No Full Report, ResearchBundle upload, automatic research consent, remote MCP or payments. Do not publish actual summaries or raw files as examples. For setup/limits: [official documentation](https://pc.zp.ua/developers/en/#coster-local-mcp).
