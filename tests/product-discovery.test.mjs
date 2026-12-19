@@ -13,7 +13,7 @@ test('package discovery is deterministic, typed and requires no HTTP',()=>{
     assert.equal(p.productCatalog,'https://pc.zp.ua/capabilities.json');
     assert.equal(p.indexRuntimeCapabilities,'https://pc.zp.ua/api/v1/index/capabilities');
     assert.deepEqual(p.products.map(x=>x.id),['coster','index']);
-    assert.equal(p.mcp.tools.length,7);
+    assert.equal(p.mcp.tools.length,8);
     assert.equal(p.liveAvailabilityChecked,false);
     assert.equal(p.mcp.paymentSupport,false);
     assert.equal(p.mcp.researchConsentAuthority,false);

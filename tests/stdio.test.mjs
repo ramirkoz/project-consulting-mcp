@@ -6,9 +6,9 @@ import {Client} from '@modelcontextprotocol/client';
 import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-test('real SDK v2 stdio starts and lists precisely seven read-only tools in a source-only candidate; static guide makes no network calls',
+test('real SDK v2 stdio starts and lists precisely eight read-only tools in a source-only candidate; static guide makes no network calls',
  {timeout:20000},async()=>{
-  const client=new Client({name:'project-consulting-test',version:'0.1.5-next.0'});
+  const client=new Client({name:'project-consulting-test',version:'0.1.6-next.0'});
   const transport=new StdioClientTransport({
     command:process.execPath,args:['src/index.mjs'],cwd:root
   });
@@ -16,7 +16,7 @@ test('real SDK v2 stdio starts and lists precisely seven read-only tools in a so
     await client.connect(transport);
     const {tools}=await client.listTools();
     assert.deepEqual(tools.map(x=>x.name).sort(),[
-      'coster_export_guide','index_capabilities','index_compare_mcp_servers','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers','project_consulting_discover'
+      'coster_export_guide','index_capabilities','index_compare_mcp_servers','index_full_text_search','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers','project_consulting_discover'
     ]);
     for(const t of tools){
       assert.equal(t.annotations?.readOnlyHint,true,'all phase A operations read-only');
@@ -28,7 +28,7 @@ test('real SDK v2 stdio starts and lists precisely seven read-only tools in a so
     assert.equal(discoveryTool.annotations.openWorldHint,false);
     const discovery=await client.callTool({name:'project_consulting_discover',arguments:{}});
     assert.notEqual(discovery.isError,true);
-    assert.equal(discovery.structuredContent.packageVersion,'0.1.5');
+    assert.equal(discovery.structuredContent.packageVersion,'0.1.6');
     assert.equal(discovery.structuredContent.liveAvailabilityChecked,false);
     assert.deepEqual(discovery.structuredContent.products.map(p=>p.id),['coster','index']);
     assert.deepEqual([...discovery.structuredContent.mcp.tools].sort(),tools.map(x=>x.name).sort());
@@ -69,6 +69,9 @@ test('real SDK v2 stdio starts and lists precisely seven read-only tools in a so
     assert.equal(bad.isError,true);
     assert.equal(bad.structuredContent?.error,'INVALID_SEARCH_TERM');
     assert.match(bad.content?.[0]?.text||'',/INVALID_SEARCH_TERM/);
+    const invalidFullText=await client.callTool({name:'index_full_text_search',arguments:{search:'??'}});
+    assert.equal(invalidFullText.isError,true);
+    assert.equal(invalidFullText.structuredContent?.error,'INVALID_SEARCH_TERM');
     const invalidShortlist=await client.callTool({
       name:'index_shortlist_mcp_servers',arguments:{query:'??'}
     });

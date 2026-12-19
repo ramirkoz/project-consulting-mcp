@@ -1,7 +1,7 @@
 {
   "name": "@ramirkoz/project-consulting-mcp",
-  "version": "0.1.5",
-  "description": "Read-only Project Consulting Index search and AI billing export guides",
+  "version": "0.1.6",
+  "description": "Read-only Project Consulting Index full-text search and AI billing export guides",
   "type": "module",
   "bin": {
     "project-consulting-mcp": "src/index.mjs"
