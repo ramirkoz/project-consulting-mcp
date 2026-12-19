@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "coster-local": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ramirkoz/coster-local@0.0.2",
+        "--file=/absolute/path/export.csv"
+      ]
+    }
+  }
+}
