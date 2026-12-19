@@ -107,3 +107,5 @@ Replace the example path before startup. Invoke `coster_local_audit` with `{}`. 
 For precise setup and limitations see [Coster Local setup and limitations](https://pc.zp.ua/developers/en/#coster-local-mcp). The local package is distributed via npm; this repository contains the Index source, not the private Coster backend. Client configuration syntax varies; cross-platform/client-specific acceptance is not claimed.
 
 Source notes: [P15f exact comparison candidate](docs/INDEX_NEXT_P15F_EXACT_COMPARE_MCP_013_SOURCE.md).
+
+- [Agent-native integrations (OpenAPI and skills-only plugins)](integrations/README.md)
