@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "project-consulting": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@ramirkoz/project-consulting-mcp@0.1.5"
+      ]
+    }
+  }
+}
