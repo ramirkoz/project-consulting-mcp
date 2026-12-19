@@ -1,0 +1,47 @@
+{
+  "format": "project-consulting-workflow/v1",
+  "kind": "declarative-example-not-executable",
+  "id": "audit-owner-selected-ai-billing-exports",
+  "purpose": "Produce bounded local financial summary without uploading raw files.",
+  "preconditions": [
+    "Owner selected supported CSV/JSON before startup.",
+    "Owner authorized trusted local MCP client to receive financial summary.",
+    "Coster Local 0.0.2 configured on owner's device."
+  ],
+  "steps": [
+    {
+      "id": "confirm-scope",
+      "action": "Confirm selection and data boundary; explain client may forward summaries."
+    },
+    {
+      "id": "audit",
+      "transport": "configured-local-mcp",
+      "tool": "coster_local_audit",
+      "arguments": {}
+    },
+    {
+      "id": "assess",
+      "action": "Read actual status, sources, providers, quality flags and limitations. Preserve null."
+    },
+    {
+      "id": "report",
+      "action": "Report per-provider costs, time coverage, observed usage and model families; divide micro-USD by 1000000; no combined totals or claimed verified savings."
+    }
+  ],
+  "failureHandling": {
+    "notConfigured": "Ask owner to configure local startup files or provide authorized local CLI setup; no remote audit.",
+    "partial": "Flag incomplete coverage; request correct export through local selection.",
+    "noSupportedData": "Report no supported data, no fabricated audit."
+  },
+  "boundaries": {
+    "readOnly": true,
+    "rawFileUpload": false,
+    "clientMayForwardFinancialSummary": true,
+    "automaticFileSelection": false,
+    "automaticModelChanges": false,
+    "researchConsent": false,
+    "fullReport": false,
+    "payments": false
+  },
+  "documentation": "https://pc.zp.ua/developers/en/#coster-local-mcp"
+}
