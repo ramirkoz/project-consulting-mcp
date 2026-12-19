@@ -1,3 +1,5 @@
+> **Unpublished 0.1.6 candidate.** This branch adds an eighth tool, `index_full_text_search`. It checks capabilities, accepts a public `search` term and optional `limit` (1–24, default 12), and returns bounded publisher metadata. No automatic retries, total count, verified installation or uptime. Never submit private or personal information; provider logging is unknown. All install commands below refer to released 0.1.5 until this candidate is accepted and published.
+
 # Project Consulting MCP — agent-native Index
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
