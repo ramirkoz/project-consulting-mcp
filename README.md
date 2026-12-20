@@ -10,6 +10,8 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [Portable Agent Skills and workflow examples](skills/README.md) for MCP server discovery and owner-selected local AI billing audit. Use the skill relevant to the task; review its instructions and configure the pinned interface independently. [Machine-readable inventory](skills/catalog.json). No package upgrade or new server required.
 
+[Version-pinned agent integration recipes](docs/agent-recipes/README.md) include local stdio configuration, bounded server-side HTTP examples and the separate owner-selected Coster Local workflow.
+
 ## Glama listing
 
 Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/project-consulting-mcp) for directory metadata and documentation. Directory assessments are not security reviews or proof of successful execution. Glama currently does not offer a deployable release for this server; use the pinned local stdio setup below.
@@ -35,7 +37,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) for availability. Search accepts 2–160 characters, up to 12 tokens, and limit 1–24 (default 12), with a 512-byte JSON body maximum and no URL parameters. Results are bounded, ranked publisher metadata, not verified installation, security, uptime or task success. Check item status and refreshStatus. HTTP 429 means reduce request rate. Browser-origin requests are not supported.
 
-**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This is direct HTTP, not an eighth MCP tool or a new package release.
+**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not remote MCP. The published 0.1.6 local stdio tool `index_full_text_search` accesses the same service.
 
 ## Product discovery in 0.1.5
 
