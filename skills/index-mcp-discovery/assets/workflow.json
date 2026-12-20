@@ -10,11 +10,22 @@
   "steps": [
     {
       "id": "sanitize",
-      "action": "Extract public generic keywords; stop if sensitive input cannot be omitted."
+      "action": "Extract one to three public generic keywords rather than a sentence; stop if sensitive input cannot be omitted."
     },
     {
       "id": "discover",
       "chooseOne": [
+        {
+          "transport": "configured-local-mcp",
+          "when": "Index MCP 0.1.6 explicitly configured; full-text tool checks capability",
+          "call": {
+            "tool": "index_full_text_search",
+            "exampleArguments": {
+              "search": "browser automation",
+              "limit": 5
+            }
+          }
+        },
         {
           "transport": "server-side-http",
           "when": "HTTPS allowed and live freeAgentFtsSearch.configured=true",
