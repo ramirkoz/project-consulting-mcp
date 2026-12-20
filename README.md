@@ -12,6 +12,8 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [Version-pinned agent integration recipes](docs/agent-recipes/README.md) include local stdio configuration, bounded server-side HTTP examples and the separate owner-selected Coster Local workflow.
 
+The published [Context7 documentation library](https://context7.com/ramirkoz/project-consulting-mcp) provides indexed integration examples for these packages. Documentation indexing is not proof of installation or successful agent use.
+
 ## Glama listing
 
 Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/project-consulting-mcp) for directory metadata and documentation. Directory assessments are not security reviews or proof of successful execution. Glama currently does not offer a deployable release for this server; use the pinned local stdio setup below.

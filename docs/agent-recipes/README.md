@@ -29,6 +29,40 @@ Call the already configured Index MCP tool `index_full_text_search` with public 
 
 The caller must review each returned name, title, description, status, source, refresh state and publisher evidence. Metadata is not proof of functional suitability, security, installation, uptime or task success. The result is a bounded shortlist, not the entire catalog or an exact total.
 
+## Discover MCP servers by task with purpose search
+
+When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.6 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` use the dated metadata catalog, not the separate full-text snapshot.
+
+Call `index_capabilities` with the empty arguments object to inspect public Index feature availability before using either catalog search route:
+
+```json
+{}
+```
+
+Check the MCP response for `isError` and inspect `structuredContent` for the capability information. Do not assume the legacy purpose or shortlist service is enabled. If the relevant capability is unavailable or the response is an error, stop rather than retry or fall back automatically.
+
+For purpose-based MCP server discovery, use one bounded `index_search_mcp_servers` call:
+
+```json
+{"query":"browser automation","limit":5,"offset":0}
+```
+
+Use a public generic task phrase, two to 56 characters, with letters, numbers, spaces, underscores, periods, slashes or hyphens; the limit is an integer from 1 to 24. Review the metadata-only response and preserve the exact names of relevant candidates. Neither a match nor the catalog's count establishes installability, reliability or suitability. Do not invent a candidate if the result is empty.
+
+## Shortlist MCP candidates using explicit requirements
+
+For a task such as finding MCP servers for PDF text extraction, when the user actually requires active publisher records and excludes deprecated entries, call the configured `index_shortlist_mcp_servers` tool after checking the relevant capability:
+
+```json
+{"query":"pdf text","limit":5,"offset":0,"filters":{"statuses":["active"],"excludeDeprecated":true}}
+```
+
+Filters select declared metadata; they are not independently verified capabilities. In the structured response, check `isError`, then `ok`, `proof` (`metadata_only`), the applied filters, and each returned item's exact name, status and source. Expect `taskSuccessVerified`, `currentUptimeVerified` and `independentTaskVerification` to be false. Counts and pagination describe this particular catalog, not all MCP servers. Do not automatically paginate, execute a listed server, or fetch a returned URL. A public endpoint declaration is not required for local stdio, so do not impose an endpoint filter without an actual transport requirement.
+
+For a broad generic task query, the separate `index_full_text_search` route above may be the appropriate choice when available. Select one route according to the task; do not make all of these example calls merely to populate a shortlist.
+
+### Compare exact candidate names and inspect installation metadata
+
 For an exact comparison of 2–4 distinct names returned by discovery, send those exact names to `index_compare_mcp_servers`. The example names below are the two publisher-owned identifiers, not a recommendation to use one in place of the other.
 
 ```json
