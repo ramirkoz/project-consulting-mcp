@@ -1,11 +1,11 @@
 # Direct HTTP discovery for server-side agents
 
-Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API is separate from the seven published MCP 0.1.5 tools. Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
+Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API also serves the published local MCP 0.1.6 `index_full_text_search` tool; it is not a remote MCP endpoint. Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
 
 1. GET `/index-agent/v1/capabilities` and confirm `freeAgentFtsSearch.configured` is true before full-text search.
 2. POST `/index-agent/v1/agent-fts-search` with `Content-Type: application/json`, no URL query parameters, body <= 512 UTF-8 bytes.
 
-Example request (generic public task keywords only):
+Use one to three relevant public keywords, not a complete sentence. Do not automatically retry empty results. Example request (generic public task keywords only):
 
 ```bash
 curl --fail --max-time 12 --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
