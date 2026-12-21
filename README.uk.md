@@ -1,5 +1,7 @@
 # Project Consulting MCP — Index для AI-агентів
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ramirkoz-project-consulting-mcp-6255f6f8/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ramirkoz-project-consulting-mcp-6255f6f8)
+
 Безкоштовні MCP-інструменти пошуку та порівняння MCP-серверів, а також довідка про експорт витрат на AI. Index і Coster залишаються безкоштовними.
 
 **Поточний реліз: 0.1.6**, опублікований 20.12.2026 у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6). Доступні вісім інструментів лише для читання.

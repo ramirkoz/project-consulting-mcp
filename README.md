@@ -1,5 +1,7 @@
 # Project Consulting MCP — agent-native Index
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ramirkoz-project-consulting-mcp-6255f6f8/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ramirkoz-project-consulting-mcp-6255f6f8)
+
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
 **Current release: 0.1.6**, published on December 20, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6). Eight read-only tools are available.
