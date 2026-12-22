@@ -4,7 +4,13 @@ import io
 import json
 import tarfile
 import unittest
-from build_private import Payload, admit_dep, safe_name
+from pathlib import Path
+import runpy
+
+# The operator script intentionally uses a hyphenated filename. Load that exact
+# sibling without invoking its CLI or relying on Python's module-name search.
+_builder = runpy.run_path(str(Path(__file__).resolve().with_name("build-private.py")))
+Payload, admit_dep, safe_name = (_builder[k] for k in ("Payload", "admit_dep", "safe_name"))
 
 PREFIX = "node_modules/zod"
 
