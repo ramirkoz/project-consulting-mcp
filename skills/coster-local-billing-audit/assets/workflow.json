@@ -24,6 +24,15 @@
       "action": "Read actual status, sources, providers, quality flags and limitations. Preserve null."
     },
     {
+      "id": "triage",
+      "action": "Choose a coverage correction, cost-driver review or comparable observed change; report a specific question."
+    },
+    {
+      "id": "optional-comparison",
+      "when": "Owner requests and authorizes prior summarized snapshot; same provider, disjoint matched-duration periods, same scope, coverage, currency and basis",
+      "action": "Calculate observed per-provider difference only from comparable present actual amounts; percentage only if positive baseline; otherwise not comparable. No automatic restart."
+    },
+    {
       "id": "report",
       "action": "Report per-provider costs, time coverage, observed usage and model families; divide micro-USD by 1000000; no combined totals or claimed verified savings."
     }
@@ -43,5 +52,6 @@
     "fullReport": false,
     "payments": false
   },
-  "documentation": "https://pc.zp.ua/developers/en/#coster-local-mcp"
+  "documentation": "https://pc.zp.ua/developers/en/#coster-local-mcp",
+  "references": "references/audit-triage.md"
 }

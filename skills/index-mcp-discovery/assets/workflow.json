@@ -5,7 +5,11 @@
   "purpose": "Select candidates by real task fit; never execute candidate tools automatically.",
   "input": {
     "publicKeywords": "browser automation",
-    "maxCandidates": 5
+    "maxCandidates": 5,
+    "mustHaveCriteria": [
+      "task capability",
+      "owner deployment and data boundaries"
+    ]
   },
   "steps": [
     {
@@ -60,16 +64,38 @@
               "offset": 0
             }
           }
+        },
+        {
+          "transport": "configured-local-mcp",
+          "when": "Explicit metadata filters and freeAgentStructuredShortlist.enabled=true in applicable base capabilities",
+          "capabilities": {
+            "tool": "index_capabilities",
+            "arguments": {}
+          },
+          "call": {
+            "tool": "index_shortlist_mcp_servers",
+            "exampleArguments": {
+              "query": "pdf text",
+              "limit": 5,
+              "offset": 0,
+              "filters": {
+                "statuses": [
+                  "active"
+                ],
+                "excludeDeprecated": true
+              }
+            }
+          }
         }
       ]
     },
     {
       "id": "shortlist",
-      "action": "Use actual returned metadata, exact names, task relevance and status; report missing descriptions."
+      "action": "Mark must-haves declared, missing, conflicting or contradicted; preserve actual source, status, version and freshness."
     },
     {
       "id": "compare",
-      "when": "2-4 relevant exact names and comparison available",
+      "when": "2-4 distinct relevant exact names and freeAgentExactCompare.enabled=true in applicable capability response",
       "mcpTool": "index_compare_mcp_servers",
       "http": {
         "method": "POST",
@@ -84,7 +110,7 @@
     },
     {
       "id": "installation-metadata",
-      "when": "Need package or transport evidence for an actual candidate and feature available",
+      "when": "At most one leading candidate needs declaration; authorized sidecar capability freeAgentInstallationMetadata.enabled=true",
       "mcpTool": "index_installation_metadata",
       "http": {
         "method": "POST",
@@ -96,11 +122,11 @@
     },
     {
       "id": "answer",
-      "action": "Return evidence-grounded shortlist and explicit limitations. Seek separate authorization before installation or execution."
+      "action": "Return decision card with disposition, specific evidence gap and separate approval checkpoint."
     }
   ],
   "failureHandling": {
-    "unavailable": "Report unavailable, offer official source lookup; no invented result.",
+    "unavailable": "Stop unavailable operation, report gap; no automatic transport fallback or invented result.",
     "rateLimited": "Stop and respect rate limits."
   },
   "boundaries": {
@@ -112,5 +138,20 @@
     "currentUptimeVerified": false,
     "taskSuccessVerified": false
   },
-  "documentation": "https://pc.zp.ua/developers/en/"
+  "documentation": "https://pc.zp.ua/developers/en/",
+  "agentCallBudget": {
+    "discovery": 1,
+    "comparison": 1,
+    "installationMetadata": 1,
+    "maxCandidates": 5,
+    "baseCapabilityReads": 1,
+    "sidecarCapabilityReads": 1,
+    "note": "Logical calls; FTS has internal capability check and legacy transport may retry a transport exception. No agent retry or pagination."
+  },
+  "dispositions": [
+    "does_not_meet_requirement",
+    "needs_evidence",
+    "ready_for_independent_verification"
+  ],
+  "references": "references/decision-workflows.md"
 }
