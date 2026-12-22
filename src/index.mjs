@@ -15,7 +15,7 @@ const readonly=(openWorld=false)=>({
 export function createServer(){
   const server=new McpServer({name:'project-consulting-index',version:'0.1.6'});
   server.registerTool('index_full_text_search',{
-    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
+    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
     annotations:readonly(true),
     inputSchema:indexFullTextInputSchema,
     outputSchema:indexFullTextOutputSchema
