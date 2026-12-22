@@ -1,0 +1,88 @@
+# INERT EXAMPLE — never activated by P34.12.
+# Future path .github/workflows/stage-index-npm.yml only after separate owner GO.
+name: Stage Index npm provenance release
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: "Exact separate stage approval phrase"
+        required: true
+        type: string
+      version:
+        description: "HostPro-accepted new stable version"
+        required: true
+        type: string
+      source_commit:
+        description: "Exact accepted main commit SHA"
+        required: true
+        type: string
+      source_tree:
+        description: "Exact accepted tree SHA"
+        required: true
+        type: string
+      archive_sha256:
+        description: "SHA-256 of HostPro-accepted npm pack artifact"
+        required: true
+        type: string
+      node_version:
+        description: "Exact Node 24 patch used on HostPro"
+        required: true
+        type: string
+      npm_version:
+        description: "Exact npm 11.15.0+ used on HostPro"
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: index-npm-stage
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: github.repository == 'ramirkoz/project-consulting-mcp' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.approval == 'STAGE_INDEX_PROVENANCE_ONLY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: index-npm-stage
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      APPROVAL: ${{ inputs.approval }}
+      APPROVED_VERSION: ${{ inputs.version }}
+      APPROVED_COMMIT: ${{ inputs.source_commit }}
+      APPROVED_TREE: ${{ inputs.source_tree }}
+      APPROVED_ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
+      APPROVED_NODE_VERSION: ${{ inputs.node_version }}
+      APPROVED_NPM_VERSION: ${{ inputs.npm_version }}
+    steps:
+      - name: Admit exact toolchain selector
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APPROVED_NODE_VERSION" =~ ^24\.[0-9]+\.[0-9]+$ ]]
+          [[ "$APPROVED_NPM_VERSION" =~ ^11\.[0-9]+\.[0-9]+$ ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # reviewed v6 ref at preparation
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # reviewed v6 ref at preparation
+        with:
+          node-version: ${{ inputs.node_version }}
+          package-manager-cache: false
+      - name: Stage only the independently accepted artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/index-npm-stage-XXXXXXXX")
+          export NPM_CONFIG_USERCONFIG="$work/user.npmrc"
+          export NPM_CONFIG_GLOBALCONFIG="$work/global.npmrc"
+          printf '%s\n' 'registry=https://registry.npmjs.org/' > "$NPM_CONFIG_USERCONFIG"
+          : > "$NPM_CONFIG_GLOBALCONFIG"
+          node release/npm-provenance/guard.mjs preflight
+          npm pack --ignore-scripts --json --pack-destination "$work" > "$work/pack.json"
+          node release/npm-provenance/guard.mjs archive "$work"
+          archive="$work/ramirkoz-project-consulting-mcp-$APPROVED_VERSION.tgz"
+          npm stage publish "$archive" --ignore-scripts --provenance --access public --tag provenance-candidate --registry=https://registry.npmjs.org/
+          echo "STAGE_SUBMITTED_ONLY — owner approval and provenance readback still required"
