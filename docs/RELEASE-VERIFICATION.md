@@ -46,3 +46,7 @@ For Index the public source release commit is documented in the [README](../READ
 ## Українською
 
 Контрольні суми вище ідентифікують прийняті архіви двох публічних випусків. Команди завантажують архіви з офіційного npm Registry та порівнюють їхні SHA-256 без встановлення або запуску пакетів. У разі невідповідності припиніть перевірку та повідомте розробника відповідно до політики безпеки. Це не атестація походження збірки, не аудит безпеки і не підтвердження працездатності сторонніх сервісів.
+
+## Future provenance preparation
+
+See [the staged Index npm provenance protocol](NPM-PROVENANCE-PREPARATION.md) for an inert future-release design. It does not attest any already published version or authorize publishing; the original archive evidence above is unchanged.
