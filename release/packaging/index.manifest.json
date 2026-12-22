@@ -1,0 +1,67 @@
+{
+  "manifest_version": "0.3",
+  "name": "project-consulting-index",
+  "display_name": "Project Consulting Index",
+  "version": "0.1.6",
+  "description": "Free read-only MCP discovery and comparison of dated publisher metadata; static AI billing export guides.",
+  "long_description": "Selected tools send generic public search terms to the Index HTTPS API. Never send personal data, credentials, customer information or private prompts. Metadata is not evidence of safety, installation, uptime or task success. No local billing file access, payments or remote MCP.",
+  "author": {
+    "name": "Project Consulting",
+    "url": "https://pc.zp.ua/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ramirkoz/project-consulting-mcp.git"
+  },
+  "homepage": "https://pc.zp.ua/developers/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "src/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/src/index.mjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "index_full_text_search",
+      "description": "Bounded full-text discovery of dated public MCP metadata."
+    },
+    {
+      "name": "index_search_mcp_servers",
+      "description": "Search dated MCP publisher metadata."
+    },
+    {
+      "name": "index_shortlist_mcp_servers",
+      "description": "Filter publisher metadata by explicit criteria."
+    },
+    {
+      "name": "index_compare_mcp_servers",
+      "description": "Compare 2–4 exact listed MCP names."
+    },
+    {
+      "name": "index_installation_metadata",
+      "description": "Read declared installation metadata; never install."
+    },
+    {
+      "name": "index_capabilities",
+      "description": "Read current published Index capabilities."
+    },
+    {
+      "name": "coster_export_guide",
+      "description": "Static billing export guidance; no file access."
+    },
+    {
+      "name": "project_consulting_discover",
+      "description": "Static discovery of the two free products."
+    }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
