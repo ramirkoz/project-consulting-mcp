@@ -2,16 +2,16 @@
 name: coster-local-billing-audit
 description: Turn owner-selected local AI API billing CSV or JSON exports into evidence-led cost review, coverage-gap triage and optional like-for-like period comparison. Use for OpenAI, OpenRouter, Anthropic or Google Gemini cost questions, model family spend and observed changes. Does not upload files, verify savings or create a web Full Report.
 license: MIT
-compatibility: Local trusted MCP client with Coster Local 0.0.2, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
+compatibility: Local trusted MCP client with Coster Local 0.0.3, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
 metadata:
   author: ramirkoz
-  version: "1.1"
-  package-version: "0.0.2"
+  version: "1.2"
+  package-version: "0.0.3"
 ---
 
 # Audit AI API costs locally
 
-Coster Local is a separate free stdio MCP server and CLI. The owner chooses the billing files before the server starts. The tool does not accept paths or read additional files. Do not confuse it with the Index MCP 0.1.6 static export guide or with the separate browser Coster Full Report.
+Coster Local is a separate free stdio MCP server and CLI. The owner chooses the billing files before the server starts. The tool does not accept paths or read additional files. Do not confuse it with the Index MCP 0.1.7 static export guide or with the separate browser Coster Full Report.
 
 ## Procedure
 
@@ -39,4 +39,4 @@ Never send billing data, financial summaries or private file paths to Index disc
 - [Audit triage and worked handoffs](references/audit-triage.md)
 - [Local audit contract and CLI](references/local-audit.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2)
+- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3)
