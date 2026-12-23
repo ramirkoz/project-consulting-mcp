@@ -2,7 +2,7 @@
 
 Безкоштовні MCP-інструменти пошуку та порівняння MCP-серверів, а також довідка про експорт витрат на AI. Index і Coster залишаються безкоштовними.
 
-**Поточний реліз: 0.1.6**, опублікований 20.12.2026 у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6). Доступні вісім інструментів лише для читання.
+**Поточний реліз: 0.1.7** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7). Доступні вісім інструментів лише для читання.
 
 [English](README.md) · [Українська](README.uk.md) · [Документація (UA)](https://pc.zp.ua/developers/uk/) · [Довідник Index для агентів](https://pc.zp.ua/index/uk/) · [Машинозчитувані можливості](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Безпека](SECURITY.md) · [Перевірка випусків](docs/RELEASE-VERIFICATION.md)
 
@@ -22,8 +22,8 @@
 
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
-| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.6](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
-| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
+| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
+| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.3](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.3) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
 Це два незалежні пакети, а не режими одного сервера. Index має вісім інструментів, Coster Local — один. Обидва безкоштовні. Жоден не пропонує віддаленого MCP-транспорту, не надає згоди на дослідження та не приймає платежі.
 
@@ -39,23 +39,23 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Перевіряйте доступність через [актуальні можливості Agent API](https://pc.zp.ua/index-agent/v1/capabilities). Запит: 2–160 символів, до 12 токенів; limit 1–24 (типово 12), JSON до 512 байтів, без параметрів URL. Відповідь — обмежена добірка ранжованих метаданих видавців, а не підтвердження встановлення, безпеки, доступності чи виконання завдань. Перевіряйте статус запису та refreshStatus. HTTP 429 — зменште частоту запитів. Браузерні запити не підтримуються.
 
-**Приватність:** лише публічні ідентифікатори та загальні ключові слова. Хостинг може журналювати тіла запитів, навіть відхилених; строки зберігання та доступ невідомі. Не надсилайте секрети, персональні дані, інформацію клієнтів або приватні промпти. Це прямий HTTP, а не remote MCP. Опублікований локальний stdio-інструмент версії 0.1.6 `index_full_text_search` звертається до цього ж сервісу.
+**Приватність:** лише публічні ідентифікатори та загальні ключові слова. Хостинг може журналювати тіла запитів, навіть відхилених; строки зберігання та доступ невідомі. Не надсилайте секрети, персональні дані, інформацію клієнтів або приватні промпти. Це прямий HTTP, а не remote MCP. Опублікований локальний stdio-інструмент версії 0.1.7 `index_full_text_search` звертається до цього ж сервісу.
 
-**Кандидат релізу 0.1.7 (лише вихідний код, ще не опублікований):** `index_full_text_search` приймає необов'язковий прапорець `explain` і закриті обмеження `constraints` (тип розгортання, типи пакетів, без оголошених обов'язкових секретів, лише активні). `index_installation_metadata` приймає необов'язкове `templates: true` і повертає шаблони конфігурації для клієнтів (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin), де секрети лише заглушки. Шаблони — це заяви видавців: ніколи не запускайте їх автоматично. Назви інструментів не змінено.
+**Нове в 0.1.7:** `index_full_text_search` приймає необов'язковий прапорець `explain` і закриті обмеження `constraints` (тип розгортання, типи пакетів, без оголошених обов'язкових секретів, лише активні). `index_installation_metadata` приймає необов'язкове `templates: true` і повертає шаблони конфігурації для клієнтів (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin), де секрети лише заглушки. Шаблони — це заяви видавців: ніколи не запускайте їх автоматично. Назви інструментів не змінено.
 
 ## Пошук продуктів у версії 0.1.5
 
 Сьомий інструмент `project_consulting_discover` приймає `{}` та повертає типізований локальний каталог двох безкоштовних продуктів, їх документації, публічного каталогу можливостей і адреси актуальних можливостей Index. Не звертається до мережі, не читає файлів білінгу, не надає згоди та не підтверджує доступності чи безпеки. Шість попередніх інструментів і контракти API збережено. Нових залежностей немає.
 
-## Вісім інструментів опублікованого релізу 0.1.6
+## Вісім інструментів релізу 0.1.7
 
 | Інструмент | Можливість |
 | --- | --- |
-| `index_full_text_search` | Повнотекстовий пошук: публічний `search`, необов'язковий `limit` (1–24, типово 12); перевірка можливостей, обмежена вибірка без загальної кількості та автоматичних повторів |
+| `index_full_text_search` | Повнотекстовий пошук: публічний `search`, необов'язковий `limit` (1–24, типово 12), необов'язкові `explain` і закриті `constraints`; перевірка можливостей, обмежена вибірка без загальної кількості та автоматичних повторів |
 | `index_search_mcp_servers` | Пошук серверів за призначенням |
 | `index_shortlist_mcp_servers` | Структурований відбір за джерелом, статусом і HTTPS-полями |
 | `index_compare_mcp_servers` | **Порівняння 2–4 серверів за точними назвами** |
-| `index_installation_metadata` | Датовані метадані пакетів і remote-підключень за точною назвою |
+| `index_installation_metadata` | Датовані метадані пакетів і remote-підключень за точною назвою; необов'язкове `templates: true` для шаблонів конфігурації клієнтів |
 | `index_capabilities` | Машинозрозумілий перелік можливостей Index |
 | `coster_export_guide` | Довідка щодо експорту OpenAI, OpenRouter, Claude і Gemini |
 | `project_consulting_discover` | Локальний каталог продуктів та документації без мережевих запитів |
@@ -79,22 +79,24 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 Команда локального stdio-запуску:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.6
+npx -y @ramirkoz/project-consulting-mcp@0.1.7
 ```
 
 Приклад конфігурації (формат залежить від MCP-клієнта):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.6"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.7"]}}}
 ```
 
-Реліз 0.1.6 підготовлено з прийнятого коміту `bb31feb2efb1d9ecfd668f700482388d7b9386dd` (merge `0fbc58f0827dd043d809ba68c8dd41d18044d4d1`). На HostPro пройдено 29/29 тестів і реальний stdio-виклик повнотекстового пошуку; оператор підтвердив цілісність npm-архіву та публікацію в Official MCP Registry 20.12.2026. Незмінний npm-архів містить передрелізний README; актуальна документація — в репозиторії.
+Реліз 0.1.7 підготовлено з прийнятого коміту `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merge `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). На HostPro пройдено 38/38 тестів і живі виклики повнотекстового пошуку (explain, constraints) та шаблонів встановлення. Реліз 0.1.6 підготовлено з `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. Незмінний npm-архів містить README на момент публікації; актуальна документація — в репозиторії.
 
 Coster Web Free Audit і Full Report безкоштовні; Full Report потребує явної згоди на ResearchBundle у браузері. **Пакет Index MCP** не надає такої згоди, не читає локальні фінансові файли, не обробляє ResearchBundle та не приймає платежі.
 
-## Окремий Coster Local MCP 0.0.2
+## Окремий Coster Local MCP 0.0.3
 
-[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2) · ліцензія MIT · Node.js 24+.
+[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3) · ліцензія MIT · Node.js 24+.
+
+Версія 0.0.3 також читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`.
 
 Після вибору довіреного локального MCP-клієнта налаштуйте окремий сервер із явно обраним власником файлом:
 
@@ -103,7 +105,7 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.2", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.3", "--file=/absolute/path/export.csv"]
     }
   }
 }
