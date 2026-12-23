@@ -23,7 +23,7 @@
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
 | Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
-| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
+| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.3](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.3) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
 Це два незалежні пакети, а не режими одного сервера. Index має вісім інструментів, Coster Local — один. Обидва безкоштовні. Жоден не пропонує віддаленого MCP-транспорту, не надає згоди на дослідження та не приймає платежі.
 
@@ -39,7 +39,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Перевіряйте доступність через [актуальні можливості Agent API](https://pc.zp.ua/index-agent/v1/capabilities). Запит: 2–160 символів, до 12 токенів; limit 1–24 (типово 12), JSON до 512 байтів, без параметрів URL. Відповідь — обмежена добірка ранжованих метаданих видавців, а не підтвердження встановлення, безпеки, доступності чи виконання завдань. Перевіряйте статус запису та refreshStatus. HTTP 429 — зменште частоту запитів. Браузерні запити не підтримуються.
 
-**Приватність:** лише публічні ідентифікатори та загальні ключові слова. Хостинг може журналювати тіла запитів, навіть відхилених; строки зберігання та доступ невідомі. Не надсилайте секрети, персональні дані, інформацію клієнтів або приватні промпти. Це прямий HTTP, а не remote MCP. Опублікований локальний stdio-інструмент версії 0.1.6 `index_full_text_search` звертається до цього ж сервісу.
+**Приватність:** лише публічні ідентифікатори та загальні ключові слова. Хостинг може журналювати тіла запитів, навіть відхилених; строки зберігання та доступ невідомі. Не надсилайте секрети, персональні дані, інформацію клієнтів або приватні промпти. Це прямий HTTP, а не remote MCP. Опублікований локальний stdio-інструмент версії 0.1.7 `index_full_text_search` звертається до цього ж сервісу.
 
 **Нове в 0.1.7:** `index_full_text_search` приймає необов'язковий прапорець `explain` і закриті обмеження `constraints` (тип розгортання, типи пакетів, без оголошених обов'язкових секретів, лише активні). `index_installation_metadata` приймає необов'язкове `templates: true` і повертає шаблони конфігурації для клієнтів (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin), де секрети лише заглушки. Шаблони — це заяви видавців: ніколи не запускайте їх автоматично. Назви інструментів не змінено.
 
@@ -92,9 +92,11 @@ npx -y @ramirkoz/project-consulting-mcp@0.1.7
 
 Coster Web Free Audit і Full Report безкоштовні; Full Report потребує явної згоди на ResearchBundle у браузері. **Пакет Index MCP** не надає такої згоди, не читає локальні фінансові файли, не обробляє ResearchBundle та не приймає платежі.
 
-## Окремий Coster Local MCP 0.0.2
+## Окремий Coster Local MCP 0.0.3
 
-[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2) · ліцензія MIT · Node.js 24+.
+[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3) · ліцензія MIT · Node.js 24+.
+
+Версія 0.0.3 також читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`.
 
 Після вибору довіреного локального MCP-клієнта налаштуйте окремий сервер із явно обраним власником файлом:
 
@@ -103,7 +105,7 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.2", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.3", "--file=/absolute/path/export.csv"]
     }
   }
 }

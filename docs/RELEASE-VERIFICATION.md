@@ -1,13 +1,13 @@
 # Public release verification
 
-Recorded on 2026-12-04. These are the SHA-256 digests of the exact accepted npm archives whose public readback and corresponding MCP Registry entries were confirmed by the release operator. The checks below let a consumer independently compare the downloaded bytes. They do not establish a cryptographic build provenance attestation, a security audit, reproducibility, or current service availability.
+Recorded on 2026-12-23. These are the SHA-256 digests of the exact accepted npm archives whose public readback and corresponding MCP Registry entries were confirmed by the release operator. The checks below let a consumer independently compare the downloaded bytes. They do not establish a cryptographic build provenance attestation, a security audit, reproducibility, or current service availability.
 
 | Package | Accepted archive SHA-256 |
 | --- | --- |
-| [@ramirkoz/project-consulting-mcp@0.1.5](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.5) | `c6324a4e1dd12bc3a8b7e32a0ebf1c9dcc22f81e7a0815978f2f3ff23fceabd8` |
-| [@ramirkoz/coster-local@0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2) | `046828b7d20a3139a421f199caee72f68d0b1c8f05019e6399af4213fd1ab5ed` |
+| [@ramirkoz/project-consulting-mcp@0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | `0d744e066db7a1547d1fec6b16afbc4d8acca1ab5bb1c5060202289a39f9d8b1` |
+| [@ramirkoz/coster-local@0.0.3](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.3) | `4d789b465e736f662ed8160c28171cf057379a97ca6fcbfac485c308d1c51279` |
 
-Official MCP Registry records: [Index 0.1.5](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.5) and [Coster Local 0.0.2](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
+Official MCP Registry records: [Index 0.1.7](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7) and [Coster Local 0.0.3](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
 
 ## Verify without installing or executing a package
 
@@ -18,14 +18,14 @@ set -euo pipefail
 umask 077
 work=$(mktemp -d)
 cd "$work"
-npm view @ramirkoz/project-consulting-mcp@0.1.5 dist.integrity \
+npm view @ramirkoz/project-consulting-mcp@0.1.7 dist.integrity \
   --registry=https://registry.npmjs.org/
-npm view @ramirkoz/coster-local@0.0.2 dist.integrity \
+npm view @ramirkoz/coster-local@0.0.3 dist.integrity \
   --registry=https://registry.npmjs.org/
 
-index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.5 dist.tarball \
+index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.7 dist.tarball \
   --registry=https://registry.npmjs.org/)
-coster_url=$(npm view @ramirkoz/coster-local@0.0.2 dist.tarball \
+coster_url=$(npm view @ramirkoz/coster-local@0.0.3 dist.tarball \
   --registry=https://registry.npmjs.org/)
 case "$index_url" in https://registry.npmjs.org/*) ;; *) exit 1 ;; esac
 case "$coster_url" in https://registry.npmjs.org/*) ;; *) exit 1 ;; esac
@@ -34,8 +34,8 @@ curl --fail --silent --show-error --proto '=https' --max-time 60 \
 curl --fail --silent --show-error --proto '=https' --max-time 60 \
   "$coster_url" -o coster-local.tgz
 printf '%s  %s\n' \
-  c6324a4e1dd12bc3a8b7e32a0ebf1c9dcc22f81e7a0815978f2f3ff23fceabd8 index.tgz \
-  046828b7d20a3139a421f199caee72f68d0b1c8f05019e6399af4213fd1ab5ed coster-local.tgz \
+  0d744e066db7a1547d1fec6b16afbc4d8acca1ab5bb1c5060202289a39f9d8b1 index.tgz \
+  4d789b465e736f662ed8160c28171cf057379a97ca6fcbfac485c308d1c51279 coster-local.tgz \
   | sha256sum -c -
 ```
 

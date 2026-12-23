@@ -25,7 +25,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 | Task | Package | Runtime |
 | --- | --- | --- |
 | Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
-| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.2](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.2) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
+| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.3](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.3) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
 These are independent packages, not two modes of one server. Index has eight tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
 
@@ -41,7 +41,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) for availability. Search accepts 2–160 characters, up to 12 tokens, and limit 1–24 (default 12), with a 512-byte JSON body maximum and no URL parameters. Results are bounded, ranked publisher metadata, not verified installation, security, uptime or task success. Check item status and refreshStatus. HTTP 429 means reduce request rate. Browser-origin requests are not supported.
 
-**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not remote MCP. The published 0.1.6 local stdio tool `index_full_text_search` accesses the same service.
+**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not remote MCP. The published 0.1.7 local stdio tool `index_full_text_search` accesses the same service.
 
 ## Product discovery in 0.1.5
 
@@ -92,9 +92,11 @@ Release 0.1.7 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9d
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
-## Separate Coster Local MCP 0.0.2
+## Separate Coster Local MCP 0.0.3
 
-[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.2) · MIT license · Node.js 24+.
+[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3) · MIT license · Node.js 24+.
+
+Version 0.0.3 also reads FOCUS 1.x billing exports. AI services from them are reported under closed labels such as `Amazon Bedrock (FOCUS)`; any other service appears as `Other AI service (FOCUS)`.
 
 After choosing a trusted local MCP client, configure the separate server with an explicit owner-selected file:
 
@@ -103,7 +105,7 @@ After choosing a trusted local MCP client, configure the separate server with an
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.2", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.3", "--file=/absolute/path/export.csv"]
     }
   }
 }
