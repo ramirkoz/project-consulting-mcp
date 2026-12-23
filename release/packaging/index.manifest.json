@@ -51,6 +51,10 @@
       "description": "Read current published Index capabilities."
     },
     {
+      "name": "index_catalog_changes",
+      "description": "Recent registry changes observed by MCP Index; listings only."
+    },
+    {
       "name": "coster_export_guide",
       "description": "Static billing export guidance; no file access."
     },

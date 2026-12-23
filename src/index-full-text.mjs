@@ -84,7 +84,7 @@ const maxBytes=512*1024;
 async function requestJson(fetchImpl,path,body){
   const response=await fetchImpl(root+path,{
     method:body===undefined?'GET':'POST',
-    headers:{Accept:'application/json','User-Agent':'project-consulting-mcp/0.1.7',...(body===undefined?{}:{'Content-Type':'application/json'})},
+    headers:{Accept:'application/json','User-Agent':'project-consulting-mcp/0.1.8',...(body===undefined?{}:{'Content-Type':'application/json'})},
     ...(body===undefined?{}:{body}),redirect:'error',signal:AbortSignal.timeout(12000)
   });
   if(response.status!==200){
