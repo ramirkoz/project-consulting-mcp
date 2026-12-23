@@ -1,13 +1,13 @@
-# Coster Local 0.0.4
+# Coster Local 0.0.5
 
-Published package: [@ramirkoz/coster-local@0.0.4](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.4), MIT, Node.js 24+. Supports recognized UTF-8 CSV/JSON billing exports from OpenAI, OpenRouter, Anthropic and Google Gemini, and, since 0.0.3, AI service rows from FOCUS 1.x cloud billing exports under closed labels such as `Amazon Bedrock (FOCUS)` (any other service appears as `Other AI service (FOCUS)`), and, since 0.0.4, partner and open models billed through Vertex AI in the Google Cloud billing export under one closed label, `Vertex AI partner and open models`. Up to 16 regular files, 4 MiB each, 16 MiB total; no ZIP. Coverage depends on the exact export. Package installation may access the network; the audit implementation itself does not. A trusted client receives exact summaries and may forward them to a model provider.
+Published package: [@ramirkoz/coster-local@0.0.5](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.5), MIT, Node.js 24+. Supports recognized UTF-8 CSV/JSON billing exports from OpenAI, OpenRouter, Anthropic and Google Gemini, and, since 0.0.3, AI service rows from FOCUS 1.x cloud billing exports under closed labels such as `Amazon Bedrock (FOCUS)` (any other service appears as `Other AI service (FOCUS)`), and, since 0.0.4, partner and open models billed through Vertex AI in the Google Cloud billing export under one closed label, `Vertex AI partner and open models`, and, since 0.0.5, the DeepSeek Platform monthly usage export (usage and cost CSV files). Up to 16 regular files, 4 MiB each, 16 MiB total; no ZIP. Coverage depends on the exact export. Package installation may access the network; the audit implementation itself does not. A trusted client receives exact summaries and may forward them to a model provider.
 
 ## Local stdio
 
 Owner-selected example:
 
 ```json
-{"mcpServers":{"coster-local":{"command":"npx","args":["-y","@ramirkoz/coster-local@0.0.4","--file=/absolute/path/export.csv"]}}}
+{"mcpServers":{"coster-local":{"command":"npx","args":["-y","@ramirkoz/coster-local@0.0.5","--file=/absolute/path/export.csv"]}}}
 ```
 
 Replace the path **before startup**. Check client documentation for the configuration format. CLI/MCP configuration and package installation require owner approval. The one tool `coster_local_audit` accepts only `{}`. It returns the fixed startup selection without rereading or accepting new paths. For a different file selection, the owner restarts the configured server.
@@ -28,7 +28,7 @@ Amounts are integer USD micro-units or null; divide by 1,000,000 for dollars and
 If the owner explicitly selects files and allows the local CLI, install the pinned package in an appropriate local working directory, not on a remote shared service:
 
 ```bash
-npm install --ignore-scripts --no-audit --no-fund @ramirkoz/coster-local@0.0.4
+npm install --ignore-scripts --no-audit --no-fund @ramirkoz/coster-local@0.0.5
 node node_modules/@ramirkoz/coster-local/local-coster/bin-cli.mjs audit -- /absolute/path/export.csv
 ```
 

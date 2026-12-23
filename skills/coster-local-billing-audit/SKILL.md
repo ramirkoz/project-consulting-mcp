@@ -2,11 +2,11 @@
 name: coster-local-billing-audit
 description: Turn owner-selected local AI API billing CSV or JSON exports into evidence-led cost review, coverage-gap triage and optional like-for-like period comparison. Use for OpenAI, OpenRouter, Anthropic or Google Gemini cost questions, model family spend and observed changes. Does not upload files, verify savings or create a web Full Report.
 license: MIT
-compatibility: Local trusted MCP client with Coster Local 0.0.4, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
+compatibility: Local trusted MCP client with Coster Local 0.0.5, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
 metadata:
   author: ramirkoz
-  version: "1.3"
-  package-version: "0.0.4"
+  version: "1.4"
+  package-version: "0.0.5"
 ---
 
 # Audit AI API costs locally
@@ -39,4 +39,4 @@ Never send billing data, financial summaries or private file paths to Index disc
 - [Audit triage and worked handoffs](references/audit-triage.md)
 - [Local audit contract and CLI](references/local-audit.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.4)
+- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.5)
