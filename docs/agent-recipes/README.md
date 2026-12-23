@@ -2,16 +2,16 @@
 
 Use these examples to connect the published free interfaces from an explicitly configured trusted client. The two packages are independent. Nothing here installs another publisher's MCP, enables remote MCP transport, grants consent or changes production. Source examples are explanatory; choose and authorize any actual execution separately.
 
-## Configure Index MCP 0.1.7 in a local stdio client
+## Configure Index MCP 0.1.8 in a local stdio client
 
-For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7).
+For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.8) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.8).
 
 ```json
 {
   "mcpServers": {
     "project-consulting": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.7"]
+      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.8"]
     }
   }
 }
@@ -31,7 +31,7 @@ The caller must review each returned name, title, description, status, source, r
 
 ## Discover MCP servers by task with purpose search
 
-When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.7 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` use the dated metadata catalog, not the separate full-text snapshot.
+When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.8 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` use the dated metadata catalog, not the separate full-text snapshot.
 
 Call `index_capabilities` with the empty arguments object to inspect public Index feature availability before using either catalog search route:
 
@@ -79,7 +79,7 @@ This reads publisher-declared package/transport information; it does not install
 
 ## Direct HTTPS FTS from a server-side Node.js client
 
-This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is not a remote MCP transport; the local 0.1.7 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; hosting may log request bodies.
+This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is not a remote MCP transport; the local 0.1.8 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; hosting may log request bodies.
 
 ```js
 const origin = "https://pc.zp.ua";

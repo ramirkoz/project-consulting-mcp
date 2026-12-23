@@ -2,7 +2,7 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Current release: 0.1.7** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7). Eight read-only tools are available.
+**Current release: 0.1.8** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.8) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.8). Nine read-only tools are available.
 
 **New in 0.1.8:** `index_catalog_changes` reads recent Official MCP Registry changes observed by MCP Index (added servers with declared package registries, remote transports and required-secret flag; optionally disappeared ones) for the last 1–7 daily logs, with filters. Listings only. Source: the public feed https://pc.zp.ua/index/changes/.
 
@@ -26,7 +26,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.8](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.8) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.7](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.7) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
 These are independent packages, not two modes of one server. Index has eight tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
@@ -43,13 +43,13 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) for availability. Search accepts 2–160 characters, up to 12 tokens, and limit 1–24 (default 12), with a 512-byte JSON body maximum and no URL parameters. Results are bounded, ranked publisher metadata, not verified installation, security, uptime or task success. Check item status and refreshStatus. HTTP 429 means reduce request rate. Browser-origin requests are not supported.
 
-**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not remote MCP. The published 0.1.7 local stdio tool `index_full_text_search` accesses the same service.
+**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not remote MCP. The published 0.1.8 local stdio tool `index_full_text_search` accesses the same service.
 
 ## Product discovery in 0.1.5
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.7
+## Tools in release 0.1.8
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
@@ -82,16 +82,16 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.7
+npx -y @ramirkoz/project-consulting-mcp@0.1.8
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.7"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.8"]}}}
 ```
 
-Release 0.1.7 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
+Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
