@@ -2,11 +2,11 @@
 name: coster-local-billing-audit
 description: Turn owner-selected local AI API billing CSV or JSON exports into evidence-led cost review, coverage-gap triage and optional like-for-like period comparison. Use for OpenAI, OpenRouter, Anthropic or Google Gemini cost questions, model family spend and observed changes. Does not upload files, verify savings or create a web Full Report.
 license: MIT
-compatibility: Local trusted MCP client with Coster Local 0.0.6, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
+compatibility: Local trusted MCP client with Coster Local 0.0.7, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
 metadata:
   author: ramirkoz
-  version: "1.5"
-  package-version: "0.0.6"
+  version: "1.6"
+  package-version: "0.0.7"
 ---
 
 # Audit AI API costs locally
@@ -16,7 +16,7 @@ Coster Local is a separate free stdio MCP server and CLI. The owner chooses the 
 ## Procedure
 
 1. Confirm that the request actually concerns supported billing exports and that the owner authorizes the selected local files and their financial summary being available to this trusted client. Do not search folders, enumerate files, infer file paths, read raw export contents into the model context, or upload them. Explain that the MCP client may forward the financial summary to a model provider; local audit processing does not guarantee local-only model processing.
-2. If Coster Local is already configured with the intended owner-selected files, call `coster_local_audit` with exactly `{}`. The result is a fixed snapshot; repeated calls do not refresh it. If files are missing, outdated, or the intended selection is uncertain, ask the owner to configure/restart the local server. Never pass paths to the tool or silently change the startup configuration.
+2. If Coster Local is already configured with the intended owner-selected files, call `coster_local_audit` with exactly `{}`, or with `{"budgetUsd": N}` when the owner gives a budget in USD (since 0.0.7). The result is a fixed snapshot; repeated calls do not refresh it. If files are missing, outdated, or the intended selection is uncertain, ask the owner to configure/restart the local server. Never pass paths to the tool or silently change the startup configuration.
 3. If stdio MCP is unavailable but the owner explicitly permits local CLI use, follow [the CLI and MCP reference](references/local-audit.md) on the owner's device with only the specified files. Do not invoke a remote shell or upload files to get around environment restrictions. If no local execution is possible, offer setup instructions, not a fabricated audit.
 4. Inspect `status`, source statuses, provider summaries and quality flags. Keep providers separate and show periods. Convert USD micro-units to dollars exactly (divide by 1,000,000); treat null amounts/counts as unknown, not zero. Report duplicates/exclusions and partial coverage before discussing opportunities.
 5. Summarize the largest model families by observed spending where available, usage/caching metrics that are present, and concrete follow-up questions. Treat `savingsStatus` as an observation from the audit, not proof of achievable savings. Do not invent prices, merge provider totals, estimate savings without evidence, or automatically change models, quotas or account settings.
@@ -27,6 +27,7 @@ Coster Local is a separate free stdio MCP server and CLI. The owner chooses the 
 
 - Audit status and coverage: sources included, excluded, rejected; evidence limits.
 - Per-provider period, actual observed costs (USD), requests/tokens if available, leading model families.
+- If a budget was given: each provider's `WITHIN`, `EXCEEDED` or `UNKNOWN` status against the same limit. `UNKNOWN` means there is no billed total, not that spending is within budget.
 - Quality and coverage caveats; data-backed review opportunities, not verified financial savings.
 - If requested and comparable, observed per-provider change; otherwise explain why no comparison.
 - Next action for the owner, with no account or billing changes made automatically.
@@ -39,4 +40,4 @@ Never send billing data, financial summaries or private file paths to Index disc
 - [Audit triage and worked handoffs](references/audit-triage.md)
 - [Local audit contract and CLI](references/local-audit.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.6)
+- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.7)

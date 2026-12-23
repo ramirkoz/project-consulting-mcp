@@ -25,7 +25,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 | Task | Package | Runtime |
 | --- | --- | --- |
 | Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
-| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.6](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.6) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
+| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.7](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.7) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
 These are independent packages, not two modes of one server. Index has eight tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
 
@@ -92,11 +92,11 @@ Release 0.1.7 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9d
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
-## Separate Coster Local MCP 0.0.6
+## Separate Coster Local MCP 0.0.7
 
-[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.6) · MIT license · Node.js 24+.
+[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.7) · MIT license · Node.js 24+.
 
-Since 0.0.3 Coster Local reads FOCUS 1.x billing exports. AI services from them are reported under closed labels such as `Amazon Bedrock (FOCUS)`; any other service appears as `Other AI service (FOCUS)`. Since 0.0.4 it also reports partner and open models billed through Vertex AI in the Google Cloud billing export (Claude, Llama, DeepSeek, Qwen and others) under one closed label, `Vertex AI partner and open models`. Since 0.0.5 it also reads the DeepSeek Platform monthly usage export (usage and cost CSV files; user ids and API keys are never read into results). Since 0.0.6 it also reads the xAI account usage CSV (Billing Item ID, Usage JSON, Pricing Contracted; public examples cover Grok products; e-mails and principal ids are never read into results).
+Since 0.0.3 Coster Local reads FOCUS 1.x billing exports. AI services from them are reported under closed labels such as `Amazon Bedrock (FOCUS)`; any other service appears as `Other AI service (FOCUS)`. Since 0.0.4 it also reports partner and open models billed through Vertex AI in the Google Cloud billing export (Claude, Llama, DeepSeek, Qwen and others) under one closed label, `Vertex AI partner and open models`. Since 0.0.5 it also reads the DeepSeek Platform monthly usage export (usage and cost CSV files; user ids and API keys are never read into results). Since 0.0.6 it also reads the xAI account usage CSV (Billing Item ID, Usage JSON, Pricing Contracted; public examples cover Grok products; e-mails and principal ids are never read into results). Since 0.0.7 the `coster_local_audit` tool takes an optional `budgetUsd` (CLI: `--budget-usd=N`, exit code 3 when a provider is over): each provider's billed total for the export period is marked `WITHIN`, `EXCEEDED` or `UNKNOWN`; totals are never combined and the limit is not stored.
 
 After choosing a trusted local MCP client, configure the separate server with an explicit owner-selected file:
 
@@ -105,7 +105,7 @@ After choosing a trusted local MCP client, configure the separate server with an
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.6", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.7", "--file=/absolute/path/export.csv"]
     }
   }
 }

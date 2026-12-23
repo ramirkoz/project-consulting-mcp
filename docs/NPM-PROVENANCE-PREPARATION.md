@@ -1,6 +1,6 @@
 # Index npm provenance — future staged release protocol (P34.12)
 
-**Status: preparation only.** No active workflow, npm account/setting changes, stage, publish, dist-tag, GitHub release/tag, MCP Registry operation or production change is authorized by this document. The existing 0.1.7 package and Coster Local 0.0.6 remain unchanged. Historic archive digests in [release verification](RELEASE-VERIFICATION.md) identify bytes; they are not signed build attestations.
+**Status: preparation only.** No active workflow, npm account/setting changes, stage, publish, dist-tag, GitHub release/tag, MCP Registry operation or production change is authorized by this document. The existing 0.1.7 package and Coster Local 0.0.7 remain unchanged. Historic archive digests in [release verification](RELEASE-VERIFICATION.md) identify bytes; they are not signed build attestations.
 
 ## Scope and choice
 
