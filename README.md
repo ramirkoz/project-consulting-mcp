@@ -4,6 +4,8 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.6**, published on December 20, 2026 to [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) and [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6). Eight read-only tools are available.
 
+**Release candidate 0.1.7 (source only, not yet published):** `index_full_text_search` accepts an optional `explain` flag and closed `constraints` (deployment, package types, no declared required secrets, active only). `index_installation_metadata` accepts optional `templates: true` and returns per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. The templates are publisher declarations: never run them automatically. Tool names are unchanged.
+
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
 ## Agent Integration Kit

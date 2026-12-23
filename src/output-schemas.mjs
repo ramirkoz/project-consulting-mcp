@@ -174,7 +174,31 @@ const installationItem=z.strictObject({
  packageCount:count,remoteCount:count,projectionLimited:z.literal(true),proof:z.literal('publisher_declared_installation_metadata_only'),
  ...unverifiedFields,securityCertificationVerified:z.literal(false),authMode:z.null(),publisherStatus:z.enum(['active','deprecated','deleted']).nullable()
 }).refine(x=>x.sourceUrl==='https://registry.modelcontextprotocol.io/v0.1/servers?search='+encodeURIComponent(x.name));
+// P36.1: optional per-client configuration templates built by the Index API from the same publisher
+// declarations. Bounded, never executed by this server; secrets appear only as placeholders/references.
+const templateClient=z.string().regex(/^[a-z_]{2,32}$/);
+const templateEntry=z.union([
+ z.strictObject({available:z.literal(false),reason:z.string().regex(/^[a-z_]{1,64}$/)}),
+ z.looseObject({available:z.literal(true),format:z.enum(['json','toml','ui']),file:z.string().max(160).nullable(),content:z.unknown()})
+]);
+const templateRequirement=z.strictObject({name:z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),isRequired:z.boolean().nullable(),isSecret:z.boolean().nullable()});
+const templateOption=z.strictObject({
+ id:z.string().regex(/^(package|remote):\d{1,2}$/),kind:z.enum(['package','remote']),deployment:z.enum(['local','remote']),
+ registryType:z.enum(['npm','pypi','oci','nuget','mcpb']).nullable(),identifier:z.string().max(360).nullable(),version:z.string().max(80).nullable(),
+ transport:z.string().max(40).nullable(),environment:z.array(templateRequirement).max(32),headers:z.array(templateRequirement).max(32),
+ url:z.string().max(512).nullable().optional(),incomplete:z.boolean(),incompleteReasons:z.array(z.string().regex(/^[a-z_]{1,64}$/)).max(16),
+ notes:z.array(z.string().regex(/^[a-z_]{1,80}$/)).max(16),templates:z.record(templateClient,templateEntry).nullable()
+});
+export const installTemplatesSchema=z.strictObject({
+ version:z.literal('pcdf-p36-templates-v1'),documentedAt:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),serverKey:z.string().max(80),
+ clients:z.array(templateClient).max(16),unknownClients:z.array(z.strictObject({client:templateClient,reason:z.string().regex(/^[a-z_]{1,64}$/)})).max(16),
+ options:z.array(templateOption).max(8),optionsCapped:z.boolean(),placeholders:z.string().max(400),
+ proof:z.literal('publisher_declared_installation_metadata_only'),installationVerified:z.literal(false),authenticationVerified:z.literal(false),
+ taskSuccessVerified:z.literal(false),commandExecuted:z.literal(false),secretsIncluded:z.literal(false)
+});
 export const indexInstallationOutputSchema=z.strictObject({
  ok:z.literal(true),name:exactMcpName,free:z.literal(true),paymentRequired:z.literal(false),proof:z.literal('publisher_declared_installation_metadata_only'),
- installationVerified:z.literal(false),currentUptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false),found:z.boolean(),item:installationItem.nullable()
-}).refine(x=>x.found?(x.item!==null&&x.item.name===x.name):x.item===null);
+ installationVerified:z.literal(false),currentUptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false),found:z.boolean(),item:installationItem.nullable(),
+ templates:installTemplatesSchema.nullable().optional()
+}).refine(x=>x.found?(x.item!==null&&x.item.name===x.name):x.item===null)
+  .refine(x=>x.templates===undefined||x.templates===null||x.found);
