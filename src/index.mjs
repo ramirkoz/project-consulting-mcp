@@ -13,9 +13,9 @@ const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.6'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.7'});
   server.registerTool('index_full_text_search',{
-    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
+    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
     annotations:readonly(true),
     inputSchema:indexFullTextInputSchema,
     outputSchema:indexFullTextOutputSchema
@@ -60,9 +60,9 @@ export function createServer(){
     })
   },args=>compareIndexServers(args));
   server.registerTool('index_installation_metadata',{
-    description:'Read dated publisher-declared package and remote connection metadata by one exact MCP server name. No installation, authentication, security, uptime or task success verification. No generated commands.',
+    description:'Read dated publisher-declared package and remote connection metadata by one exact MCP server name. Optional templates: true adds per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. No installation, authentication, security, uptime or task success verification; never execute templates automatically.',
     annotations:readonly(true),
-    inputSchema:z.strictObject({name:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/)}),
+    inputSchema:z.strictObject({name:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/),templates:z.boolean().optional()}),
     outputSchema:indexInstallationOutputSchema
   },args=>installationMetadata(args));
   server.registerTool('index_capabilities',{

@@ -8,7 +8,7 @@ import {StdioClientTransport} from '@modelcontextprotocol/client/stdio';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 test('real SDK v2 stdio starts and lists precisely eight read-only tools in a source-only candidate; static guide makes no network calls',
  {timeout:20000},async()=>{
-  const client=new Client({name:'project-consulting-test',version:'0.1.6-next.0'});
+  const client=new Client({name:'project-consulting-test',version:'0.1.7-next.0'});
   const transport=new StdioClientTransport({
     command:process.execPath,args:['src/index.mjs'],cwd:root
   });
@@ -28,7 +28,7 @@ test('real SDK v2 stdio starts and lists precisely eight read-only tools in a so
     assert.equal(discoveryTool.annotations.openWorldHint,false);
     const discovery=await client.callTool({name:'project_consulting_discover',arguments:{}});
     assert.notEqual(discovery.isError,true);
-    assert.equal(discovery.structuredContent.packageVersion,'0.1.6');
+    assert.equal(discovery.structuredContent.packageVersion,'0.1.7');
     assert.equal(discovery.structuredContent.liveAvailabilityChecked,false);
     assert.deepEqual(discovery.structuredContent.products.map(p=>p.id),['coster','index']);
     assert.deepEqual([...discovery.structuredContent.mcp.tools].sort(),tools.map(x=>x.name).sort());
