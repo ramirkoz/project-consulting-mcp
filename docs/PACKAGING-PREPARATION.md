@@ -1,6 +1,6 @@
 # P34.13 — private packaging preparation, not a release
 
-Index 0.1.7 remains the accepted public stdio implementation; Coster Local 0.0.5 is a distinct owner-selected file-audit package. No npm package version, Registry descriptor, deployment, workflow, external listing or published artifact is changed here.
+Index 0.1.7 remains the accepted public stdio implementation; Coster Local 0.0.6 is a distinct owner-selected file-audit package. No npm package version, Registry descriptor, deployment, workflow, external listing or published artifact is changed here.
 
 ## Index — MCP Bundle candidate
 
@@ -14,6 +14,6 @@ Run only on HostPro in a private isolated pinned checkout, with the existing hom
 
 ## Coster Local — separate privacy boundary
 
-The existing public npm package @ramirkoz/coster-local@0.0.5 remains the supported path (Node 24+, local stdio/CLI, owner-selected `--file /path/to/billing-export.csv`, one audit tool). Do not bundle private source, forward file paths to Index, auto-scan directories, mount HOME or route billing data through a container/remote service. A dedicated Coster MCPB file-picker/launcher or container would change file selection, host integration and privacy behavior; hold until explicit source/privacy and separate installed-client acceptance. No public Coster source release or new package authorized. Browser-based Coster Full Report remains a separate consent-dependent product interface.
+The existing public npm package @ramirkoz/coster-local@0.0.6 remains the supported path (Node 24+, local stdio/CLI, owner-selected `--file /path/to/billing-export.csv`, one audit tool). Do not bundle private source, forward file paths to Index, auto-scan directories, mount HOME or route billing data through a container/remote service. A dedicated Coster MCPB file-picker/launcher or container would change file selection, host integration and privacy behavior; hold until explicit source/privacy and separate installed-client acceptance. No public Coster source release or new package authorized. Browser-based Coster Full Report remains a separate consent-dependent product interface.
 
 Optional public GPT adapter and CITATION.cff are not necessary for this package preparation and are deferred until intended scope/metadata are authorized. Remote Index MCP design is P34.14; no deployment/Registry changes are implied.
