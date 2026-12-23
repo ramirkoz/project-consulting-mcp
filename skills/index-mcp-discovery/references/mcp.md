@@ -1,6 +1,6 @@
-# Index MCP 0.1.7 tool contract
+# Index MCP 0.1.8 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.7`. The owner installs/configures the pinned package. No remote MCP endpoint is offered by this release. Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.8`. The owner installs/configures the pinned package. No remote MCP endpoint is offered by this release. Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
@@ -20,3 +20,5 @@ Search/shortlist: trimmed query 2–56 characters; letters, numbers, space, unde
 Where available, read MCP structuredContent rather than reconstructing results from prose. Check `isError` first; never turn an error into an empty successful result. Exact comparison preserves input order and explicitly marks not-found names. Installation output is a publisher-declared projection; authMode and installCommand are not established. Fields may be absent; do not invent values.
 
 All network calls contain public identifiers or generic keywords only. Hosting may log request bodies, even rejected requests. Respect rate limits; no automated retry loops or bulk retrieval. No assertion that a client can install or execute the listed third-party tools.
+
+Since 0.1.8, `index_catalog_changes` returns recent Official MCP Registry changes observed by MCP Index (servers added in the last 1–7 daily logs with declared package registries, remote transports and a required-secret flag; optionally disappeared servers). Use it for "what is new" questions; it lists registry entries only and proves nothing about usage, safety or uptime.
