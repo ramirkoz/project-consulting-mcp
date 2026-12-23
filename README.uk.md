@@ -23,7 +23,7 @@
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
 | Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.7](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
-| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.3](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.3) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
+| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.4](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.4) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
 Це два незалежні пакети, а не режими одного сервера. Index має вісім інструментів, Coster Local — один. Обидва безкоштовні. Жоден не пропонує віддаленого MCP-транспорту, не надає згоди на дослідження та не приймає платежі.
 
@@ -92,11 +92,11 @@ npx -y @ramirkoz/project-consulting-mcp@0.1.7
 
 Coster Web Free Audit і Full Report безкоштовні; Full Report потребує явної згоди на ResearchBundle у браузері. **Пакет Index MCP** не надає такої згоди, не читає локальні фінансові файли, не обробляє ResearchBundle та не приймає платежі.
 
-## Окремий Coster Local MCP 0.0.3
+## Окремий Coster Local MCP 0.0.4
 
-[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.3) · ліцензія MIT · Node.js 24+.
+[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.4) · ліцензія MIT · Node.js 24+.
 
-Версія 0.0.3 також читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`.
+З версії 0.0.3 Coster Local читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`. З версії 0.0.4 він також показує партнерські та відкриті моделі, оплачені через Vertex AI в експорті білінгу Google Cloud (Claude, Llama, DeepSeek, Qwen та інші), під однією закритою міткою `Vertex AI partner and open models`.
 
 Після вибору довіреного локального MCP-клієнта налаштуйте окремий сервер із явно обраним власником файлом:
 
@@ -105,7 +105,7 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.3", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.4", "--file=/absolute/path/export.csv"]
     }
   }
 }
