@@ -23,7 +23,7 @@
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
 | Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.8](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.8) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
-| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.7](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.7) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
+| Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.8](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.8) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
 Це два незалежні пакети, а не режими одного сервера. Index має дев’ять інструментів, Coster Local — один. Обидва безкоштовні. Жоден не пропонує віддаленого MCP-транспорту, не надає згоди на дослідження та не приймає платежі.
 
@@ -95,11 +95,11 @@ npx -y @ramirkoz/project-consulting-mcp@0.1.8
 
 Coster Web Free Audit і Full Report безкоштовні; Full Report потребує явної згоди на ResearchBundle у браузері. **Пакет Index MCP** не надає такої згоди, не читає локальні фінансові файли, не обробляє ResearchBundle та не приймає платежі.
 
-## Окремий Coster Local MCP 0.0.7
+## Окремий Coster Local MCP 0.0.8
 
-[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.7) · ліцензія MIT · Node.js 24+.
+[Запис Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.8) · ліцензія MIT · Node.js 24+.
 
-З версії 0.0.3 Coster Local читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`. З версії 0.0.4 він також показує партнерські та відкриті моделі, оплачені через Vertex AI в експорті білінгу Google Cloud (Claude, Llama, DeepSeek, Qwen та інші), під однією закритою міткою `Vertex AI partner and open models`. З версії 0.0.5 він також читає місячний експорт використання DeepSeek Platform (CSV-файли використання і вартості; ідентифікатори користувачів і API-ключі ніколи не потрапляють у результат). З версії 0.0.6 він також читає CSV використання акаунта xAI (Billing Item ID, Usage JSON, Pricing Contracted; публічні приклади стосуються продуктів Grok; e-mail і ідентифікатори користувачів ніколи не потрапляють у результат). З версії 0.0.7 інструмент `coster_local_audit` приймає необов'язковий `budgetUsd` (CLI: `--budget-usd=N`, код виходу 3, якщо провайдер перевищив поріг): нараховані витрати кожного провайдера за період експорту отримують статус `WITHIN`, `EXCEEDED` або `UNKNOWN`; суми не додаються, поріг ніде не зберігається.
+З версії 0.0.3 Coster Local читає експорти FOCUS 1.x. AI-сервіси з них показуються під закритими мітками, наприклад `Amazon Bedrock (FOCUS)`; будь-який інший сервіс показується як `Other AI service (FOCUS)`. З версії 0.0.4 він також показує партнерські та відкриті моделі, оплачені через Vertex AI в експорті білінгу Google Cloud (Claude, Llama, DeepSeek, Qwen та інші), під однією закритою міткою `Vertex AI partner and open models`. З версії 0.0.5 він також читає місячний експорт використання DeepSeek Platform (CSV-файли використання і вартості; ідентифікатори користувачів і API-ключі ніколи не потрапляють у результат). З версії 0.0.6 він також читає CSV використання акаунта xAI (Billing Item ID, Usage JSON, Pricing Contracted; публічні приклади стосуються продуктів Grok; e-mail і ідентифікатори користувачів ніколи не потрапляють у результат). З версії 0.0.7 інструмент `coster_local_audit` приймає необов'язковий `budgetUsd` (CLI: `--budget-usd=N`, код виходу 3, якщо провайдер перевищив поріг): нараховані витрати кожного провайдера за період експорту отримують статус `WITHIN`, `EXCEEDED` або `UNKNOWN`; суми не додаються, поріг ніде не зберігається. З версії 0.0.8, якщо в експорті є денні рядки з першого числа місяця, кожен провайдер отримує прогноз на кінець місяця, а бюджет — темп: `ON_TRACK`, `AT_RISK` або `PROJECTED_TO_EXCEED`.
 
 Після вибору довіреного локального MCP-клієнта налаштуйте окремий сервер із явно обраним власником файлом:
 
@@ -108,7 +108,7 @@ Coster Web Free Audit і Full Report безкоштовні; Full Report пот�
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.7", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.8", "--file=/absolute/path/export.csv"]
     }
   }
 }
