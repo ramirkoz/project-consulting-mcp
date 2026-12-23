@@ -4,6 +4,8 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.7** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7). Eight read-only tools are available.
 
+**New in 0.1.8:** `index_catalog_changes` reads recent Official MCP Registry changes observed by MCP Index (added servers with declared package registries, remote transports and required-secret flag; optionally disappeared ones) for the last 1–7 daily logs, with filters. Listings only. Source: the public feed https://pc.zp.ua/index/changes/.
+
 **New in 0.1.7:** `index_full_text_search` accepts an optional `explain` flag and closed `constraints` (deployment, package types, no declared required secrets, active only). `index_installation_metadata` accepts optional `templates: true` and returns per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. The templates are publisher declarations: never run them automatically. Tool names are unchanged.
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
@@ -57,6 +59,7 @@ Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` f
 | `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side** | Live `/index-agent/v1/agent-exact-compare` HTTP API |
 | `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `templates: true` for per-client configuration templates | Live `/index-agent/v1/agent-installation-metadata` API |
 | `index_capabilities` | Get supported Index features | Existing read-only API |
+| `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
 | `coster_export_guide` | Static billing-export instructions | No uploaded-file access |
 | `project_consulting_discover` | Product and documentation discovery | Package-local, no network access |
 

@@ -16,7 +16,7 @@ test('real SDK v2 stdio starts and lists precisely eight read-only tools in a so
     await client.connect(transport);
     const {tools}=await client.listTools();
     assert.deepEqual(tools.map(x=>x.name).sort(),[
-      'coster_export_guide','index_capabilities','index_compare_mcp_servers','index_full_text_search','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers','project_consulting_discover'
+      'coster_export_guide','index_capabilities','index_catalog_changes','index_compare_mcp_servers','index_full_text_search','index_installation_metadata','index_search_mcp_servers','index_shortlist_mcp_servers','project_consulting_discover'
     ]);
     for(const t of tools){
       assert.equal(t.annotations?.readOnlyHint,true,'all phase A operations read-only');
@@ -28,7 +28,7 @@ test('real SDK v2 stdio starts and lists precisely eight read-only tools in a so
     assert.equal(discoveryTool.annotations.openWorldHint,false);
     const discovery=await client.callTool({name:'project_consulting_discover',arguments:{}});
     assert.notEqual(discovery.isError,true);
-    assert.equal(discovery.structuredContent.packageVersion,'0.1.7');
+    assert.equal(discovery.structuredContent.packageVersion,'0.1.8');
     assert.equal(discovery.structuredContent.liveAvailabilityChecked,false);
     assert.deepEqual(discovery.structuredContent.products.map(p=>p.id),['coster','index']);
     assert.deepEqual([...discovery.structuredContent.mcp.tools].sort(),tools.map(x=>x.name).sort());

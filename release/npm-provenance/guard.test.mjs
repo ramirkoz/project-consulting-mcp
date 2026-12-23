@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkPlan,checkManifest,expectedFiles,checkPack,checkContext,PACKAGE,REPO,REPO_ID,WORKFLOW } from "./guard.mjs";
 const load=n=>JSON.parse(readFileSync(new URL("../../"+n,import.meta.url),"utf8"));
-const v="0.1.7", plan={approval:"STAGE_INDEX_PROVENANCE_ONLY",version:v,commit:"a".repeat(40),tree:"b".repeat(40),archiveSha256:"c".repeat(64),node:"24.1.0",npm:"11.15.0"};
+const v="0.1.8", plan={approval:"STAGE_INDEX_PROVENANCE_ONLY",version:v,commit:"a".repeat(40),tree:"b".repeat(40),archiveSha256:"c".repeat(64),node:"24.1.0",npm:"11.15.0"};
 function fixture(){
   const pkg=load("package.json"),lock=load("package-lock.json"),server=load("server.json");
   pkg.version=lock.version=lock.packages[""].version=server.version=server.packages[0].version=v;
@@ -16,7 +16,7 @@ const env={GITHUB_REPOSITORY:REPO,GITHUB_REPOSITORY_ID:REPO_ID,GITHUB_EVENT_NAME
 const source={commit:plan.commit,tree:plan.tree,clean:true,node:plan.node,npm:plan.npm,projectNpmrc:false};
 test("exact new stable version, owner phrase, pins and supported toolchain",()=>{
   checkPlan(plan);
-  for (const change of [{version:"0.1.6"},{version:"0.1.5"},{version:"0.1.7-beta.1"},{approval:"GO"},{commit:"main"},{tree:"a"},{archiveSha256:"bad"},{node:"24"},{node:"22.14.0"},{npm:"11.5.1"}]) assert.throws(()=>checkPlan({...plan,...change}));
+  for (const change of [{version:"0.1.7"},{version:"0.1.6"},{version:"0.1.8-beta.1"},{approval:"GO"},{commit:"main"},{tree:"a"},{archiveSha256:"bad"},{node:"24"},{node:"22.14.0"},{npm:"11.5.1"}]) assert.throws(()=>checkPlan({...plan,...change}));
 });
 test("previously published baseline is never staged",()=>{
   assert.throws(()=>checkPlan({...plan,version:"0.1.6"}));

@@ -8,12 +8,13 @@ import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServe
 import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} from './index-full-text.mjs';
 import {exportGuide} from './coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
+import {catalogChanges,catalogChangesInputSchema,catalogChangesOutputSchema} from './index-changes.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.7'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.8'});
   server.registerTool('index_full_text_search',{
     description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
     annotations:readonly(true),
@@ -71,6 +72,12 @@ export function createServer(){
     outputSchema:indexCapabilitiesOutputSchema,
     inputSchema:z.object({})
   },()=>indexCapabilities());
+  server.registerTool('index_catalog_changes',{
+    description:'Read recent Official MCP Registry changes observed by MCP Index: servers added in the last 1–7 daily logs (declared package registries, remote transports, whether a required secret is declared) and, optionally, servers that disappeared. Filter added servers by registry, remote transport or required secret. Listings only: no usage, safety, uptime or task-success verification.',
+    annotations:readonly(true),
+    inputSchema:catalogChangesInputSchema,
+    outputSchema:catalogChangesOutputSchema
+  },args=>catalogChanges(args));
   server.registerTool('coster_export_guide',{
     description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit. Does not read local files.',
     annotations:readonly(false),

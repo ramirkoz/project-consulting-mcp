@@ -7,7 +7,7 @@ const root=new URL('../', import.meta.url);
 const readJson=relative=>JSON.parse(readFileSync(new URL(relative,root),'utf8'));
 const readText=relative=>readFileSync(new URL(relative,root),'utf8');
 
-test('candidate 0.1.7 has exact consistent npm, Registry, stdio and sidecar version metadata',()=>{
+test('candidate 0.1.8 has exact consistent npm, Registry, stdio and sidecar version metadata',()=>{
   const pkg=readJson('package.json');
   const lock=readJson('package-lock.json');
   const registry=readJson('server.json');
@@ -15,7 +15,7 @@ test('candidate 0.1.7 has exact consistent npm, Registry, stdio and sidecar vers
   const tools=readText('src/index-tools.mjs');
 
   assert.equal(pkg.name,'@ramirkoz/project-consulting-mcp');
-  assert.equal(pkg.version,'0.1.7');
+  assert.equal(pkg.version,'0.1.8');
   assert.equal(lock.name,pkg.name);
   assert.equal(lock.version,pkg.version);
   assert.equal(lock.packages[''].version,pkg.version);
