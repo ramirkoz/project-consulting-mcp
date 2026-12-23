@@ -1,6 +1,6 @@
 # Practical agent scenarios: from evidence to action
 
-These source examples use published Index MCP 0.1.7 and Coster Local 0.0.4. No remote MCP, new release, actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
+These source examples use published Index MCP 0.1.7 and Coster Local 0.0.5. No remote MCP, new release, actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
 
 ## Scenario 1 — Find an integration for a task
 
