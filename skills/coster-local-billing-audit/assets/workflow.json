@@ -6,7 +6,7 @@
   "preconditions": [
     "Owner selected supported CSV/JSON before startup.",
     "Owner authorized trusted local MCP client to receive financial summary.",
-    "Coster Local 0.0.2 configured on owner's device."
+    "Coster Local 0.0.3 configured on owner's device."
   ],
   "steps": [
     {

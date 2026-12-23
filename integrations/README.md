@@ -9,4 +9,4 @@ claude plugin marketplace add ramirkoz/project-consulting-mcp
 claude plugin install project-consulting-agent-tools@ramirkoz-agent-skills
 ```
 
-The source manifests are provided for integration; client installation has not been validated here. No third-party marketplace listing or approval is claimed. The separate published MCP package is 0.1.6 and provides `index_full_text_search` through explicitly configured local stdio. Installing these skills does not install or launch MCP servers, read financial files, grant permissions or upload data. Follow the skills' explicit authorization and local-data boundaries.
+The source manifests are provided for integration; client installation has not been validated here. No third-party marketplace listing or approval is claimed. The separate published MCP package is 0.1.7 and provides `index_full_text_search` through explicitly configured local stdio. Installing these skills does not install or launch MCP servers, read financial files, grant permissions or upload data. Follow the skills' explicit authorization and local-data boundaries.

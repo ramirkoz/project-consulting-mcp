@@ -2,11 +2,11 @@
 name: index-mcp-discovery
 description: Choose MCP integrations for a real task by turning public discovery into an evidence-led shortlist and decision handoff. Use for document search, browser automation, databases, or local file workflows when comparing candidates, identifying missing evidence, and planning independent verification. Does not install or verify third-party tools.
 license: MIT
-compatibility: A server-side HTTPS client or an explicitly configured local Index MCP 0.1.6 connection (Node.js 20+). Requires network access to pc.zp.ua for live metadata. No browser-origin API support.
+compatibility: A server-side HTTPS client or an explicitly configured local Index MCP 0.1.7 connection (Node.js 20+). Requires network access to pc.zp.ua for live metadata. No browser-origin API support.
 metadata:
   author: ramirkoz
-  version: "1.2"
-  package-version: "0.1.6"
+  version: "1.3"
+  package-version: "0.1.7"
 ---
 
 # Find a suitable MCP server
@@ -30,4 +30,4 @@ On unavailable tools, rate limiting or invalid responses, stop and report the ga
 - [MCP tool contract](references/mcp.md)
 - [Direct agent HTTP contract](references/http.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official guide](https://pc.zp.ua/index/en/) · [UK guide](https://pc.zp.ua/index/uk/) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6)
+- [Official guide](https://pc.zp.ua/index/en/) · [UK guide](https://pc.zp.ua/index/uk/) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.7)
