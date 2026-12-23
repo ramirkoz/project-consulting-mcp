@@ -1,7 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "projectTitle": "Project Consulting Index MCP and Coster Local",
-  "description": "Free read-only MCP discovery, candidate comparison and publisher-declared installation metadata through Index MCP 0.1.6; separate owner-selected local billing export audit through Coster Local 0.0.2. Version-pinned public agent integration recipes. Evidence-led integration selection and bounded audit triage workflows.",
+  "description": "Free read-only MCP discovery, candidate comparison and publisher-declared installation metadata through Index MCP 0.1.7; separate owner-selected local billing export audit through Coster Local 0.0.2. Version-pinned public agent integration recipes. Evidence-led integration selection and bounded audit triage workflows.",
   "branch": "main",
   "folders": [
     "docs/agent-recipes",
@@ -18,7 +18,7 @@
     "README.uk.md"
   ],
   "rules": [
-    "Index MCP 0.1.6 and Coster Local 0.0.2 are separate packages using local stdio. The Index HTTPS search route is not remote MCP.",
+    "Index MCP 0.1.7 and Coster Local 0.0.2 are separate packages using local stdio. The Index HTTPS search route is not remote MCP.",
     "Use only public identifiers or generic task keywords for Index searches; never send secrets, private prompts, file paths, customer information or financial data.",
     "Check live capabilities before direct HTTP FTS; use one bounded call, stop on rate limiting or other errors, and do not automatically retry.",
     "Treat Index results as dated publisher-declared candidate metadata, not verified capability, installation, safety, uptime or task success.",

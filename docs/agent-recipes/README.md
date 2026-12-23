@@ -2,16 +2,16 @@
 
 Use these examples to connect the published free interfaces from an explicitly configured trusted client. The two packages are independent. Nothing here installs another publisher's MCP, enables remote MCP transport, grants consent or changes production. Source examples are explanatory; choose and authorize any actual execution separately.
 
-## Configure Index MCP 0.1.6 in a local stdio client
+## Configure Index MCP 0.1.7 in a local stdio client
 
-For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.6) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6).
+For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.7) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.6).
 
 ```json
 {
   "mcpServers": {
     "project-consulting": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.6"]
+      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.7"]
     }
   }
 }
