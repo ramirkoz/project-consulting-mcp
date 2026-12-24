@@ -74,7 +74,7 @@ test("search: ChatGPT shape, sanitized term, structuredContent equals the JSON t
   assert.deepEqual(JSON.parse(r.content[0].text),r.structuredContent);
   const sent=JSON.parse(f.seen[1].body);
   assert.equal(sent.limit,10);assert.ok(sent.search.split(/\s+/).length<=12);assert.ok(!/[?(),!]/.test(sent.search));
-  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-index-remote/0.1.9");
+  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.9 (remote)");
 });
 test("search: a query with no usable words returns empty results without any upstream call",async()=>{
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
@@ -231,4 +231,13 @@ test("a second search through one handler reuses the cached capabilities",async(
   await call(h,"search",{query:"database"});await call(h,"search",{query:"postgres"});
   assert.equal(f.seen.filter(s=>s.url.endsWith("/capabilities")).length,1);
   assert.equal(f.seen.filter(s=>s.url.endsWith("/agent-fts-search")).length,2);
+});
+test("usage class: real clients count as our MCP, our own checks stay internal, the client agent is never forwarded",async()=>{
+  const f=upstream({"/index-agent/v1/capabilities":CAPS,"/index-agent/v1/agent-fts-search":()=>json(FTS([item(NAME,"Example DB")],10))});
+  const h=createRemoteIndexHandler({fetchImpl:f,cache:false});
+  await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"openai-mcp/1.0"}})));
+  await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"project-consulting-health/1.0"}})));
+  const uas=f.seen.map(s=>s.headers["user-agent"]);
+  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.9 (remote)","project-consulting-index-remote/0.1.9"]);
+  assert.ok(!uas.some(u=>/openai|health/.test(u)));
 });

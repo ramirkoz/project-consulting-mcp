@@ -48,7 +48,8 @@ export function createRemoteIndexHandler({fetchImpl,limiter=makeLimiter(),deadli
       }catch(e){return reply(e instanceof BodyLimitError?413:400,-32700);}
       const gated=bodyGate(body);
       if(gated)return gated;
-      const upstream=makeUpstream(upstreamFetch,signal);
+      // The client user agent only selects the usage class; it is never forwarded.
+      const upstream=makeUpstream(upstreamFetch,signal,{internal:/^project-consulting-/i.test(req.headers.get("user-agent")||"")});
       const clean=new Request(ENDPOINT,{method:"POST",headers,body:bytes,signal});
       let res,data;
       if(await isLegacyRequest(clean,body,{maxRequestBodySize:BODY_LIMIT}))({res,data}=await legacyJson(clean,body,upstream,signal));

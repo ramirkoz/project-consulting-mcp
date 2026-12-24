@@ -91,7 +91,10 @@ export async function readBounded(body,max,signal){
 const unavailable=(status=503)=>new Response('{"error":"INDEX_UNAVAILABLE"}',{status,headers:{"content-type":"application/json"}});
 // The only egress: fixed public Index routes on https://pc.zp.ua, a bounded number of calls per MCP request,
 // no caller headers forwarded, no redirects. Failures become a 503 response (the shared helpers retry on throw).
-export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeoutMs=UPSTREAM_TIMEOUT_MS}={}){
+// Usage classes in the Index demand counters: requests made for real MCP clients use the MCP user agent (counted as
+// "our_mcp", version 0.1.9); our own checks (a client user agent starting with project-consulting-) stay "internal".
+export const upstreamUserAgent=internal=>internal?"project-consulting-index-remote/"+REMOTE_VERSION:"project-consulting-mcp/"+REMOTE_VERSION+" (remote)";
+export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeoutMs=UPSTREAM_TIMEOUT_MS,internal=false}={}){
   if(typeof fetchImpl!=="function")throw new TypeError("explicit upstream required");
   let calls=0;
   return async (url,options={})=>{
@@ -104,7 +107,7 @@ export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeo
       if(method==="POST"&&(typeof options.body!=="string"||Buffer.byteLength(options.body)>640))return unavailable();
       const signal=AbortSignal.any([parent,AbortSignal.timeout(timeoutMs)]);
       const res=await abortable(fetchImpl(u.href,{
-        method,redirect:"error",signal,headers:{accept:"application/json","user-agent":"project-consulting-index-remote/"+REMOTE_VERSION,
+        method,redirect:"error",signal,headers:{accept:"application/json","user-agent":upstreamUserAgent(internal),
           ...(method==="POST"?{"content-type":"application/json"}:{})},
         ...(method==="POST"?{body:options.body}:{})
       }),signal);
