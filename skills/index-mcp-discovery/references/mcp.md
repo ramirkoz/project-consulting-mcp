@@ -11,7 +11,7 @@ Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.9`. The owner in
 | index_compare_mcp_servers | `{"names":["io.github.example/a","io.github.example/b"]}` | Placeholder names here; use 2–4 unique exact real names from evidence. |
 | index_installation_metadata | `{"name":"io.github.ramirkoz/project-consulting"}` or `{"name":"io.github.ramirkoz/project-consulting","templates":true}` | Exact name; publisher metadata. Optional `templates: true` (since 0.1.7) adds per-client configuration templates with secrets as placeholders only; templates are publisher declarations, never run them automatically. |
 | project_consulting_discover | `{}` | Static package directory of products; not a live service check. |
-| coster_export_guide | `{"provider":"openai"}` | Static export guidance only; never a local file audit. |
+| coster_export_guide | `{"provider":"fireworks"}` | Static export steps for openai, openrouter, anthropic, gemini, together or fireworks; never a local file audit. |
 
 Full text: public identifiers or one to three generic keywords, not a long sentence. Search 2–160 characters, at most 12 tokens, limit 1–24 (default 12). No pagination or total count. Optional `explain: true` returns which public fields matched known query concepts and refinement suggestions. Optional closed `constraints` filter a bounded pool of 24 candidates by publisher-declared installation metadata only: `deployment` (`local` or `remote`), `packageTypes` (1–5 unique of `npm`, `pypi`, `oci`, `nuget`, `mcpb`; not with `deployment: remote`), `noDeclaredRequiredSecrets: true`, `activeOnly: true`; set at least one. See [HTTP contract](http.md) for constraints.
 
