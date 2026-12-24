@@ -1,7 +1,7 @@
-// Mandatory outer aggregate layer for the candidate. Does not bind a listener.
+// Outer layer: every request holds one shared lease; every upstream call reserves egress on it. No listener.
 import {AsyncLocalStorage} from "node:async_hooks";
-import {createRemoteIndexHandler} from "../handler.mjs";
-import {headerGate,reply} from "../guards.mjs";
+import {createRemoteIndexHandler} from "./handler.mjs";
+import {headerGate,reply} from "./guards.mjs";
 const unavailable=()=>reply(503,-32603);
 const refused=()=>reply(429,-32000,{"retry-after":"60"});
 export function createOperationalHandler({gate,fetchImpl}={}){

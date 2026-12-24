@@ -1,10 +1,10 @@
-// Unbound candidate; never starts a listener or chooses live fetch/ingress.
+// Node HTTP adapter behind Passenger. createRemoteHttpServer builds the server; app.mjs is the only caller of listen().
 import {AsyncLocalStorage} from "node:async_hooks";
 import {createServer} from "node:http";
-import {createOperationalHandler} from "../operational/handler.mjs";
-import {inspectRaw,fromBoundedBytes} from "../operational/raw-gate.mjs";
-import {reply,readBounded,RESPONSE_LIMIT} from "../guards.mjs";
-const reject=(status)=>reply(status,status===503?-32603:-32600,status===429?{"retry-after":"60"}:{});
+import {createOperationalHandler} from "./operational.mjs";
+import {inspectRaw,fromBoundedBytes} from "./raw-gate.mjs";
+import {reply,readBounded,RESPONSE_LIMIT} from "./guards.mjs";
+const reject=(status)=>reply(status,status===503?-32603:-32600,status===429?{"retry-after":"60"}:status===405?{allow:"POST"}:{});
 function readExact(req,length,signal,ms){
   return new Promise((resolve,reject)=>{
     let total=0,settled=false;const chunks=[];
@@ -27,7 +27,7 @@ function readExact(req,length,signal,ms){
   });
 }
 function rawGate(req){
-  if(req.httpVersion!=="1.1")return {error:reject(400)};
+  if(req.httpVersion!=="1.1"&&req.httpVersion!=="1.0")return {error:reject(400)};
   const checked=inspectRaw(req);if(checked.error)return checked;
   for(let i=0;i<req.rawHeaders.length;i+=2){
     const k=req.rawHeaders[i].toLowerCase(),v=req.rawHeaders[i+1].toLowerCase();
@@ -110,9 +110,8 @@ export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000}={})
     }
   };
 }
-// A future operator may integrate this factory only after independent ingress GO.
-// All tests use event/stream fixtures; neither this module nor tests call listen.
-export function createUnboundCandidate(options){
+// Tests use event/stream fixtures and never call listen.
+export function createRemoteHttpServer(options){
   const adapter=createHttpAdapter(options);
   const server=createServer({maxHeaderSize:8192,headersTimeout:5000,requestTimeout:8000,
     keepAliveTimeout:1000,connectionsCheckingInterval:1000,insecureHTTPParser:false},(req,res)=>{
@@ -120,7 +119,7 @@ export function createUnboundCandidate(options){
   });
   server.maxHeadersCount=0; // do not silently truncate before raw duplicate/count rejection
   server.maxRequestsPerSocket=1;
-  server.maxConnections=4; // per process only; edge/account-wide control still required
+  server.maxConnections=16; // per process; the shared gate bounds concurrent work across processes
   server.on("checkContinue",(_req,res)=>{res.writeHead(417,{"connection":"close","content-length":"0"});res.end();});
   server.on("checkExpectation",(_req,res)=>{res.writeHead(417,{"connection":"close","content-length":"0"});res.end();});
   server.on("upgrade",(_req,socket)=>socket.destroy());

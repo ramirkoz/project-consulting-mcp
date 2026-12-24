@@ -1,9 +1,13 @@
-// Inert candidate. No listener, network, production path, automatic recovery or startup side effect.
+// Shared admission gate for all remote MCP worker processes (one SQLite file, BEGIN IMMEDIATE, no WAL).
+// No listener, network or automatic recovery. initializeFixture is called once by the operator, never by the app.
 import {DatabaseSync} from "node:sqlite";
 import {closeSync,lstatSync,openSync,realpathSync} from "node:fs";
 import {dirname,isAbsolute,resolve} from "node:path";
 import {randomUUID} from "node:crypto";
-const WINDOW=60000, MAX_ACTIVE=2, MAX_REQUESTS=30, MAX_EGRESS=60, MAX_FILE=1024*1024;
+import {UPSTREAM_CALLS} from "./guards.mjs";
+// A lease outlives any request (25 s deadline + 3 s output), so a lease older than LEASE_TTL belongs to a dead request
+// (crashed worker, aborted client) and is reclaimed instead of blocking admission forever.
+export const WINDOW=60000, LEASE_TTL=90000, MAX_ACTIVE=4, MAX_REQUESTS=120, MAX_EGRESS=600, MAX_FILE=1024*1024;
 const fail=()=>{throw new Error("AGGREGATE_UNAVAILABLE");};
 const identity=s=>[String(s.dev),String(s.ino)].join(":");
 function inspect(file,missing=false){
@@ -38,9 +42,9 @@ export function initializeFixture(file){
   if(id.directory!==before.directory)fail();
   const db=connect(file);
   try{
-    db.exec("PRAGMA journal_mode=DELETE; PRAGMA application_id=1345598516; PRAGMA user_version=1; BEGIN IMMEDIATE;");
+    db.exec("PRAGMA journal_mode=DELETE; PRAGMA application_id=1345598516; PRAGMA user_version=2; BEGIN IMMEDIATE;");
     db.exec("CREATE TABLE meta(generation TEXT PRIMARY KEY,last_seen INTEGER NOT NULL) STRICT;"+
-      "CREATE TABLE leases(id TEXT PRIMARY KEY,egress INTEGER NOT NULL CHECK(egress BETWEEN 0 AND 2)) STRICT;"+
+      "CREATE TABLE leases(id TEXT PRIMARY KEY,egress INTEGER NOT NULL CHECK(egress BETWEEN 0 AND "+UPSTREAM_CALLS+"),at INTEGER NOT NULL) STRICT;"+
       "CREATE TABLE admissions(id TEXT PRIMARY KEY,at INTEGER NOT NULL) STRICT;"+
       "CREATE TABLE egress(id TEXT PRIMARY KEY,at INTEGER NOT NULL) STRICT;");
     db.prepare("INSERT INTO meta VALUES(?,0)").run(generation);
@@ -63,7 +67,7 @@ export function openAggregate(file,seal,{clock=Date.now}={}){
       check();
       if(db.prepare("PRAGMA journal_mode").get().journal_mode!=="delete"||
         db.prepare("PRAGMA application_id").get().application_id!==1345598516||
-        db.prepare("PRAGMA user_version").get().user_version!==1)fail();
+        db.prepare("PRAGMA user_version").get().user_version!==2)fail();
       db.exec("BEGIN IMMEDIATE");began=true;
       const rows=db.prepare("SELECT generation,last_seen FROM meta").all();
       const now=clock();
@@ -72,6 +76,7 @@ export function openAggregate(file,seal,{clock=Date.now}={}){
       if(count("leases")>MAX_ACTIVE||count("admissions")>MAX_REQUESTS||count("egress")>MAX_EGRESS)fail();
       db.prepare("UPDATE meta SET last_seen=?").run(now);
       for(const t of ["admissions","egress"])db.prepare("DELETE FROM "+t+" WHERE at<=?").run(now-WINDOW);
+      db.prepare("DELETE FROM leases WHERE at<=?").run(now-LEASE_TTL);
       const result=fn(db,now,count);
       check();db.exec("COMMIT");began=false;check();
       return result;
@@ -82,12 +87,12 @@ export function openAggregate(file,seal,{clock=Date.now}={}){
     admit(){return tx((db,now,count)=>{
       if(count("leases")>=MAX_ACTIVE||count("admissions")>=MAX_REQUESTS)return null;
       const id=randomUUID();
-      db.prepare("INSERT INTO leases VALUES(?,0)").run(id);
+      db.prepare("INSERT INTO leases VALUES(?,0,?)").run(id,now);
       db.prepare("INSERT INTO admissions VALUES(?,?)").run(id,now);return id;
     });},
     reserveEgress(id){return tx((db,now,count)=>{
       const row=db.prepare("SELECT egress FROM leases WHERE id=?").get(id);
-      if(!row||row.egress>=2||count("egress")>=MAX_EGRESS)return false;
+      if(!row||row.egress>=UPSTREAM_CALLS||count("egress")>=MAX_EGRESS)return false;
       db.prepare("UPDATE leases SET egress=egress+1 WHERE id=?").run(id);
       db.prepare("INSERT INTO egress VALUES(?,?)").run(randomUUID(),now);return true;
     });},
