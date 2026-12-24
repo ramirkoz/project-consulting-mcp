@@ -124,3 +124,26 @@ export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeo
     }catch{return unavailable();}
   };
 }
+// Process-level cache in front of the Index API. All public traffic reaches that API through the hosting proxy and
+// shares one rate bucket, so repeated reads must not spend it twice. GET routes (capabilities, change feed files)
+// live for 5 minutes, identical POST searches for 2 minutes; only complete 200 JSON answers are kept.
+export function makeCachedFetch(fetchImpl,{getTtlMs=300000,postTtlMs=120000,max=256,now=Date.now}={}){
+  if(typeof fetchImpl!=="function")throw new TypeError("explicit upstream required");
+  const store=new Map();
+  const answer=bytes=>new Response(bytes,{status:200,headers:{"content-type":"application/json"}});
+  return async(url,options={})=>{
+    const method=options.method||"GET";
+    if(method!=="GET"&&method!=="POST")return fetchImpl(url,options);
+    const key=method+" "+url+(method==="POST"?" "+String(options.body??""):"");
+    const t=now(),hit=store.get(key);
+    if(hit&&hit.until>t)return answer(hit.bytes);
+    if(hit)store.delete(key);
+    const res=await fetchImpl(url,options);
+    if(res.status!==200||!/^application\/json(?:\s*;|$)/i.test(res.headers.get("content-type")||""))return res;
+    const signal=options.signal||new AbortController().signal;
+    const bytes=await readBounded(res.body,RESPONSE_LIMIT,signal);
+    if(store.size>=max)store.delete(store.keys().next().value);
+    store.set(key,{bytes,until:t+(method==="GET"?getTtlMs:postTtlMs)});
+    return answer(bytes);
+  };
+}

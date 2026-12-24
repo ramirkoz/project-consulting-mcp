@@ -3,7 +3,7 @@
 import {AsyncLocalStorage} from "node:async_hooks";
 import {createMcpHandler,isLegacyRequest,WebStandardStreamableHTTPServerTransport} from "@modelcontextprotocol/server";
 import {createRemoteServer} from "./server.mjs";
-import {ENDPOINT,BODY_LIMIT,RESPONSE_LIMIT,reply,headerGate,bodyGate,makeLimiter,makeUpstream,readBounded,abortable,BodyLimitError} from "./guards.mjs";
+import {ENDPOINT,BODY_LIMIT,RESPONSE_LIMIT,reply,headerGate,bodyGate,makeLimiter,makeUpstream,makeCachedFetch,readBounded,abortable,BodyLimitError} from "./guards.mjs";
 const silent=()=>{};
 const logger={debug:silent,info:silent,warn:silent,error:silent,log:silent};
 export const REQUEST_DEADLINE_MS=25000;
@@ -19,8 +19,9 @@ async function legacyJson(clean,body,upstream,signal){
     void transport.close().catch(()=>{});void server.close().catch(()=>{});
   }
 }
-export function createRemoteIndexHandler({fetchImpl,limiter=makeLimiter(),deadlineMs=REQUEST_DEADLINE_MS}={}){
+export function createRemoteIndexHandler({fetchImpl,limiter=makeLimiter(),deadlineMs=REQUEST_DEADLINE_MS,cache=true}={}){
   if(typeof fetchImpl!=="function")throw new TypeError("explicit upstream injection required");
+  const upstreamFetch=cache?makeCachedFetch(fetchImpl):fetchImpl;
   const scope=new AsyncLocalStorage();
   // The per-request upstream budget reaches the shared modern handler's factory through AsyncLocalStorage.
   const modern=createMcpHandler(()=>{const u=scope.getStore();if(!u)throw new Error("no request scope");return createRemoteServer(u);},
@@ -47,7 +48,7 @@ export function createRemoteIndexHandler({fetchImpl,limiter=makeLimiter(),deadli
       }catch(e){return reply(e instanceof BodyLimitError?413:400,-32700);}
       const gated=bodyGate(body);
       if(gated)return gated;
-      const upstream=makeUpstream(fetchImpl,signal);
+      const upstream=makeUpstream(upstreamFetch,signal);
       const clean=new Request(ENDPOINT,{method:"POST",headers,body:bytes,signal});
       let res,data;
       if(await isLegacyRequest(clean,body,{maxRequestBodySize:BODY_LIMIT}))({res,data}=await legacyJson(clean,body,upstream,signal));
