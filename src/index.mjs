@@ -9,6 +9,7 @@ import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} 
 import {exportGuide} from './coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
 import {catalogChanges,catalogChangesInputSchema,catalogChangesOutputSchema} from './index-changes.mjs';
+import {similarServers,indexSimilarInputSchema,indexSimilarOutputSchema} from './index-similar.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
@@ -78,6 +79,12 @@ export function createServer(){
     inputSchema:catalogChangesInputSchema,
     outputSchema:catalogChangesOutputSchema
   },args=>catalogChanges(args));
+  server.registerTool('index_similar_servers',{
+    description:'Find alternatives to one exact MCP server: candidates whose public listings share the key terms of its own listing (product name, title, description), ranked by shared terms. Metadata only: no installation, uptime, safety or task-success verification.',
+    annotations:readonly(true),
+    inputSchema:indexSimilarInputSchema,
+    outputSchema:indexSimilarOutputSchema
+  },args=>similarServers(args));
   server.registerTool('coster_export_guide',{
     description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit. Does not read local files.',
     annotations:readonly(false),

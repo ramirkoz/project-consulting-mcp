@@ -1,7 +1,7 @@
 // Package-local product discovery: no network, files, telemetry or consent.
 import * as z from 'zod/v4';
 const root='https://pc.zp.ua/';
-const tools=['index_full_text_search','index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_capabilities','index_catalog_changes','coster_export_guide','project_consulting_discover'];
+const tools=['index_full_text_search','index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_capabilities','index_catalog_changes','index_similar_servers','coster_export_guide','project_consulting_discover'];
 export const productDiscoveryOutputSchema=z.strictObject({
   schemaVersion:z.literal(1),
   packageVersion:z.literal('0.1.8'),
@@ -22,7 +22,7 @@ export const productDiscoveryOutputSchema=z.strictObject({
       verification:z.strictObject({installation:z.literal(false),security:z.literal(false),uptime:z.literal(false),taskSuccess:z.literal(false)})})
   ]),
   mcp:z.strictObject({transport:z.literal('stdio'),readOnly:z.literal(true),
-    tools:z.tuple([z.literal('index_full_text_search'),z.literal('index_search_mcp_servers'),z.literal('index_shortlist_mcp_servers'),z.literal('index_compare_mcp_servers'),z.literal('index_installation_metadata'),z.literal('index_capabilities'),z.literal('index_catalog_changes'),z.literal('coster_export_guide'),z.literal('project_consulting_discover')]),
+    tools:z.tuple([z.literal('index_full_text_search'),z.literal('index_search_mcp_servers'),z.literal('index_shortlist_mcp_servers'),z.literal('index_compare_mcp_servers'),z.literal('index_installation_metadata'),z.literal('index_capabilities'),z.literal('index_catalog_changes'),z.literal('index_similar_servers'),z.literal('coster_export_guide'),z.literal('project_consulting_discover')]),
     remoteTransport:z.literal(false),localFileAudit:z.literal(false),researchConsentAuthority:z.literal(false),paymentSupport:z.literal(false)})
 });
 export function discoverProducts(){

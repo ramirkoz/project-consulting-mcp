@@ -8,6 +8,7 @@ import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} 
 import {exportGuide} from '../src/coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from '../src/product-discovery.mjs';
 import {catalogChanges,catalogChangesInputSchema,catalogChangesOutputSchema} from '../src/index-changes.mjs';
+import {similarServers,indexSimilarInputSchema,indexSimilarOutputSchema} from '../src/index-similar.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from '../src/output-schemas.mjs';
 import {ENDPOINT,REMOTE_VERSION} from './guards.mjs';
 const NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
@@ -145,6 +146,10 @@ export function createRemoteServer(fetchImpl){
     description:'Read recent Official MCP Registry changes observed by MCP Index: servers added in the last 1–7 daily logs (declared package registries, remote transports, whether a required secret is declared) and, optionally, servers that disappeared. Filter added servers by registry, remote transport or required secret. Listings only: no usage, safety, uptime or task-success verification.',
     inputSchema:catalogChangesInputSchema,outputSchema:catalogChangesOutputSchema
   },args=>catalogChanges(args,{fetchImpl}));
+  tool(server,'index_similar_servers','Similar MCP servers',true,{
+    description:'Find alternatives to one exact MCP server: candidates whose public listings share the key terms of its own listing (product name, title, description), ranked by shared terms. Metadata only: no installation, uptime, safety or task-success verification.',
+    inputSchema:indexSimilarInputSchema,outputSchema:indexSimilarOutputSchema
+  },args=>similarServers(args,{fetchImpl}));
   tool(server,'coster_export_guide','AI billing export guide',false,{
     description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit at https://pc.zp.ua/coster/. Does not read files.',
     outputSchema:costerExportGuideOutputSchema,
