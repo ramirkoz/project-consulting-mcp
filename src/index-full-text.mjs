@@ -81,7 +81,7 @@ export const indexFullTextOutputSchema=z.object({
 });
 const fail=(error,message)=>({isError:true,structuredContent:{error,message},content:[{type:'text',text:error+': '+message}]});
 const maxBytes=512*1024;
-async function requestJson(fetchImpl,path,body){
+export async function requestJson(fetchImpl,path,body){
   const response=await fetchImpl(root+path,{
     method:body===undefined?'GET':'POST',
     headers:{Accept:'application/json','User-Agent':'project-consulting-mcp/0.1.8',...(body===undefined?{}:{'Content-Type':'application/json'})},

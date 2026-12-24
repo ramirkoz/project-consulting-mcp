@@ -4,7 +4,7 @@ export const HOST="mcp.pc.zp.ua", PATH="/mcp", ENDPOINT="https://"+HOST+PATH;
 export const REMOTE_VERSION="0.1.9";
 export const BODY_LIMIT=16384, RESPONSE_LIMIT=512*1024, UPSTREAM_CALLS=8, UPSTREAM_TIMEOUT_MS=8000;
 export const TOOLS=new Set(["search","fetch","index_full_text_search","index_search_mcp_servers","index_shortlist_mcp_servers",
-  "index_compare_mcp_servers","index_installation_metadata","index_capabilities","index_catalog_changes",
+  "index_compare_mcp_servers","index_installation_metadata","index_capabilities","index_catalog_changes","index_similar_servers",
   "coster_export_guide","project_consulting_discover"]);
 // Request methods the SDK may answer. Anything else gets a JSON-RPC "method not found" without reaching the SDK,
 // so stream-opening methods (for example subscriptions) never start.
