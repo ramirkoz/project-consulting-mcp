@@ -29,6 +29,7 @@ Coster Local is a separate free stdio MCP server and CLI. The owner chooses the 
 - Per-provider period, actual observed costs (USD), requests/tokens if available, leading model families.
 - If a budget was given: each provider's `WITHIN`, `EXCEEDED` or `UNKNOWN` status against the same limit. `UNKNOWN` means there is no billed total, not that spending is within budget. Since 0.0.8 also report the `pace` (`ON_TRACK`, `AT_RISK`, `PROJECTED_TO_EXCEED`) and the projected month-end total, and say that the projection is an estimate. Since 0.0.9, name the price date from `prices.snapshot` when you mention possible savings.
 - Together AI cost analytics CSV (since 0.0.11): billed amounts by line item and day only. Requests and tokens are not derived from it, so do not report them as zero usage.
+- Fireworks AI usage costs CSV (since 0.0.11): rated subtotals by model and day, not the invoice. No tokens; account, user and key ids are never returned.
 - `listPrice` per provider (since 0.0.10): how many billed models match, are below or are above the list prices of the billing period. Below list can mean batch pricing, discounts or credits; above list can mean priority tiers, long context or taxes. Tell the owner to check the invoice; never call it an overcharge.
 - Quality and coverage caveats; data-backed review opportunities, not verified financial savings.
 - If requested and comparable, observed per-provider change; otherwise explain why no comparison.
