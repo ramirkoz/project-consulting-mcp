@@ -5,7 +5,7 @@ import {homedir} from "node:os";
 import {isAbsolute,join} from "node:path";
 import {openAggregate} from "./gate.mjs";
 import {createRemoteHttpServer} from "./http-adapter.mjs";
-export const DEFAULT_STATE_DIR=join(homedir(),"private","ai-cost-auditor","index-mcp-remote-state");
+export const DEFAULT_STATE_DIR=join(homedir(),"private","index-mcp-remote-state");
 const dir=process.env.PC_MCP_STATE_DIR||DEFAULT_STATE_DIR;
 if(!isAbsolute(dir))throw new Error("STATE_DIR_NOT_ABSOLUTE");
 const seal=JSON.parse(readFileSync(join(dir,"gate-seal.json"),"utf8"));
