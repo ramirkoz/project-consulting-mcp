@@ -4,7 +4,7 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Current release: 0.1.9** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.9) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.9). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
-**Remote endpoint (new in 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example Claude or ChatGPT developer mode), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch` in the shape ChatGPT connectors expect. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
+**Remote endpoint (new in 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
 
 **New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only.
 
@@ -34,7 +34,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.10](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.10) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
-These are independent packages, not two modes of one server. Index has eight tools and Coster Local has one. Both are free. Neither offers remote MCP transport, grants research consent or accepts payments.
+These are independent packages, not two modes of one server. Index has ten tools and Coster Local has one. Both are free. Index tools are also served at the remote endpoint above; Coster Local runs only on your machine. Neither grants research consent or accepts payments.
 
 ## Free Index Agent full-text search (direct HTTP)
 
@@ -81,7 +81,7 @@ The `index_installation_metadata` tool accepts `{"name":"io.github.ramirkoz/proj
 
 ### API and transport limits
 
-MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/server` SDK v2.4.0. The new tool calls `POST https://pc.zp.ua/index-agent/v1/agent-exact-compare`, checks 2–4 unique strict names and a 640-byte input cap, validates a typed read-only response and returns errors rather than fabricated success. The API is machine-facing and intentionally rejects browser Origin headers. No remote MCP transport is offered by this package.
+MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/server` SDK v2.4.0. The new tool calls `POST https://pc.zp.ua/index-agent/v1/agent-exact-compare`, checks 2–4 unique strict names and a 640-byte input cap, validates a typed read-only response and returns errors rather than fabricated success. The API is machine-facing and intentionally rejects browser Origin headers. This package itself runs over stdio only; the same tools are served separately at the remote endpoint described above.
 
 ### Installation and development
 
