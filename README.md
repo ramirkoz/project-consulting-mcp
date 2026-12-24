@@ -97,7 +97,7 @@ Example MCP client configuration (clients may use different configuration format
 {"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.9"]}}}
 ```
 
-Release 0.1.9 was built from accepted source `RELEASE_SOURCE_AT_PUBLICATION`. Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
+Release 0.1.9 was built from accepted source `b6a2f0b9377f53e1d47632e829926a835b323448` (merged as `150d11df0b9553314cc1a9c5353983e1dcc2c316`). HostPro acceptance: 61/61 tests; the remote endpoint answered a Claude custom connector (12 tools listed, search calls) on 24 December 2026. Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
