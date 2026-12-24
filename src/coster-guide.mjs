@@ -35,6 +35,24 @@ const DOCS={
       'Keep the currency, time period, SKU descriptions, billed cost, net subtotal, discounts and credit columns where available.',
       'Export CSV without manually changing the accounting signs or removing credits.'
     ],notes:'Gross/list costs are not necessarily billed net after promotional credits and discounts.'
+  },
+  together:{
+    provider:'together',dashboard:'https://api.together.ai/settings/organization/~current/cost-analytics',
+    instructions:[
+      'Open the Together AI console cost analytics page: the organization page for admins, or the project page for members.',
+      'Choose the time range for the Breakdown table.',
+      'Use Download CSV under the Breakdown table: it exports every line item in the range, including rows hidden by a search.',
+      'Select the unmodified CSV in the Coster browser.'
+    ],notes:'Columns: Date, Line Item, Dimensions, Quantity, Unit Price (USD), Amount (USD). Coster reads billed amounts by line item and day; the unit of Quantity is not documented, so token counts are not derived.'
+  },
+  fireworks:{
+    provider:'fireworks',dashboard:'https://docs.fireworks.ai/accounts/exporting-usage-costs',
+    instructions:[
+      'Use the Fireworks CLI (firectl) signed in as an account admin.',
+      'Run firectl billing export-usage-costs for the period you need; keep the default grouping by model. The command writes usage_costs.csv.',
+      'User or API key groupings are read as one total without names or key ids; model grouping gives spend per model.',
+      'Select the unmodified usage_costs.csv in the Coster browser.'
+    ],notes:'Subtotals are rated serverless usage costs, not the invoice; dedicated deployments and training are not included, and the file has no token counts.'
   }
 };
 export const PROVIDERS=Object.freeze(Object.keys(DOCS));
@@ -43,7 +61,7 @@ export function exportGuide(provider){
   const guides=keys.map(k=>DOCS[k]).filter(Boolean);
   if(provider&&!guides.length)
     return {isError:true,structuredContent:{error:'INVALID_PROVIDER'},
-      content:[{type:'text',text:'Provider must be openai, openrouter, anthropic, or gemini.'}]};
+      content:[{type:'text',text:'Provider must be one of: '+PROVIDERS.join(', ')+'.'}]};
   const data={phase:'A',guides,freeAuditUrl:'https://pc.zp.ua/coster/',
     notice:'Free Audit runs locally in the browser. Full Report requires separate explicit consent to contribute a ResearchBundle. The MCP v0.1 package does not read or audit local files.'};
   const text=guides.map(g=>g.provider.toUpperCase()+'\n'+g.instructions.map((s,i)=>

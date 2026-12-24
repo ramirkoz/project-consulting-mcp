@@ -66,7 +66,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 | `index_capabilities` | Машинозрозумілий перелік можливостей Index |
 | `index_similar_servers` | Альтернативи до одного точного MCP-сервера за спільними словами публічних описів | Живий FTS API агента, окремий пошук за кожним ключовим словом |
 | `index_catalog_changes` | Останні зміни в Official MCP Registry за MCP Index: додані сервери (реєстри пакетів, транспорти remote, обов'язковий секрет) і за бажанням ті, що зникли, за 1–7 днів | Статична стрічка https://pc.zp.ua/index/changes/ |
-| `coster_export_guide` | Довідка щодо експорту OpenAI, OpenRouter, Claude і Gemini |
+| `coster_export_guide` | Довідка щодо експорту OpenAI, OpenRouter, Claude, Gemini, Together AI і Fireworks AI |
 | `project_consulting_discover` | Локальний каталог продуктів та документації без мережевих запитів |
 
 Приклад вхідних даних для **інструмента точного порівняння**:

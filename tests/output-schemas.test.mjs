@@ -62,7 +62,7 @@ test('capabilities keeps typed identity while permitting additive API flags',asy
 });
 
 test('static Coster guide validates and retains consent boundary',()=>{
-  for(const provider of ['openai','openrouter','anthropic','gemini',undefined]){
+  for(const provider of ['openai','openrouter','anthropic','gemini','together','fireworks',undefined]){
     const result=exportGuide(provider);
     assert.equal(costerExportGuideOutputSchema.safeParse(result.structuredContent).success,true);
     assert.match(result.structuredContent.notice,/requires separate explicit consent.*ResearchBundle/i);

@@ -3,6 +3,7 @@
 // Tool errors use MCP isError=true; the SDK is expected to skip success-schema
 // validation for errors. Tests MUST exercise real 2.4.0 stdio client behavior.
 import * as z from 'zod/v4';
+import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
 
 export const indexSearchOutputSchema=z.object({
   ok:z.literal(true),
@@ -28,7 +29,7 @@ export const indexCapabilitiesOutputSchema=z.object({
   product:z.literal('Project Consulting Index')
 }).passthrough();
 
-const provider=z.enum(['openai','openrouter','anthropic','gemini']);
+const provider=z.enum(EXPORT_GUIDE_PROVIDERS);
 export const costerExportGuideOutputSchema=z.object({
   phase:z.literal('A'),
   guides:z.array(z.object({
@@ -36,7 +37,7 @@ export const costerExportGuideOutputSchema=z.object({
     dashboard:z.string().url(),
     instructions:z.array(z.string().min(1)).min(1),
     notes:z.string()
-  })).min(1).max(4),
+  })).min(1).max(EXPORT_GUIDE_PROVIDERS.length),
   freeAuditUrl:z.literal('https://pc.zp.ua/coster/'),
   notice:z.string().min(1)
 }).passthrough();
