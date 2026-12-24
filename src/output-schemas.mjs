@@ -4,6 +4,7 @@
 // validation for errors. Tests MUST exercise real 2.4.0 stdio client behavior.
 import * as z from 'zod/v4';
 import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
+import {installationLiveChecksSchema} from './live-checks.mjs';
 
 export const indexSearchOutputSchema=z.object({
   ok:z.literal(true),
@@ -200,6 +201,8 @@ export const installTemplatesSchema=z.strictObject({
 export const indexInstallationOutputSchema=z.strictObject({
  ok:z.literal(true),name:exactMcpName,free:z.literal(true),paymentRequired:z.literal(false),proof:z.literal('publisher_declared_installation_metadata_only'),
  installationVerified:z.literal(false),currentUptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false),found:z.boolean(),item:installationItem.nullable(),
- templates:installTemplatesSchema.nullable().optional()
+ templates:installTemplatesSchema.nullable().optional(),
+ liveChecks:installationLiveChecksSchema.nullable().optional()
 }).refine(x=>x.found?(x.item!==null&&x.item.name===x.name):x.item===null)
-  .refine(x=>x.templates===undefined||x.templates===null||x.found);
+  .refine(x=>x.templates===undefined||x.templates===null||x.found)
+  .refine(x=>x.liveChecks===undefined||(x.found?x.liveChecks!==null:x.liveChecks===null));

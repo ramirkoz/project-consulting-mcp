@@ -2,9 +2,11 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Current release: 0.1.9** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.9) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.9). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
+**Current release: 0.1.10** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.10) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.10). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
-**Remote endpoint (new in 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
+**Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
+
+**New in 0.1.10: live checks.** `index_installation_metadata` and `index_full_text_search` include, by default, MCP Index's own dated observation of each public remote endpoint: whether it answered MCP `initialize` and which tool names it listed (`tools/list`). The check never calls tools or sends credentials, and it is not an uptime, security or task-success guarantee. Pass `liveChecks: false` to omit it. The remote `fetch` document shows the same observation. Method and limits: https://pc.zp.ua/index/live-checks/
 
 **New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only. `coster_export_guide` now also gives export steps for Together AI and Fireworks AI.
 
@@ -30,7 +32,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.9](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.9) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.10](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.10) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
@@ -54,15 +56,15 @@ Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) fo
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.9
+## Tools in release 0.1.10
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
-| `index_full_text_search` | Full-text search: public `search`, optional `limit` (1–24, default 12), optional `explain` and closed `constraints` | Live agent FTS API; checks capabilities first; bounded top-k, no total count or automatic retries |
+| `index_full_text_search` | Full-text search: public `search`, optional `limit` (1–24, default 12), optional `explain`, closed `constraints` and `liveChecks` (per-result live check, default on) | Live agent FTS API; checks capabilities first; bounded top-k, no total count or automatic retries |
 | `index_search_mcp_servers` | Purpose-based Index search | Existing read-only API |
 | `index_shortlist_mcp_servers` | Explicit publisher-metadata filtering | Existing Index Agent API |
 | `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side** | Live `/index-agent/v1/agent-exact-compare` HTTP API |
-| `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `templates: true` for per-client configuration templates | Live `/index-agent/v1/agent-installation-metadata` API |
+| `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `templates: true` for per-client configuration templates; live checks of public remote endpoints by default (`liveChecks: false` to omit) | Live `/index-agent/v1/agent-installation-metadata` API |
 | `index_capabilities` | Get supported Index features | Existing read-only API |
 | `index_similar_servers` | Alternatives to one exact MCP server, ranked by shared public listing terms | Live agent FTS API, one search per key term |
 | `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
@@ -88,16 +90,16 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.9
+npx -y @ramirkoz/project-consulting-mcp@0.1.10
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.9"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.10"]}}}
 ```
 
-Release 0.1.9 was built from accepted source `530f400d702d86a547d896f9144f7c6da5c042fa` (the 0.1.9 code from `b6a2f0b9377f53e1d47632e829926a835b323448`, merged as `150d11df0b9553314cc1a9c5353983e1dcc2c316`, plus the Together AI and Fireworks AI export guides). HostPro acceptance: 61/61 tests; the remote endpoint answered a Claude custom connector (12 tools listed, search calls) on 24 December 2026. Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
+Release 0.1.10 adds live checks to the 0.1.9 tools; its exact accepted source commit and npm integrity are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 

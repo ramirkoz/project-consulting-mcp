@@ -15,13 +15,13 @@ const response=x=>({ok:true,json:async()=>x});
 test('0.1.7 templates: true is sent only when requested and the bounded template contract is returned',async()=>{
  const bodies=[];
  const fetchImpl=async(url,opts)=>{const b=JSON.parse(opts.body);bodies.push(b);return response(b.templates===true?{...envelope,templates}:envelope);};
- const withT=await installationMetadata({name,templates:true},{fetchImpl});
+ const withT=await installationMetadata({name,templates:true,liveChecks:false},{fetchImpl});
  assert.notEqual(withT.isError,true);
  assert.deepEqual(withT.structuredContent.templates,templates);
  assert.match(withT.content[0].text,/never run them automatically/);
- const plain=await installationMetadata({name},{fetchImpl});
+ const plain=await installationMetadata({name,liveChecks:false},{fetchImpl});
  assert.notEqual(plain.isError,true);assert.equal('templates' in plain.structuredContent,false);
- const off=await installationMetadata({name,templates:false},{fetchImpl});
+ const off=await installationMetadata({name,templates:false,liveChecks:false},{fetchImpl});
  assert.notEqual(off.isError,true);assert.equal('templates' in off.structuredContent,false);
  assert.deepEqual(bodies,[{name,templates:true},{name},{name}]);
 });
@@ -32,7 +32,7 @@ test('0.1.7 templates input is strict and checked before any request',async()=>{
  assert.equal(calls,0);
 });
 test('0.1.7 template responses fail closed on drift, unsafe flags or a mismatch with the request',async()=>{
- const run=(x,args={name,templates:true})=>installationMetadata(args,{fetchImpl:async()=>response(x)});
+ const run=(x,args={name,templates:true,liveChecks:false})=>installationMetadata(args,{fetchImpl:async()=>response(x)});
  assert.equal((await run({...envelope,found:false,item:null,templates:null})).structuredContent.templates,null);
  const bad=[
   envelope,
@@ -46,5 +46,5 @@ test('0.1.7 template responses fail closed on drift, unsafe flags or a mismatch 
   {...envelope,found:false,item:null,templates}
  ];
  for(const x of bad)assert.equal((await run(x)).isError,true);
- assert.equal((await run({...envelope,templates},{name})).isError,true,'templates without a request');
+ assert.equal((await run({...envelope,templates},{name,liveChecks:false})).isError,true,'templates without a request');
 });
