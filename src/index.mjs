@@ -4,7 +4,7 @@
 import {McpServer} from '@modelcontextprotocol/server';
 import {serveStdio} from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
-import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServers,installationMetadata} from './index-tools.mjs';
+import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServers,installationMetadata,installationInputSchema} from './index-tools.mjs';
 import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} from './index-full-text.mjs';
 import {exportGuide} from './coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
@@ -17,7 +17,7 @@ const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.11'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.12'});
   server.registerTool('index_full_text_search',{
     description:TOOL_DESCRIPTIONS.index_full_text_search,
     annotations:readonly(true),
@@ -66,8 +66,7 @@ export function createServer(){
   server.registerTool('index_installation_metadata',{
     description:TOOL_DESCRIPTIONS.index_installation_metadata,
     annotations:readonly(true),
-    inputSchema:z.strictObject({name:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/),templates:z.boolean().optional(),
-      liveChecks:z.boolean().optional().describe('Include the Index’s own dated live checks of the server’s public remote endpoints (default true; false to omit).')}),
+    inputSchema:installationInputSchema,
     outputSchema:indexInstallationOutputSchema
   },args=>installationMetadata(args));
   server.registerTool('index_capabilities',{

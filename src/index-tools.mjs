@@ -1,6 +1,8 @@
 // Read-only Index API helpers. No credentials, tracking, dynamic hosts, or raw billing files.
+import * as z from 'zod/v4';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 import {installationLiveText} from './live-checks.mjs';
+import {installationQualityText} from './quality-signals.mjs';
 const ORIGIN='https://pc.zp.ua';
 const TIMEOUT_MS=15000;
 const EXACT_COMPARE_NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
@@ -33,7 +35,7 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
         method,redirect:'error',
         headers:{
           'Accept':'application/json',
-          'User-Agent':'project-consulting-mcp/0.1.11',
+          'User-Agent':'project-consulting-mcp/0.1.12',
           ...(body?{'Content-Type':'application/json'}:{})
         },
         ...(body?{body:JSON.stringify(body)}:{}),
@@ -208,29 +210,37 @@ export async function compareIndexServers(args={},options={}){
  };
 }
 
+// One input contract for the stdio package and the remote endpoint.
+export const installationInputSchema=z.strictObject({name:z.string().regex(EXACT_COMPARE_NAME),templates:z.boolean().optional(),
+ liveChecks:z.boolean().optional().describe('Include the Index\u2019s own dated live checks of the server\u2019s public remote endpoints (default true; false to omit).'),
+ qualitySignals:z.boolean().optional().describe('Include published quality checks of the declared packages, the listing and the remote endpoint with their dated facts (default true; false to omit).')});
 export async function installationMetadata(args={},options={}){
  const keys=isRecord(args)?Object.keys(args):[];
- if(!isRecord(args)||!keys.includes('name')||keys.some(k=>!['name','templates','liveChecks'].includes(k))||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
-    (Object.hasOwn(args,'templates')&&typeof args.templates!=='boolean')||(Object.hasOwn(args,'liveChecks')&&typeof args.liveChecks!=='boolean'))
-  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally templates: true and liveChecks: false; no additional fields.');
- const name=args.name,wantTemplates=args.templates===true,explicitLive=Object.hasOwn(args,'liveChecks');
- let wantLive=args.liveChecks!==false;
- const call=live=>request('/index-agent/v1/agent-installation-metadata',{
+ const FLAGS=['templates','liveChecks','qualitySignals'];
+ if(!isRecord(args)||!keys.includes('name')||keys.some(k=>k!=='name'&&!FLAGS.includes(k))||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
+    FLAGS.some(k=>Object.hasOwn(args,k)&&typeof args[k]!=='boolean'))
+  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally templates: true, liveChecks: false and qualitySignals: false; no additional fields.');
+ const name=args.name,wantTemplates=args.templates===true;
+ let want={liveChecks:args.liveChecks!==false,qualitySignals:args.qualitySignals!==false};
+ const call=()=>request('/index-agent/v1/agent-installation-metadata',{
   fetchImpl:options.fetchImpl??fetch,timeoutMs:options.timeoutMs??TIMEOUT_MS,
-  method:'POST',body:{name,...(wantTemplates?{templates:true}:{}),...(live?{liveChecks:true}:{})},
+  method:'POST',body:{name,...(wantTemplates?{templates:true}:{}),...(want.liveChecks?{liveChecks:true}:{}),...(want.qualitySignals?{qualitySignals:true}:{})},
   errorCodes:{400:'INVALID_INSTALLATION_REQUEST',413:'INSTALLATION_REQUEST_TOO_LARGE',503:'INSTALLATION_METADATA_UNAVAILABLE'}
  });
- let payload=await call(wantLive);
- // An Index deployment without live checks rejects the unknown flag: retry once without it, unless the caller asked for it.
- if(payload.isError&&wantLive&&!explicitLive&&payload.structuredContent?.error==='INVALID_INSTALLATION_REQUEST'){
-  wantLive=false;payload=await call(false);
+ let payload=await call();
+ // An Index deployment without an extra rejects the unknown flag: retry once without the extras the caller did not ask for.
+ const asked={liveChecks:args.liveChecks===true,qualitySignals:args.qualitySignals===true};
+ if(payload.isError&&payload.structuredContent?.error==='INVALID_INSTALLATION_REQUEST'&&(want.liveChecks!==asked.liveChecks||want.qualitySignals!==asked.qualitySignals)){
+  want=asked;payload=await call();
  }
  if(payload.isError)return payload;
- // Templates must be present exactly when requested: an object for a found server, null otherwise. Same for live checks.
- if(!indexInstallationOutputSchema.safeParse(payload).success||payload.name!==name||
+ // Templates must be present exactly when requested: an object for a found server, null otherwise. Same for the extras.
+ const checked=indexInstallationOutputSchema.safeParse(payload);
+ if(!checked.success||payload.name!==name||
     (wantTemplates?!Object.hasOwn(payload,'templates')||(payload.found?payload.templates===null:payload.templates!==null):Object.hasOwn(payload,'templates'))||
-    (wantLive?!Object.hasOwn(payload,'liveChecks'):Object.hasOwn(payload,'liveChecks')))
+    ['liveChecks','qualitySignals'].some(k=>Object.hasOwn(payload,k)!==want[k]))
   return error('INVALID_INDEX_RESPONSE','Installation metadata did not match the exact-name publisher declaration contract.');
+ payload=checked.data;
  const templateNote=wantTemplates&&payload.templates?' Configuration templates for '+payload.templates.options.length+' declared option(s) are included as unverified placeholders; review them and never run them automatically.':'';
- return {structuredContent:payload,content:[{type:'text',text:(payload.found?name+': dated publisher installation declarations retrieved.':name+': not found in the installation snapshot.')+templateNote+installationLiveText(payload.liveChecks)+' No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.'}]};
+ return {structuredContent:payload,content:[{type:'text',text:(payload.found?name+': dated publisher installation declarations retrieved.':name+': not found in the installation snapshot.')+templateNote+installationLiveText(payload.liveChecks)+installationQualityText(payload.qualitySignals)+' No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.'}]};
 }
