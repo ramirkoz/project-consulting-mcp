@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@ramirkoz/coster-local@0.0.8",
+        "@ramirkoz/coster-local@0.0.9",
         "--file=/absolute/path/export.csv"
       ]
     }
