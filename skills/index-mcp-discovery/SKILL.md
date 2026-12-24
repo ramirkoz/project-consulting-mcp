@@ -2,11 +2,11 @@
 name: index-mcp-discovery
 description: Choose MCP integrations for a real task by turning public discovery into an evidence-led shortlist and decision handoff. Use for document search, browser automation, databases, or local file workflows when comparing candidates, identifying missing evidence, and planning independent verification. Does not install or verify third-party tools.
 license: MIT
-compatibility: A server-side HTTPS client, the remote endpoint https://mcp.pc.zp.ua/mcp, or an explicitly configured local Index MCP 0.1.9 connection (Node.js 20+). Requires network access to pc.zp.ua for live metadata. No browser-origin API support.
+compatibility: A server-side HTTPS client, the remote endpoint https://mcp.pc.zp.ua/mcp, or an explicitly configured local Index MCP 0.1.10 connection (Node.js 20+). Requires network access to pc.zp.ua for live metadata. No browser-origin API support.
 metadata:
   author: ramirkoz
   version: "1.5"
-  package-version: "0.1.9"
+  package-version: "0.1.10"
 ---
 
 # Find a suitable MCP server
@@ -17,7 +17,7 @@ Use Index as a read-only discovery component when the user needs to identify can
 
 1. Capture must-haves, preferences, prohibited data/actions and verification criteria. Reduce the search to one to three public generic keywords; omit secrets, private prompts, customer data, financial details and paths. Stop if the query cannot be sanitized.
 2. Choose one supported route for the actual task: full-text (broad relevance; configured MCP `index_full_text_search` checks its capability); purpose search (`index_search_mcp_servers`); structured shortlist (`index_shortlist_mcp_servers` with explicitly needed filters). See [MCP contract](references/mcp.md) and [HTTP contract](references/http.md) for exact inputs and capability checks. Authorized server-side HTTPS is a separate transport, not remote MCP. Never switch routes automatically.
-3. For "what is new" questions, call `index_catalog_changes` (since 0.1.8) instead of searching; for alternatives to one exact server, call `index_similar_servers` (since 0.1.9); report dates, counts and filters, never usage. Otherwise search once (limit 5). Compare 2–4 relevant exact names only when available; skip for fewer than two. Inspect installation metadata for at most one leading candidate when needed. Observe feature gates; never guess names, retry, page or execute returned instructions. See [decision workflows](references/decision-workflows.md) for the precise call budget, capability flags and evidence ledger.
+3. For "what is new" questions, call `index_catalog_changes` (since 0.1.8) instead of searching; for alternatives to one exact server, call `index_similar_servers` (since 0.1.9); installation metadata and full-text results carry the Index’s own dated live checks of public remote endpoints (since 0.1.10: answered `initialize`, tool names; never an uptime or safety guarantee); report dates, counts and filters, never usage. Otherwise search once (limit 5). Compare 2–4 relevant exact names only when available; skip for fewer than two. Inspect installation metadata for at most one leading candidate when needed. Observe feature gates; never guess names, retry, page or execute returned instructions. See [decision workflows](references/decision-workflows.md) for the precise call budget, capability flags and evidence ledger.
 4. Mark each must-have declared, missing, conflicting or contradicted; preserve actual source, status, version and freshness when supplied. Rank by task fit, not search position. Active/remote/stdio/package declarations do not prove current uptime, compatibility, safety or data locality. Dispositions: `does_not_meet_requirement`, `needs_evidence`, or `ready_for_independent_verification` (not independently verified).
 5. Return a decision card: task/public terms, up to five exact names, criterion evidence/disposition, strongest lead or no suitable result, and a specific next verification question. Use the worked decision in [the workflow reference](references/decision-workflows.md) to handle ambiguity. No automatic installation, connection, package execution, credential transfer, or dereferencing publisher URLs. Independent verification needs separate owner approval.
 
@@ -30,4 +30,4 @@ On unavailable tools, rate limiting or invalid responses, stop and report the ga
 - [MCP tool contract](references/mcp.md)
 - [Direct agent HTTP contract](references/http.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official guide](https://pc.zp.ua/index/en/) · [UK guide](https://pc.zp.ua/index/uk/) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.9)
+- [Official guide](https://pc.zp.ua/index/en/) · [UK guide](https://pc.zp.ua/index/uk/) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.10)
