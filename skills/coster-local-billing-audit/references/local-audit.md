@@ -1,13 +1,13 @@
-# Coster Local 0.0.8
+# Coster Local 0.0.9
 
-Published package: [@ramirkoz/coster-local@0.0.8](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.8), MIT, Node.js 24+. Supports recognized UTF-8 CSV/JSON billing exports from OpenAI, OpenRouter, Anthropic and Google Gemini, and, since 0.0.3, AI service rows from FOCUS 1.x cloud billing exports under closed labels such as `Amazon Bedrock (FOCUS)` (any other service appears as `Other AI service (FOCUS)`), and, since 0.0.4, partner and open models billed through Vertex AI in the Google Cloud billing export under one closed label, `Vertex AI partner and open models`, and, since 0.0.5, the DeepSeek Platform monthly usage export (usage and cost CSV files), and, since 0.0.6, the xAI account usage CSV (public examples cover Grok products). Since 0.0.7, pass `budgetUsd` (CLI: `--budget-usd=N`; exit code 3 when a provider is over) to get a per-provider `WITHIN`, `EXCEEDED` or `UNKNOWN` status against one limit; never add provider totals together. Since 0.0.8, a provider with daily rows from the first day of the month also carries `projection` (the month-end total with a low/high range), and the budget's `pace` says whether the month will fit. Up to 16 regular files, 4 MiB each, 16 MiB total; no ZIP. Coverage depends on the exact export. Package installation may access the network; the audit implementation itself does not. A trusted client receives exact summaries and may forward them to a model provider.
+Published package: [@ramirkoz/coster-local@0.0.9](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.9), MIT, Node.js 24+. Supports recognized UTF-8 CSV/JSON billing exports from OpenAI, OpenRouter, Anthropic and Google Gemini, and, since 0.0.3, AI service rows from FOCUS 1.x cloud billing exports under closed labels such as `Amazon Bedrock (FOCUS)` (any other service appears as `Other AI service (FOCUS)`), and, since 0.0.4, partner and open models billed through Vertex AI in the Google Cloud billing export under one closed label, `Vertex AI partner and open models`, and, since 0.0.5, the DeepSeek Platform monthly usage export (usage and cost CSV files), and, since 0.0.6, the xAI account usage CSV (public examples cover Grok products). Since 0.0.7, pass `budgetUsd` (CLI: `--budget-usd=N`; exit code 3 when a provider is over) to get a per-provider `WITHIN`, `EXCEEDED` or `UNKNOWN` status against one limit; never add provider totals together. Since 0.0.8, a provider with daily rows from the first day of the month also carries `projection` (the month-end total with a low/high range), and the budget's `pace` says whether the month will fit. Since 0.0.9, `prices.snapshot` is the date the price catalog was checked; savings screens use list prices in force on the audit day. Up to 16 regular files, 4 MiB each, 16 MiB total; no ZIP. Coverage depends on the exact export. Package installation may access the network; the audit implementation itself does not. A trusted client receives exact summaries and may forward them to a model provider.
 
 ## Local stdio
 
 Owner-selected example:
 
 ```json
-{"mcpServers":{"coster-local":{"command":"npx","args":["-y","@ramirkoz/coster-local@0.0.8","--file=/absolute/path/export.csv"]}}}
+{"mcpServers":{"coster-local":{"command":"npx","args":["-y","@ramirkoz/coster-local@0.0.9","--file=/absolute/path/export.csv"]}}}
 ```
 
 Replace the path **before startup**. Check client documentation for the configuration format. CLI/MCP configuration and package installation require owner approval. The one tool `coster_local_audit` accepts only `{}`. It returns the fixed startup selection without rereading or accepting new paths. For a different file selection, the owner restarts the configured server.
@@ -28,7 +28,7 @@ Amounts are integer USD micro-units or null; divide by 1,000,000 for dollars and
 If the owner explicitly selects files and allows the local CLI, install the pinned package in an appropriate local working directory, not on a remote shared service:
 
 ```bash
-npm install --ignore-scripts --no-audit --no-fund @ramirkoz/coster-local@0.0.8
+npm install --ignore-scripts --no-audit --no-fund @ramirkoz/coster-local@0.0.9
 node node_modules/@ramirkoz/coster-local/local-coster/bin-cli.mjs audit -- /absolute/path/export.csv
 ```
 
