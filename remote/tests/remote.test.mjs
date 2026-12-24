@@ -208,3 +208,27 @@ test("modern 2026-07-28 requests: discover, list and a tool call answer in JSON"
   const r=await result(await h(modern("tools/call",{name:"search",arguments:{query:"database"}})));
   assert.equal(r.structuredContent.results[0].id,NAME);
 });
+test("upstream cache: capabilities once per 5 minutes, identical searches once per 2 minutes, errors never cached",async()=>{
+  const {makeCachedFetch}=await import("../guards.mjs");
+  let t=0,calls=[];
+  const base=async(url,opts)=>{calls.push(opts.method+" "+url+" "+(opts.body||""));
+    if(url.endsWith("/fail"))return new Response("{}",{status:503,headers:{"content-type":"application/json"}});
+    return json({ok:true,n:calls.length});};
+  const f=makeCachedFetch(base,{now:()=>t});
+  const caps="https://pc.zp.ua/index-agent/v1/capabilities",fts="https://pc.zp.ua/index-agent/v1/agent-fts-search";
+  assert.deepEqual(await (await f(caps,{method:"GET"})).json(),{ok:true,n:1});
+  assert.deepEqual(await (await f(caps,{method:"GET"})).json(),{ok:true,n:1});
+  await f(fts,{method:"POST",body:'{"search":"a"}'});await f(fts,{method:"POST",body:'{"search":"a"}'});await f(fts,{method:"POST",body:'{"search":"b"}'});
+  assert.equal(calls.length,3);
+  t=121000;await f(fts,{method:"POST",body:'{"search":"a"}'});assert.equal(calls.length,4);
+  await f(caps,{method:"GET"});assert.equal(calls.length,4);
+  t=301000;await f(caps,{method:"GET"});assert.equal(calls.length,5);
+  await f("https://pc.zp.ua/fail",{method:"GET"});await f("https://pc.zp.ua/fail",{method:"GET"});assert.equal(calls.length,7);
+});
+test("a second search through one handler reuses the cached capabilities",async()=>{
+  const f=upstream({"/index-agent/v1/capabilities":CAPS,"/index-agent/v1/agent-fts-search":()=>json(FTS([item(NAME,"Example DB")],10))});
+  const h=createRemoteIndexHandler({fetchImpl:f});
+  await call(h,"search",{query:"database"});await call(h,"search",{query:"postgres"});
+  assert.equal(f.seen.filter(s=>s.url.endsWith("/capabilities")).length,1);
+  assert.equal(f.seen.filter(s=>s.url.endsWith("/agent-fts-search")).length,2);
+});
