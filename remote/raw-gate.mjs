@@ -26,7 +26,7 @@ export function inspectRaw({method,url,rawHeaders}={}){
   if(Number(len)>BODY_LIMIT)return {error:reply(413,-32600)};
   if(values.has("content-encoding")&&values.get("content-encoding")!=="identity")return {error:reply(415,-32600)};
   const headers=new Headers();
-  for(const k of ["host","content-type","content-length","accept","mcp-protocol-version","mcp-method","mcp-name"]){
+  for(const k of ["host","content-type","content-length","accept","user-agent","mcp-protocol-version","mcp-method","mcp-name"]){
     if(values.has(k))headers.set(k,values.get(k));
   }
   const error=headerGate(new Request(ENDPOINT,{method:"POST",headers}));
