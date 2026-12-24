@@ -14,8 +14,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
-    "check": "node --check src/index.mjs && node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs remote/tests/*.test.mjs",
+    "check": "node --check src/index.mjs && node --check remote/app.mjs && node --test tests/*.test.mjs remote/tests/*.test.mjs"
   },
   "engines": {
     "node": ">=20"
