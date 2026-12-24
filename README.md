@@ -6,7 +6,7 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Remote endpoint (new in 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
 
-**New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only.
+**New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only. `coster_export_guide` now also gives export steps for Together AI and Fireworks AI.
 
 **New in 0.1.8:** `index_catalog_changes` reads recent Official MCP Registry changes observed by MCP Index (added servers with declared package registries, remote transports and required-secret flag; optionally disappeared ones) for the last 1–7 daily logs, with filters. Listings only. Source: the public feed https://pc.zp.ua/index/changes/.
 
@@ -66,7 +66,7 @@ Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` f
 | `index_capabilities` | Get supported Index features | Existing read-only API |
 | `index_similar_servers` | Alternatives to one exact MCP server, ranked by shared public listing terms | Live agent FTS API, one search per key term |
 | `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
-| `coster_export_guide` | Static billing-export instructions | No uploaded-file access |
+| `coster_export_guide` | Static billing-export instructions: OpenAI, OpenRouter, Anthropic, Gemini, Together AI, Fireworks AI | No uploaded-file access |
 | `project_consulting_discover` | Product and documentation discovery | Package-local, no network access |
 
 Example for the **exact comparison tool**:
@@ -97,7 +97,7 @@ Example MCP client configuration (clients may use different configuration format
 {"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.9"]}}}
 ```
 
-Release 0.1.9 was built from accepted source `b6a2f0b9377f53e1d47632e829926a835b323448` (merged as `150d11df0b9553314cc1a9c5353983e1dcc2c316`). HostPro acceptance: 61/61 tests; the remote endpoint answered a Claude custom connector (12 tools listed, search calls) on 24 December 2026. Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
+Release 0.1.9 was built from accepted source `530f400d702d86a547d896f9144f7c6da5c042fa` (the 0.1.9 code from `b6a2f0b9377f53e1d47632e829926a835b323448`, merged as `150d11df0b9553314cc1a9c5353983e1dcc2c316`, plus the Together AI and Fireworks AI export guides). HostPro acceptance: 61/61 tests; the remote endpoint answered a Claude custom connector (12 tools listed, search calls) on 24 December 2026. Release 0.1.8 was built from accepted source `d3eb1002463f6ceb8c6fd46170b4a07c9dc2b789` (merged as `3f2ece5b4c79b6ef0d54bb3ca170a451509cec4c`). HostPro acceptance: 38/38 tests and live full-text (explain, constraints) and installation-templates calls passed. Release 0.1.6 was built from `bb31feb2efb1d9ecfd668f700482388d7b9386dd`. The immutable npm archive keeps the README of its publication time; this repository documentation is current.
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
