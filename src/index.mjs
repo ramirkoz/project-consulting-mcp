@@ -11,6 +11,7 @@ import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery
 import {catalogChanges,catalogChangesInputSchema,catalogChangesOutputSchema} from './index-changes.mjs';
 import {similarServers,indexSimilarInputSchema,indexSimilarOutputSchema} from './index-similar.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
+import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
 const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
@@ -89,7 +90,7 @@ export function createServer(){
     description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit. Does not read local files.',
     annotations:readonly(false),
     outputSchema:costerExportGuideOutputSchema,
-    inputSchema:z.object({provider:z.enum(['openai','openrouter','anthropic','gemini']).optional()})
+    inputSchema:z.object({provider:z.enum(EXPORT_GUIDE_PROVIDERS).optional()})
   },({provider})=>exportGuide(provider));
   server.registerTool('project_consulting_discover',{
     description:'Discover the two free Project Consulting products, official documentation and MCP capabilities. Static local guidance; not a live availability check. Does not read files or grant research consent.',

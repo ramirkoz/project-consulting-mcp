@@ -55,10 +55,13 @@ test('capabilities stay metadata, not task verification',async()=>{
   assert.deepEqual(result.structuredContent,{ok:true,product:'Project Consulting Index',features:['search'],uptimeVerified:false});
   assert.match(result.content[0].text,/not verified task success or safety proof/);
 });
-test('Coster guide is static, four providers; no local audits',()=>{
-  assert.deepEqual(PROVIDERS,['openai','openrouter','anthropic','gemini']);
+test('Coster guide is static, six providers (Together AI and Fireworks AI included); no local audits',()=>{
+  assert.deepEqual(PROVIDERS,['openai','openrouter','anthropic','gemini','together','fireworks']);
   const out=exportGuide();
-  assert.equal(out.structuredContent.guides.length,4);
+  assert.equal(out.structuredContent.guides.length,6);
+  assert.match(exportGuide('together').content[0].text,/Download CSV/);
+  assert.match(exportGuide('fireworks').content[0].text,/export-usage-costs/);
+  assert.equal(exportGuide('mistral').isError,true);
   assert.equal(out.structuredContent.phase,'A');
   assert.match(out.content[0].text,/does not read or audit local files/);
   const single=exportGuide('openrouter');

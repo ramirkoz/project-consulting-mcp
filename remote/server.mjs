@@ -11,6 +11,7 @@ import {catalogChanges,catalogChangesInputSchema,catalogChangesOutputSchema} fro
 import {similarServers,indexSimilarInputSchema,indexSimilarOutputSchema} from '../src/index-similar.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from '../src/output-schemas.mjs';
 import {ENDPOINT,REMOTE_VERSION} from './guards.mjs';
+import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from '../src/coster-guide.mjs';
 const NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
 const readonly=(title,openWorld=false)=>({title,readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld});
 const tool=(server,name,title,openWorld,config,run)=>server.registerTool(name,{title,annotations:readonly(title,openWorld),...config},run);
@@ -153,7 +154,7 @@ export function createRemoteServer(fetchImpl){
   tool(server,'coster_export_guide','AI billing export guide',false,{
     description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit at https://pc.zp.ua/coster/. Does not read files.',
     outputSchema:costerExportGuideOutputSchema,
-    inputSchema:z.object({provider:z.enum(['openai','openrouter','anthropic','gemini']).optional()})
+    inputSchema:z.object({provider:z.enum(EXPORT_GUIDE_PROVIDERS).optional()})
   },({provider})=>exportGuide(provider));
   tool(server,'project_consulting_discover','Project Consulting products',false,{
     description:'Discover the two free Project Consulting products, official documentation and MCP capabilities. Static guidance; not a live availability check. Does not read files or grant research consent.',
