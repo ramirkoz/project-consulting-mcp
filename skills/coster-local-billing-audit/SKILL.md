@@ -2,11 +2,11 @@
 name: coster-local-billing-audit
 description: Turn owner-selected local AI API billing CSV or JSON exports into evidence-led cost review, coverage-gap triage and optional like-for-like period comparison. Use for OpenAI, OpenRouter, Anthropic or Google Gemini cost questions, model family spend and observed changes. Does not upload files, verify savings or create a web Full Report.
 license: MIT
-compatibility: Local trusted MCP client with Coster Local 0.0.9, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
+compatibility: Local trusted MCP client with Coster Local 0.0.10, or authorized local CLI with Node.js 24+. Owner-selected CSV/JSON only. An installation may need network access; the audit implementation does not make network requests.
 metadata:
   author: ramirkoz
-  version: "1.8"
-  package-version: "0.0.9"
+  version: "1.9"
+  package-version: "0.0.10"
 ---
 
 # Audit AI API costs locally
@@ -28,6 +28,7 @@ Coster Local is a separate free stdio MCP server and CLI. The owner chooses the 
 - Audit status and coverage: sources included, excluded, rejected; evidence limits.
 - Per-provider period, actual observed costs (USD), requests/tokens if available, leading model families.
 - If a budget was given: each provider's `WITHIN`, `EXCEEDED` or `UNKNOWN` status against the same limit. `UNKNOWN` means there is no billed total, not that spending is within budget. Since 0.0.8 also report the `pace` (`ON_TRACK`, `AT_RISK`, `PROJECTED_TO_EXCEED`) and the projected month-end total, and say that the projection is an estimate. Since 0.0.9, name the price date from `prices.snapshot` when you mention possible savings.
+- `listPrice` per provider (since 0.0.10): how many billed models match, are below or are above the list prices of the billing period. Below list can mean batch pricing, discounts or credits; above list can mean priority tiers, long context or taxes. Tell the owner to check the invoice; never call it an overcharge.
 - Quality and coverage caveats; data-backed review opportunities, not verified financial savings.
 - If requested and comparable, observed per-provider change; otherwise explain why no comparison.
 - Next action for the owner, with no account or billing changes made automatically.
@@ -40,4 +41,4 @@ Never send billing data, financial summaries or private file paths to Index disc
 - [Audit triage and worked handoffs](references/audit-triage.md)
 - [Local audit contract and CLI](references/local-audit.md)
 - [Declarative workflow example](assets/workflow.json)
-- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.9)
+- [Official Coster Local documentation](https://pc.zp.ua/developers/en/#coster-local-mcp) · [UK documentation](https://pc.zp.ua/developers/uk/#coster-local-mcp) · [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.10)
