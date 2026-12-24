@@ -2,9 +2,11 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Current release: 0.1.10** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.10) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.10). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
+**Current release: 0.1.11** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.11) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.11). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
 **Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
+
+**New in 0.1.11:** every tool description now starts with when to use it and how it differs from its neighbours (for example, start with `index_full_text_search`; use `index_similar_servers` or `index_installation_metadata` once you have one exact name). The remote endpoint uses the same descriptions, so it also describes live checks and accepts `liveChecks` on installation metadata.
 
 **New in 0.1.10: live checks.** `index_installation_metadata` and `index_full_text_search` include, by default, MCP Index's own dated observation of each public remote endpoint: whether it answered MCP `initialize` and which tool names it listed (`tools/list`). The check never calls tools or sends credentials, and it is not an uptime, security or task-success guarantee. Pass `liveChecks: false` to omit it. The remote `fetch` document shows the same observation. Method and limits: https://pc.zp.ua/index/live-checks/
 
@@ -32,7 +34,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.10](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.10) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.11](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.11) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
@@ -56,7 +58,7 @@ Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) fo
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.10
+## Tools in release 0.1.11
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
@@ -90,13 +92,13 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.10
+npx -y @ramirkoz/project-consulting-mcp@0.1.11
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.10"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.11"]}}}
 ```
 
 Release 0.1.10 adds live checks to the 0.1.9 tools; its exact accepted source commit and npm integrity are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
