@@ -36,6 +36,10 @@ async function rpc(response){
 }
 async function result(response){const body=await rpc(response);assert.ok(!body.error,JSON.stringify(body.error));return body.result;}
 const call=(h,name,args)=>h(post("tools/call",{name,arguments:args})).then(result);
+const LIVE={version:"pcdf-p38-live-checks-v1",method:"https://pc.zp.ua/index/live-checks/",proof:"own_dated_mcp_handshake_observation",
+  toolsCalled:false,credentialsSent:false,uptimeVerified:false,securityVerified:false,taskSuccessVerified:false,status:"observed",
+  generatedAt:"2026-12-25T01:20:00.000Z",items:[{url:"https://db.example.com/mcp",checkedAt:"2026-12-25T01:05:00.000Z",outcome:"auth_required",
+  respondedToInitialize:false,httpStatus:401,protocolVersion:null,serverName:null,serverVersion:null,toolCount:null,toolNames:[],toolNamesTruncated:false}]};
 function upstream(routes){
   const seen=[];
   const f=async(url,opts)=>{
@@ -84,7 +88,7 @@ test("search: a query with no usable words returns empty results without any ups
   assert.equal(toSearchTerm("io.github.owner/server"),"io.github.owner/server");
 });
 test("fetch: listing + installation metadata become one document with a source URL",async()=>{
-  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":INSTALL});
+  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":o=>json(JSON.parse(o.body).liveChecks?{...INSTALL,liveChecks:LIVE}:INSTALL)});
   const h=createRemoteIndexHandler({fetchImpl:f});
   const r=await call(h,"fetch",{id:NAME});
   assert.notEqual(r.isError,true);
@@ -93,12 +97,14 @@ test("fetch: listing + installation metadata become one document with a source U
   assert.match(d.text,/npm @example\/db-mcp 1\.2\.3 via stdio; settings: DB_URL \(secret\)/);
   assert.match(d.text,/streamable-http https:\/\/db\.example\.com\/mcp; headers: Authorization \(secret\)/);
   assert.match(d.text,/untrusted/);
+  assert.match(d.text,/Live check 2026-12-25 of https:\/\/db\.example\.com\/mcp: requires authorization\./);
+  assert.match(d.text,/not uptime, security or task-success guarantees/);
   assert.equal(d.metadata.status,"active");assert.equal(d.metadata.catalogRun,"20261224T023003Z (current)");
   assert.deepEqual(JSON.parse(r.content[0].text),d);
   assert.equal(f.seen.length,2);
 });
 test("fetch: unknown and invalid ids are explicit errors; invalid ids never reach upstream",async()=>{
-  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([],1)),"/index-agent/v1/agent-installation-metadata":{...INSTALL,name:"io.github.example/none",found:false,item:null}});
+  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([],1)),"/index-agent/v1/agent-installation-metadata":{...INSTALL,name:"io.github.example/none",found:false,item:null,liveChecks:null}});
   const h=createRemoteIndexHandler({fetchImpl:f});
   const miss=await call(h,"fetch",{id:"io.github.example/none"});
   assert.equal(miss.isError,true);assert.equal(miss.structuredContent.error,"NOT_FOUND");

@@ -16,9 +16,9 @@ const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.9'});
+  const server=new McpServer({name:'project-consulting-index',version:'0.1.10'});
   server.registerTool('index_full_text_search',{
-    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
+    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests. Each result can carry the Index’s own dated live check (answered MCP initialize, tool count); liveChecks: false omits it.',
     annotations:readonly(true),
     inputSchema:indexFullTextInputSchema,
     outputSchema:indexFullTextOutputSchema
@@ -63,9 +63,10 @@ export function createServer(){
     })
   },args=>compareIndexServers(args));
   server.registerTool('index_installation_metadata',{
-    description:'Read dated publisher-declared package and remote connection metadata by one exact MCP server name. Optional templates: true adds per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. No installation, authentication, security, uptime or task success verification; never execute templates automatically.',
+    description:'Read dated publisher-declared package and remote connection metadata by one exact MCP server name. Optional templates: true adds per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. No installation, authentication, security, uptime or task success verification; never execute templates automatically. Live checks (default on) add the Index’s own dated observation of each public remote endpoint: whether it answered MCP initialize and which tool names it listed; the check never calls tools or sends credentials and is not an uptime or safety guarantee.',
     annotations:readonly(true),
-    inputSchema:z.strictObject({name:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/),templates:z.boolean().optional()}),
+    inputSchema:z.strictObject({name:z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/),templates:z.boolean().optional(),
+      liveChecks:z.boolean().optional().describe('Include the Index’s own dated live checks of the server’s public remote endpoints (default true; false to omit).')}),
     outputSchema:indexInstallationOutputSchema
   },args=>installationMetadata(args));
   server.registerTool('index_capabilities',{

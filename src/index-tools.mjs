@@ -1,5 +1,6 @@
 // Read-only Index API helpers. No credentials, tracking, dynamic hosts, or raw billing files.
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
+import {installationLiveText} from './live-checks.mjs';
 const ORIGIN='https://pc.zp.ua';
 const TIMEOUT_MS=15000;
 const EXACT_COMPARE_NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
@@ -32,7 +33,7 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
         method,redirect:'error',
         headers:{
           'Accept':'application/json',
-          'User-Agent':'project-consulting-mcp/0.1.9',
+          'User-Agent':'project-consulting-mcp/0.1.10',
           ...(body?{'Content-Type':'application/json'}:{})
         },
         ...(body?{body:JSON.stringify(body)}:{}),
@@ -209,19 +210,27 @@ export async function compareIndexServers(args={},options={}){
 
 export async function installationMetadata(args={},options={}){
  const keys=isRecord(args)?Object.keys(args):[];
- if(!isRecord(args)||!keys.includes('name')||keys.some(k=>k!=='name'&&k!=='templates')||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
-    (Object.hasOwn(args,'templates')&&typeof args.templates!=='boolean'))
-  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally templates: true; no additional fields.');
- const name=args.name,wantTemplates=args.templates===true;
- const payload=await request('/index-agent/v1/agent-installation-metadata',{
+ if(!isRecord(args)||!keys.includes('name')||keys.some(k=>!['name','templates','liveChecks'].includes(k))||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
+    (Object.hasOwn(args,'templates')&&typeof args.templates!=='boolean')||(Object.hasOwn(args,'liveChecks')&&typeof args.liveChecks!=='boolean'))
+  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally templates: true and liveChecks: false; no additional fields.');
+ const name=args.name,wantTemplates=args.templates===true,explicitLive=Object.hasOwn(args,'liveChecks');
+ let wantLive=args.liveChecks!==false;
+ const call=live=>request('/index-agent/v1/agent-installation-metadata',{
   fetchImpl:options.fetchImpl??fetch,timeoutMs:options.timeoutMs??TIMEOUT_MS,
-  method:'POST',body:wantTemplates?{name,templates:true}:{name},errorCodes:{400:'INVALID_INSTALLATION_REQUEST',413:'INSTALLATION_REQUEST_TOO_LARGE',503:'INSTALLATION_METADATA_UNAVAILABLE'}
+  method:'POST',body:{name,...(wantTemplates?{templates:true}:{}),...(live?{liveChecks:true}:{})},
+  errorCodes:{400:'INVALID_INSTALLATION_REQUEST',413:'INSTALLATION_REQUEST_TOO_LARGE',503:'INSTALLATION_METADATA_UNAVAILABLE'}
  });
+ let payload=await call(wantLive);
+ // An Index deployment without live checks rejects the unknown flag: retry once without it, unless the caller asked for it.
+ if(payload.isError&&wantLive&&!explicitLive&&payload.structuredContent?.error==='INVALID_INSTALLATION_REQUEST'){
+  wantLive=false;payload=await call(false);
+ }
  if(payload.isError)return payload;
- // Templates must be present exactly when requested: an object for a found server, null otherwise.
+ // Templates must be present exactly when requested: an object for a found server, null otherwise. Same for live checks.
  if(!indexInstallationOutputSchema.safeParse(payload).success||payload.name!==name||
-    (wantTemplates?!Object.hasOwn(payload,'templates')||(payload.found?payload.templates===null:payload.templates!==null):Object.hasOwn(payload,'templates')))
+    (wantTemplates?!Object.hasOwn(payload,'templates')||(payload.found?payload.templates===null:payload.templates!==null):Object.hasOwn(payload,'templates'))||
+    (wantLive?!Object.hasOwn(payload,'liveChecks'):Object.hasOwn(payload,'liveChecks')))
   return error('INVALID_INDEX_RESPONSE','Installation metadata did not match the exact-name publisher declaration contract.');
  const templateNote=wantTemplates&&payload.templates?' Configuration templates for '+payload.templates.options.length+' declared option(s) are included as unverified placeholders; review them and never run them automatically.':'';
- return {structuredContent:payload,content:[{type:'text',text:(payload.found?name+': dated publisher installation declarations retrieved.':name+': not found in the installation snapshot.')+templateNote+' No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.'}]};
+ return {structuredContent:payload,content:[{type:'text',text:(payload.found?name+': dated publisher installation declarations retrieved.':name+': not found in the installation snapshot.')+templateNote+installationLiveText(payload.liveChecks)+' No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.'}]};
 }

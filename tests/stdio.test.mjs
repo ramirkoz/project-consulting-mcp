@@ -28,7 +28,7 @@ test('real SDK v2 stdio starts and lists precisely eight read-only tools in a so
     assert.equal(discoveryTool.annotations.openWorldHint,false);
     const discovery=await client.callTool({name:'project_consulting_discover',arguments:{}});
     assert.notEqual(discovery.isError,true);
-    assert.equal(discovery.structuredContent.packageVersion,'0.1.9');
+    assert.equal(discovery.structuredContent.packageVersion,'0.1.10');
     assert.equal(discovery.structuredContent.liveAvailabilityChecked,false);
     assert.deepEqual(discovery.structuredContent.products.map(p=>p.id),['coster','index']);
     assert.deepEqual([...discovery.structuredContent.mcp.tools].sort(),tools.map(x=>x.name).sort());
