@@ -19,14 +19,21 @@ test('package discovery is deterministic, typed and requires no HTTP',()=>{
     assert.equal(p.liveAvailabilityChecked,false);
     assert.equal(p.mcp.paymentSupport,false);
     assert.equal(p.mcp.researchConsentAuthority,false);
+    assert.deepEqual(p.mcp.remoteEndpoint,{url:'https://mcp.pc.zp.ua/mcp',transport:'streamable-http',signIn:false,additionalTools:['search','fetch']});
+    assert.equal(p.products[0].localAuditPackage,'@ramirkoz/coster-local');
+    assert.match(result.content[0].text,/https:\/\/mcp\.pc\.zp\.ua\/mcp/);
+    assert.doesNotMatch(result.content[0].text,/No .*remote MCP transport/);
   }finally{globalThis.fetch=saved}
 });
-test('discovery contract rejects invented verification, remote transport, file access and extra fields',()=>{
+test('discovery contract rejects invented verification, other endpoints, file access and extra fields',()=>{
   for(const change of [
     p=>{p.liveAvailabilityChecked=true},
     p=>{p.products[1].verification.taskSuccess=true},
     p=>{p.mcp.localFileAudit=true},
-    p=>{p.mcp.remoteTransport=true},
+    p=>{p.mcp.remoteEndpoint.url='https://example.com/mcp'},
+    p=>{p.mcp.remoteEndpoint.signIn=true},
+    p=>{p.mcp.remoteTransport=false},
+    p=>{p.products[0].localAuditPackage='@example/other'},
     p=>{p.mcp.researchConsentAuthority=true},
     p=>{p.mcp.paymentSupport=true},
     p=>{p.products[0].secret='unexpected'}

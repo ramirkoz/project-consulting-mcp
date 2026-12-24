@@ -7,7 +7,7 @@ const root=new URL('../', import.meta.url);
 const readJson=relative=>JSON.parse(readFileSync(new URL(relative,root),'utf8'));
 const readText=relative=>readFileSync(new URL(relative,root),'utf8');
 
-test('candidate 0.1.8 has exact consistent npm, Registry, stdio and sidecar version metadata',()=>{
+test('candidate 0.1.9 has exact consistent npm, Registry, stdio and sidecar version metadata',()=>{
   const pkg=readJson('package.json');
   const lock=readJson('package-lock.json');
   const registry=readJson('server.json');
@@ -15,7 +15,7 @@ test('candidate 0.1.8 has exact consistent npm, Registry, stdio and sidecar vers
   const tools=readText('src/index-tools.mjs');
 
   assert.equal(pkg.name,'@ramirkoz/project-consulting-mcp');
-  assert.equal(pkg.version,'0.1.8');
+  assert.equal(pkg.version,'0.1.9');
   assert.equal(lock.name,pkg.name);
   assert.equal(lock.version,pkg.version);
   assert.equal(lock.packages[''].version,pkg.version);
@@ -27,9 +27,10 @@ test('candidate 0.1.8 has exact consistent npm, Registry, stdio and sidecar vers
   assert.equal(registry.packages[0].identifier,pkg.name);
   assert.equal(registry.packages[0].version,pkg.version);
   assert.equal(registry.packages[0].transport.type,'stdio');
+  assert.deepEqual(registry.remotes,[{type:'streamable-http',url:'https://mcp.pc.zp.ua/mcp'}]);
 
-  assert.match(main,/version:'0\.1\.8'/);
-  assert.match(tools,/User-Agent':'project-consulting-mcp\/0\.1\.8'/);
+  assert.match(main,/version:'0\.1\.9'/);
+  assert.match(tools,/User-Agent':'project-consulting-mcp\/0\.1\.9'/);
   assert.match(main,/registerTool\('index_shortlist_mcp_servers'/);
   assert.match(tools,/request\('\/index-agent\/v1\/agent-structured-shortlist'/);
   assert.match(main,/registerTool\('index_compare_mcp_servers'/);
@@ -37,8 +38,9 @@ test('candidate 0.1.8 has exact consistent npm, Registry, stdio and sidecar vers
 
   assert.match(main,/registerTool\('index_full_text_search'/);
   assert.match(main,/registerTool\('project_consulting_discover'/);
-  assert.match(readText('src/product-discovery.mjs'),/packageVersion:'0\.1\.8'/);
+  assert.match(readText('src/product-discovery.mjs'),/packageVersion:'0\.1\.9'/);
   assert.match(main,/registerTool\('index_catalog_changes'/);
+  assert.match(main,/registerTool\('index_similar_servers'/);
   assert.equal(pkg.dependencies['@modelcontextprotocol/server'],'2.4.0');
   assert.equal(pkg.engines.node,'>=20');
   assert.deepEqual(pkg.files,['src','README.md','README.uk.md','server.json','LICENSE']);
