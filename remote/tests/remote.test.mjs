@@ -78,7 +78,7 @@ test("search: ChatGPT shape, sanitized term, structuredContent equals the JSON t
   assert.deepEqual(JSON.parse(r.content[0].text),r.structuredContent);
   const sent=JSON.parse(f.seen[1].body);
   assert.equal(sent.limit,10);assert.ok(sent.search.split(/\s+/).length<=12);assert.ok(!/[?(),!]/.test(sent.search));
-  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.10 (remote)");
+  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.11 (remote)");
 });
 test("search: a query with no usable words returns empty results without any upstream call",async()=>{
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
@@ -244,6 +244,6 @@ test("usage class: real clients count as our MCP, our own checks stay internal, 
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"openai-mcp/1.0"}})));
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"project-consulting-health/1.0"}})));
   const uas=f.seen.map(s=>s.headers["user-agent"]);
-  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.10 (remote)","project-consulting-index-remote/0.1.10"]);
+  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.11 (remote)","project-consulting-index-remote/0.1.11"]);
   assert.ok(!uas.some(u=>/openai|health/.test(u)));
 });

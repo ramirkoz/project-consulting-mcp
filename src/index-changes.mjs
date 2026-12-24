@@ -37,7 +37,7 @@ function error(code, message) {
 }
 async function getJson(path, fetchImpl) {
   const response = await fetchImpl(ORIGIN + path, {method: 'GET', redirect: 'error',
-    headers: {Accept: 'application/json', 'User-Agent': 'project-consulting-mcp/0.1.10'}, signal: AbortSignal.timeout(TIMEOUT_MS)});
+    headers: {Accept: 'application/json', 'User-Agent': 'project-consulting-mcp/0.1.11'}, signal: AbortSignal.timeout(TIMEOUT_MS)});
   if (!response.ok) throw new Error('HTTP_' + response.status);
   const text = await response.text();
   if (text.length > MAX_BYTES) throw new Error('TOO_LARGE');

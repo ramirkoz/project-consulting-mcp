@@ -5,6 +5,7 @@ import {McpServer} from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import {searchIndex,indexCapabilities,structuredIndexShortlist,compareIndexServers,installationMetadata} from '../src/index-tools.mjs';
 import {liveItemText} from '../src/live-checks.mjs';
+import {TOOL_DESCRIPTIONS} from '../src/tool-descriptions.mjs';
 import {indexFullTextSearch,indexFullTextInputSchema,indexFullTextOutputSchema} from '../src/index-full-text.mjs';
 import {exportGuide} from '../src/coster-guide.mjs';
 import {discoverProducts,productDiscoveryOutputSchema} from '../src/product-discovery.mjs';
@@ -108,11 +109,11 @@ export function createRemoteServer(fetchImpl){
     outputSchema:fetchOutput
   },args=>fetchServer(args,fetchImpl));
   tool(server,'index_full_text_search','Full-text MCP server search',true,{
-    description:'Free agent-only full-text MCP discovery by public identifier or generic keywords. Bounded top-K publisher metadata, no total count, no proof of installation, uptime or task success. Optional explain=true returns which public fields matched known query concepts and refinement suggestions; optional constraints (deployment local|remote, packageTypes npm|pypi|oci|nuget|mcpb, noDeclaredRequiredSecrets, activeOnly) filter a bounded pool of 24 candidates by publisher-declared installation metadata only. Never send secrets, personal data, customer information or private prompts; hosting may log requests.',
+    description:TOOL_DESCRIPTIONS.index_full_text_search,
     inputSchema:indexFullTextInputSchema,outputSchema:indexFullTextOutputSchema
   },args=>indexFullTextSearch(args,{fetchImpl}));
   tool(server,'index_search_mcp_servers','Search MCP servers by purpose',true,{
-    description:'Search dated MCP server metadata in Project Consulting Index. Listings are NOT proof of safety, uptime, or task success.',
+    description:TOOL_DESCRIPTIONS.index_search_mcp_servers,
     outputSchema:indexSearchOutputSchema,
     inputSchema:z.object({
       query:z.string().min(2).max(56),
@@ -121,7 +122,7 @@ export function createRemoteServer(fetchImpl){
     })
   },args=>searchIndex(args,{fetchImpl}));
   tool(server,'index_shortlist_mcp_servers','Shortlist MCP servers with filters',true,{
-    description:'Filter dated Index publisher metadata by explicit source, status and public HTTPS link requirements, then reuse unchanged Ranking v3. Metadata only: no MCP execution, uptime, safety, or task success verification.',
+    description:TOOL_DESCRIPTIONS.index_shortlist_mcp_servers,
     outputSchema:indexStructuredShortlistOutputSchema,
     inputSchema:z.strictObject({
       query:z.string().min(2).max(56),
@@ -137,34 +138,35 @@ export function createRemoteServer(fetchImpl){
     })
   },args=>structuredIndexShortlist(args,{fetchImpl}));
   tool(server,'index_compare_mcp_servers','Compare MCP servers',true,{
-    description:'Compare 2–4 exact MCP server names using dated Index publisher metadata. No verified uptime, safety, installation, tool execution or task success.',
+    description:TOOL_DESCRIPTIONS.index_compare_mcp_servers,
     outputSchema:indexExactCompareOutputSchema,
     inputSchema:z.strictObject({names:z.array(z.string().regex(NAME)).min(2).max(4).refine(names=>new Set(names).size===names.length)})
   },args=>compareIndexServers(args,{fetchImpl}));
   tool(server,'index_installation_metadata','MCP server installation metadata',true,{
-    description:'Read dated publisher-declared package and remote connection metadata by one exact MCP server name. Optional templates: true adds per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. No installation, authentication, security, uptime or task success verification; never execute templates automatically.',
-    inputSchema:z.strictObject({name:z.string().regex(NAME),templates:z.boolean().optional()}),
+    description:TOOL_DESCRIPTIONS.index_installation_metadata,
+    inputSchema:z.strictObject({name:z.string().regex(NAME),templates:z.boolean().optional(),
+      liveChecks:z.boolean().optional().describe('Include the Index’s own dated live checks of the server’s public remote endpoints (default true; false to omit).')}),
     outputSchema:indexInstallationOutputSchema
   },args=>installationMetadata(args,{fetchImpl}));
   tool(server,'index_capabilities','Index capabilities',true,{
-    description:'Read public Project Consulting Index feature availability, limits and evidence caveats.',
+    description:TOOL_DESCRIPTIONS.index_capabilities,
     outputSchema:indexCapabilitiesOutputSchema,inputSchema:z.object({})
   },()=>indexCapabilities({fetchImpl}));
   tool(server,'index_catalog_changes','Recent MCP Registry changes',true,{
-    description:'Read recent Official MCP Registry changes observed by MCP Index: servers added in the last 1–7 daily logs (declared package registries, remote transports, whether a required secret is declared) and, optionally, servers that disappeared. Filter added servers by registry, remote transport or required secret. Listings only: no usage, safety, uptime or task-success verification.',
+    description:TOOL_DESCRIPTIONS.index_catalog_changes,
     inputSchema:catalogChangesInputSchema,outputSchema:catalogChangesOutputSchema
   },args=>catalogChanges(args,{fetchImpl}));
   tool(server,'index_similar_servers','Similar MCP servers',true,{
-    description:'Find alternatives to one exact MCP server: candidates whose public listings share the key terms of its own listing (product name, title, description), ranked by shared terms. Metadata only: no installation, uptime, safety or task-success verification.',
+    description:TOOL_DESCRIPTIONS.index_similar_servers,
     inputSchema:indexSimilarInputSchema,outputSchema:indexSimilarOutputSchema
   },args=>similarServers(args,{fetchImpl}));
   tool(server,'coster_export_guide','AI billing export guide',false,{
-    description:'Get static instructions for obtaining billing and usage exports for a browser-based Coster audit at https://pc.zp.ua/coster/. Does not read files.',
+    description:TOOL_DESCRIPTIONS.coster_export_guide,
     outputSchema:costerExportGuideOutputSchema,
     inputSchema:z.object({provider:z.enum(EXPORT_GUIDE_PROVIDERS).optional()})
   },({provider})=>exportGuide(provider));
   tool(server,'project_consulting_discover','Project Consulting products',false,{
-    description:'Discover the two free Project Consulting products, official documentation and MCP capabilities. Static guidance; not a live availability check. Does not read files or grant research consent.',
+    description:TOOL_DESCRIPTIONS.project_consulting_discover,
     inputSchema:z.strictObject({}),outputSchema:productDiscoveryOutputSchema
   },()=>{
     const result=discoverProducts();
