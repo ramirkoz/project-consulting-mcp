@@ -60,7 +60,9 @@ test('Coster guide is static, six providers (Together AI and Fireworks AI includ
   const out=exportGuide();
   assert.equal(out.structuredContent.guides.length,6);
   assert.match(exportGuide('together').content[0].text,/Download CSV/);
-  assert.match(exportGuide('fireworks').content[0].text,/export-usage-costs/);
+  assert.match(exportGuide('fireworks').content[0].text,/export-usage-costs --start-time YYYY-MM-DD --end-time YYYY-MM-DD/);
+  assert.match(exportGuide('fireworks').content[0].text,/only the last 24 hours/);
+  assert.match(exportGuide('fireworks').content[0].text,/up to 31 days/);
   assert.equal(exportGuide('mistral').isError,true);
   assert.equal(out.structuredContent.phase,'A');
   assert.match(out.content[0].text,/does not read or audit local files/);
