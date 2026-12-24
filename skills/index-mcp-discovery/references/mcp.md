@@ -1,6 +1,6 @@
-# Index MCP 0.1.8 tool contract
+# Index MCP 0.1.9 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.8`. The owner installs/configures the pinned package. No remote MCP endpoint is offered by this release. Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.9`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
