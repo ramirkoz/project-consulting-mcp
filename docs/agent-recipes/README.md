@@ -2,16 +2,16 @@
 
 Use these examples to connect the published free interfaces from an explicitly configured trusted client. The two packages are independent. Nothing here installs another publisher's MCP, grants consent or changes production. Source examples are explanatory; choose and authorize any actual execution separately.
 
-## Configure Index MCP 0.1.14 in a local stdio client
+## Configure Index MCP 0.1.15 in a local stdio client
 
-For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.14) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.14).
+For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.15) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.15).
 
 ```json
 {
   "mcpServers": {
     "project-consulting": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.14"]
+      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.15"]
     }
   }
 }
@@ -21,7 +21,7 @@ Package retrieval may access the network. Review dependencies and the configured
 
 ## Use the remote endpoint
 
-The same read-only Index tools, plus `search` and `fetch`, are served at `https://mcp.pc.zp.ua/mcp` (MCP Streamable HTTP, no sign-in, stateless JSON responses). Limits are shared by every client of the endpoint: 4 concurrent requests and 120 requests per minute. Send public identifiers and generic keywords only.
+The same read-only Index tools, plus `search` and `fetch`, are served at `https://mcp.pc.zp.ua/mcp` (MCP Streamable HTTP, no sign-in, stateless JSON responses). The [request limits](https://pc.zp.ua/index/connect/#limits) are shared by all users; an assistant may call several tools at once. Send public identifiers and generic keywords only.
 
 - Claude (all plans; Free allows one custom connector): Customize → Connectors → "+ Add" → "Add custom connector", enter the URL including `/mcp`, choose "No sign-in", then "Add". On Team and Enterprise plans an owner adds it first.
 - ChatGPT: the current help names custom MCP servers for Business and Enterprise/Edu workspaces on the web (Plugins → "+" → "Add custom MCP server", no authentication). It does not state availability for individual Plus or Pro accounts.
@@ -40,9 +40,9 @@ The caller must review each returned name, title, description, status, source, r
 
 ## Discover MCP servers by task with purpose search
 
-When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.14 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` use the dated metadata catalog, not the separate full-text snapshot.
+When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.15 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` use the dated metadata catalog, not the separate full-text snapshot.
 
-Call `index_capabilities` with the empty arguments object to inspect public Index feature availability before using either catalog search route:
+Call `index_capabilities` with the empty arguments object to see what works now, how fresh the data is and which limits apply, before using either catalog search route:
 
 ```json
 {}
@@ -78,6 +78,8 @@ For an exact comparison of 2–4 distinct names returned by discovery, send thos
 {"names":["io.github.ramirkoz/project-consulting","io.github.ramirkoz/coster-local"]}
 ```
 
+Since 0.1.15 the comparison reads the nightly registry snapshot and already carries, for each server, its declared packages and remote endpoints with the settings they need, release date, license, repository activity, quality checks and live check.
+
 For declared installation metadata, call `index_installation_metadata` with one exact name:
 
 ```json
@@ -90,7 +92,7 @@ This reads publisher-declared package/transport information; it does not install
 
 ## Direct HTTPS FTS from a server-side Node.js client
 
-This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.14 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
+This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.15 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
 
 ```js
 const origin = "https://pc.zp.ua";

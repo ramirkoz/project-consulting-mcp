@@ -1,14 +1,14 @@
-# Index MCP 0.1.14 tool contract
+# Index MCP 0.1.15 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.14`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/02673b67864fbd6eaacc988a38a79da58536d5a3/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.15`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, [request limits](https://pc.zp.ua/index/connect/#limits) shared by all users). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/179f39415ea7041f0c3fce2b779dc06abe628d82/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
-| index_capabilities | `{}` | Base Index feature flags; not the direct FTS sidecar capability. |
+| index_capabilities | `{}` | What works now: available tools, coverage and dates of live checks and quality signals, clients with configuration templates, shared request limits (complete since 0.1.15). |
 | index_full_text_search | `{"search":"postgres query","limit":5}` or `{"search":"postgres query","limit":5,"explain":true,"constraints":{"deployment":"local","activeOnly":true}}` | Checks FTS capabilities, sends one bounded POST when configured. No total match count or automatic retry. Optional `explain` and `constraints` since 0.1.7. |
 | index_search_mcp_servers | `{"query":"browser automation","limit":5,"offset":0}` | Dated purpose search; not the separate full-text route. |
 | index_shortlist_mcp_servers | `{"query":"pdf text","limit":5,"offset":0,"filters":{"statuses":["active"],"excludeDeprecated":true}}` | Optional explicit publisher filters; available only when configured. |
-| index_compare_mcp_servers | `{"names":["io.github.example/a","io.github.example/b"]}` | Placeholder names here; use 2–4 unique exact real names from evidence. |
+| index_compare_mcp_servers | `{"names":["io.github.example/a","io.github.example/b"]}` | Placeholder names here; use 2–4 unique exact real names from evidence. Since 0.1.15 from the nightly registry snapshot: status, version, release date, declared packages and remote endpoints with the settings each one needs, license, repository activity, quality checks and live check. |
 | index_installation_metadata | `{"name":"io.github.ramirkoz/project-consulting"}` or `{"name":"io.github.ramirkoz/project-consulting","client":"claude_code"}` | Exact name; publisher metadata. Optional `client` (since 0.1.14: `claude_code`, `claude_desktop`, `claude_connector`, `vscode`, `codex`, `gemini_cli`, `cline`, `zed` or `devin`) adds the configuration template of that one client, `templates: true` (since 0.1.7) adds all of them, with placeholders instead of secrets; templates are publisher declarations, never run them automatically. |
 | project_consulting_discover | `{}` | Static package directory of products; not a live service check. |
 | coster_export_guide | `{"provider":"fireworks"}` | Static export steps for openai, openrouter, anthropic, gemini, together or fireworks; never a local file audit. |
