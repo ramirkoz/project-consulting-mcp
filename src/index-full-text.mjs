@@ -44,7 +44,7 @@ export const indexFullTextConstraintsSchema=z.strictObject({
   .refine(c=>c.deployment!==undefined||c.packageTypes!==undefined||c.noDeclaredRequiredSecrets===true||c.activeOnly===true,
     {message:'Supply at least one effective constraint.'});
 export const indexFullTextInputSchema=z.strictObject({
-  search:z.string().min(2).max(160).describe('Generic keywords or an exact server name, up to 12 words. Listings are mostly in English.'),
+  search:z.string().min(2).max(160).describe('A product, a task in a few words or a short sentence, or an exact server name: up to 12 words. Listings are mostly in English.'),
   limit:z.number().int().min(1).max(24).default(12).describe('Number of results.'),
   explain:z.boolean().optional().describe('Return which public metadata fields matched known query concepts, plus refinement suggestions.'),
   constraints:indexFullTextConstraintsSchema.optional().describe('Filter a bounded pool of the best candidates by publisher-declared installation metadata.'),
