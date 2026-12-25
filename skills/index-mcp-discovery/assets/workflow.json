@@ -14,14 +14,14 @@
   "steps": [
     {
       "id": "sanitize",
-      "action": "Extract one to three public generic keywords rather than a sentence; stop if sensitive input cannot be omitted."
+      "action": "Reduce the task to a product, a few public generic words or a short sentence without private details; stop if sensitive input cannot be omitted."
     },
     {
       "id": "discover",
       "chooseOne": [
         {
           "transport": "configured-local-mcp",
-          "when": "Index MCP 0.1.16 explicitly configured; full-text tool checks capability",
+          "when": "Index MCP 0.1.17 explicitly configured; full-text tool checks capability",
           "call": {
             "tool": "index_full_text_search",
             "exampleArguments": {

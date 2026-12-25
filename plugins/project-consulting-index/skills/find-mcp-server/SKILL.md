@@ -12,7 +12,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 
 | The question | Tool | Input |
 | --- | --- | --- |
-| Which server fits a task or a product? | `index_full_text_search` | one to three English keywords, `limit` 5 |
+| Which server fits a task or a product? | `index_full_text_search` | the product or the task in a few English words, `limit` 5 |
 | How do I add this server to my app? | `index_installation_metadata` | the exact name and `client`, for example `claude_code`, `vscode`, `codex` |
 | What else is there like this server? | `index_similar_servers` | the exact name |
 | Which of these is the better candidate? | `index_compare_mcp_servers` | two to four exact names; shows packages, needed settings, release date, license, repository activity and checks side by side |
@@ -27,7 +27,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 ## Judge the candidates
 
 - Read the warnings first: a deprecated version, a public advisory, an archived repository, a listing marked deprecated. A name in `warnings` or `notes` is a check that did **not** pass.
-- Rank by how well the listing fits the task, not by its place in the results. Prefer a server with an active listing, a recent release and a public repository of the same publisher.
+- The order follows [published rules](https://pc.zp.ua/index/ranking/) and is not a recommendation; `orderedBy` says why a result stands where it stands. Rank by how well the listing fits the task. If `order.wordsInNoListing` is above zero, a word of the search, often the product itself, stands in no listing: tell the user. Prefer a server with an active listing, a recent release and a public repository of the same publisher.
 - "Live check" means that the public address answered MCP `initialize` on that date. It says nothing about today or about quality. Servers that need a key in a header are not checked, and that is no fault of theirs.
 - Fewer checks means less public data, not a worse server.
 

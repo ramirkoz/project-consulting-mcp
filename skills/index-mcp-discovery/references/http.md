@@ -1,11 +1,11 @@
 # Direct HTTP discovery for server-side agents
 
-Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API also serves the published MCP 0.1.16 `index_full_text_search` tool; it is plain HTTP, not an MCP endpoint (the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`). Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
+Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API also serves the published MCP 0.1.17 `index_full_text_search` tool; it is plain HTTP, not an MCP endpoint (the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`). Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
 
 1. GET `/index-agent/v1/capabilities` and confirm `freeAgentFtsSearch.configured` is true before full-text search.
 2. POST `/index-agent/v1/agent-fts-search` with `Content-Type: application/json`, no URL query parameters, body <= 512 UTF-8 bytes.
 
-Use one to three relevant public keywords, not a complete sentence. Do not automatically retry empty results. Example request (generic public task keywords only):
+Use a product, a few relevant public keywords or a short sentence. Do not automatically retry empty results. Example request (generic public task keywords only):
 
 ```bash
 curl --fail --max-time 12 --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
@@ -13,7 +13,7 @@ curl --fail --max-time 12 --request POST https://pc.zp.ua/index-agent/v1/agent-f
   --data '{"search":"browser automation","limit":5}'
 ```
 
-`search`: 2–160 characters, at most 12 tokens. `limit`: integer 1–24 (default 12). Results: bounded ranked `items`, `catalogRows`, `sourceRunId`, `refreshStatus`; top-level `totalMatches` is null (not a count). Review item status and evidence; no task execution or verified uptime/security.
+`search`: 2–160 characters, at most 12 tokens. `limit`: integer 1–24 (default 12). Results: bounded `items` in the order of the published rules (https://pc.zp.ua/index/ranking/), each with `orderedBy`: the public fields that hold the words (`matched`), matching tool names, whether the question names the publisher (`publisherNameAsked`), the stars of the publisher’s own repository, how many servers share it, and a checked `fault` or null. `order` names the version of the rules and the date of the catalog; its `wordsInNoListing` counts the words of the question that stand in no listing and were left out. Also `catalogRows`, `sourceRunId`, `refreshStatus`; top-level `totalMatches` is null (not a count). Review item status and evidence; no task execution or verified uptime/security.
 
 Only when the corresponding capability is enabled:
 - POST `/index-agent/v1/agent-exact-compare` with `{"names":["io.github.example/a","io.github.example/b"]}` (illustrative names only; replace with 2–4 distinct exact names from actual evidence), 640-byte maximum. Missing entries must be preserved. Optional `"details": true` adds for each server its declared packages and remote endpoints with the names of the settings they need, release date, license, repository activity, quality checks and live check.
