@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@ramirkoz/project-consulting-mcp@0.1.18"
+        "@ramirkoz/project-consulting-mcp@0.1.19"
       ]
     }
   }

@@ -1,6 +1,6 @@
 # Practical agent scenarios: from evidence to action
 
-These source examples use published Index MCP 0.1.18 (local stdio, or the remote endpoint `https://mcp.pc.zp.ua/mcp`) and Coster Local 0.0.11. No actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
+These source examples use published Index MCP 0.1.19 (local stdio, or the remote endpoint `https://mcp.pc.zp.ua/mcp`) and Coster Local 0.0.11. No actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
 
 ## Scenario 1 — Find an integration for a task
 
@@ -24,7 +24,13 @@ A user asks for a read-only document extraction workflow. Identify must-haves (e
 {"search":"pdf text","limit":5}
 ```
 
-Do not send all three. A server-side direct HTTPS client is a separate authorized option; [HTTP contract](../../skills/index-mcp-discovery/references/http.md). Stop on error, no automatic fallback.
+- If the user already has a server and wants others like it, `index_similar_servers` with its exact name instead of a search.
+
+```json
+{"name":"io.github.github/github-mcp-server","limit":5}
+```
+
+Choose one of them. A server-side direct HTTPS client is a separate authorized option; [HTTP contract](../../skills/index-mcp-discovery/references/http.md). Stop on error, no automatic fallback.
 
 ## Scenario 2 — Compare and prepare a verification handoff
 
