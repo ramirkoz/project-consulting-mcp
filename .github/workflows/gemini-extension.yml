@@ -1,0 +1,49 @@
+# The real Gemini CLI checks and installs our extension (gemini-extension.json and the two skills) when one of these files changes.
+# Nothing here signs in or asks a model. By hand it also connects once to our endpoint and shows the answer.
+name: gemini-extension
+on:
+  pull_request:
+    paths: ['gemini-extension.json', 'skills/**', '.github/workflows/gemini-extension.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLI: '@google/gemini-cli@0.74.1'
+      REF: ${{ github.event.pull_request.head.sha || github.sha }}
+      SOURCE: https://github.com/${{ github.event.pull_request.head.repo.full_name || github.repository }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Get the CLI, without install scripts
+        run: npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund "$CLI"
+      - name: The folder is a valid extension without warnings
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/cli/node_modules/.bin/gemini" extensions validate . 2>&1 | tee "$RUNNER_TEMP/validate.txt"
+          grep -q 'successfully validated' "$RUNNER_TEMP/validate.txt"
+          if grep -qi 'warning' "$RUNNER_TEMP/validate.txt"; then exit 1; fi
+      - name: It installs from GitHub with one server and two skills
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/work"; cd "$RUNNER_TEMP/work"
+          G="$RUNNER_TEMP/cli/node_modules/.bin/gemini"
+          "$G" extensions install "$SOURCE" --ref "$REF" --consent --skip-settings 2>&1 | tee install.txt
+          "$G" extensions list 2>&1 | tee list.txt
+          grep -q 'project-consulting-index' list.txt
+          grep -q 'project-consulting' list.txt
+          grep -q 'index-mcp-discovery' list.txt
+          grep -q 'coster-local-billing-audit' list.txt
+      - name: It connects to the endpoint
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          cd "$RUNNER_TEMP/work"
+          "$RUNNER_TEMP/cli/node_modules/.bin/gemini" mcp list 2>&1 | tee mcp.txt
+          grep -q 'Connected' mcp.txt

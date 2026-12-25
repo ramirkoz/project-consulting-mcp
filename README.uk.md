@@ -18,6 +18,8 @@
 
 [Плагін для Claude Code і Codex](plugins/project-consulting-index/README.md): віддалений конектор Index і навичка, яка знає, який інструмент відповідає на яке запитання. У Claude Code: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. У Codex: `codex plugin marketplace add ramirkoz/project-consulting-mcp`, потім `codex plugin add project-consulting-index@ramirkoz-agent-skills`. Папка відповідає відкритому формату [Agent Plugins](https://agent-plugins.org/), який читають VS Code, Cursor, GitHub Copilot, ChatGPT, Codex та інші програми.
 
+Розширення для Gemini CLI: `gemini extensions install https://github.com/ramirkoz/project-consulting-mcp` додає віддалений конектор і дві навички з цього репозиторію. Воно не запускає програм і не просить ключа.
+
 [Приклади інтеграції для агентів (EN)](docs/agent-recipes/README.md) містять конфігурації із зафіксованими версіями, обмежений серверний HTTP-приклад та окремий сценарій Coster Local із файлами, обраними власником.
 
 [Бібліотека документації Context7](https://context7.com/ramirkoz/project-consulting-mcp) містить проіндексовані приклади інтеграції цих пакетів. Індексація документації не підтверджує встановлення чи успішну роботу агента.

@@ -18,6 +18,8 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [Plugin for Claude Code and Codex](plugins/project-consulting-index/README.md): the remote Index connector and a skill that knows which tool answers which question. In Claude Code: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. In Codex: `codex plugin marketplace add ramirkoz/project-consulting-mcp`, then `codex plugin add project-consulting-index@ramirkoz-agent-skills`. The folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code, Cursor, GitHub Copilot, ChatGPT, Codex and other apps read.
 
+Extension for Gemini CLI: `gemini extensions install https://github.com/ramirkoz/project-consulting-mcp` adds the remote connector and the two skills of this repository. It starts no program and asks for no key.
+
 [Version-pinned agent integration recipes](docs/agent-recipes/README.md) include local stdio configuration, bounded server-side HTTP examples and the separate owner-selected Coster Local workflow.
 
 The published [Context7 documentation library](https://context7.com/ramirkoz/project-consulting-mcp) provides indexed integration examples for these packages. Documentation indexing is not proof of installation or successful agent use.

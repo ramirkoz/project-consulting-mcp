@@ -38,3 +38,17 @@ test('one version everywhere: npm, Registry, both servers and the User-Agent',()
   assert.equal(pkg.engines.node,'>=20');
   assert.deepEqual(pkg.files,['src','README.md','README.uk.md','server.json','LICENSE']);
 });
+
+test('the Gemini CLI extension: our remote endpoint, nothing to run, the version of the package',()=>{
+  const x=readJson('gemini-extension.json');
+  assert.deepEqual(Object.keys(x),['name','version','description','mcpServers']);
+  assert.match(x.name,/^[a-zA-Z0-9-]+$/);assert.equal(x.version,VERSION);
+  assert.ok(x.description.length<=200&&!/best|leading|#1/i.test(x.description));
+  // The address of the Registry entry. No command, no headers, no settings: the extension starts no program and asks for no key.
+  assert.deepEqual(x.mcpServers,{'project-consulting':{url:readJson('server.json').remotes[0].url,type:'http'}});
+  // Folders in the root that Gemini CLI would load with the extension: only our two skills.
+  const top=readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name);
+  for(const d of ['hooks','commands','agents','policies'])assert.ok(!top.includes(d),d);
+  assert.ok(!readdirSync(root).includes('GEMINI.md'));
+  assert.deepEqual(readdirSync(new URL('skills/',root),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name).sort(),['coster-local-billing-audit','index-mcp-discovery']);
+});
