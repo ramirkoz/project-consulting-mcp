@@ -38,8 +38,8 @@ test('P16e absent row and errors, no fabricated success or unsafe metadata',asyn
 test('P38 live checks: requested by default, opt-out, one retry for an older Index, strict contract',async()=>{
  const bodies=[];
  const ok=await installationMetadata({name,qualitySignals:false},{fetchImpl:async(u,o)=>{bodies.push(JSON.parse(o.body));return response(liveOnly);}});
- assert.notEqual(ok.isError,true);assert.match(ok.content[0].text,/Live check 2026-12-25: the endpoint answered MCP initialize and listed tools \(12\)/);
- assert.match(ok.content[0].text,/not an uptime, security or task-success guarantee/);
+ assert.notEqual(ok.isError,true);assert.match(ok.content[0].text,/Live check 2026-12-25 of https:\/\/[^ ]+: answered MCP initialize and listed tools \(12\)/);
+ assert.match(ok.content[0].text,/not uptime, security or task-success guarantees/);
  const off=await installationMetadata({name,liveChecks:false,qualitySignals:false},{fetchImpl:async(u,o)=>{bodies.push(JSON.parse(o.body));return response(envelope);}});
  assert.notEqual(off.isError,true);assert.equal('liveChecks' in off.structuredContent,false);
  assert.deepEqual(bodies,[{name,liveChecks:true},{name}]);

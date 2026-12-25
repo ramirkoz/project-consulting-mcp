@@ -66,9 +66,13 @@ export function qualitySummaryText(s){
 }
 const listingOnly=q=>q.remote===null&&q.repository?.status!=='observed'&&!q.packages.some(p=>p.status==='observed');
 export function installationQualityText(q){
- if(q===undefined||q===null)return '';
- return ' Quality signals: '+qualitySummaryText(q.summary)+'.'+(q.packageFacts==='unavailable'?' Package facts are unavailable right now.':
-  listingOnly(q)?' Only the registry listing was checked: no facts about a package, a repository or a remote endpoint yet.':'')+CAVEAT;
+ return 'Quality signals: '+qualitySummaryText(q.summary)+'.'+(q.packageFacts==='unavailable'?' Package facts are unavailable right now.':
+  listingOnly(q)?' Only the registry listing was checked: no facts about a package, a repository or a remote endpoint yet.':'')+CAVEAT+' Rules: '+q.method;
+}
+// One search result: warnings are named, notes only weaken the evidence and stay in the structured result.
+export function resultQualityText(s){
+ if(s.evaluated<=1&&!s.warnings.length)return 'only the registry listing was checked';
+ return s.passed+' of '+s.evaluated+' checks passed'+(s.warnings.length?', warnings: '+s.warnings.map(meaning).join(', '):'');
 }
 // One line per observed package for documents: license, release date, source repository and advisories.
 export function packageFactLines(q){
@@ -88,10 +92,8 @@ export function repositoryFactLine(q){
 }
 export function searchQualityText(p){
  if(!p.qualitySignals)return '';
- const seen=p.items.filter(i=>i.quality),warned=seen.filter(i=>i.quality.warnings.length),thin=seen.filter(i=>i.quality.evaluated<=1).length;
- return ' Quality signals: '+(warned.length?warned.length+' of '+p.items.length+' results carry warnings: '+
-   warned.slice(0,5).map(i=>i.name+' ('+i.quality.warnings.map(meaning).join(', ')+')').join('; ')+(warned.length>5?'; and more':''):
+ const seen=p.items.filter(i=>i.quality),warned=seen.filter(i=>i.quality.warnings.length);
+ return ' Quality signals: '+(warned.length?warned.length+' of '+p.items.length+' results carry warnings':
    'no warnings on the '+seen.length+' of '+p.items.length+' results that have signals')+'.'+
-  (thin?' For '+thin+' of them only the registry listing was checked.':'')+
-  (p.qualitySignals.packageFacts==='unavailable'?' Package facts are unavailable right now.':'')+CAVEAT;
+  (p.qualitySignals.packageFacts==='unavailable'?' Package facts are unavailable right now.':'');
 }

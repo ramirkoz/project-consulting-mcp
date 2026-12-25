@@ -1,8 +1,9 @@
 // Read-only Index API helpers. No credentials, tracking, dynamic hosts, or raw billing files.
 import * as z from 'zod/v4';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
-import {installationLiveText} from './live-checks.mjs';
-import {installationQualityText} from './quality-signals.mjs';
+import {USER_AGENT} from './version.mjs';
+import {listingLine,numbered,facts,line,UNTRUSTED} from './result-text.mjs';
+import {TEMPLATE_CLIENTS,installationLines,onlyClient,templateLines} from './installation-text.mjs';
 const ORIGIN='https://pc.zp.ua';
 const TIMEOUT_MS=15000;
 const EXACT_COMPARE_NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
@@ -35,7 +36,7 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
         method,redirect:'error',
         headers:{
           'Accept':'application/json',
-          'User-Agent':'project-consulting-mcp/0.1.13',
+          'User-Agent':USER_AGENT,
           ...(body?{'Content-Type':'application/json'}:{})
         },
         ...(body?{body:JSON.stringify(body)}:{}),
@@ -79,14 +80,10 @@ export async function searchIndex(args={},options={}){
      !Number.isSafeInteger(payload.totalMatches)||payload.items.length>24||
      !indexSearchOutputSchema.safeParse(payload).success)
     return error('INVALID_INDEX_RESPONSE','Index response did not match the public metadata-only contract.');
-  const items=payload.items;
-  const summary=items.slice(0,limit).map((item,i)=>{
-    const name=String(item?.name||item?.title||'Unnamed entry').slice(0,100);
-    const desc=String(item?.description||'').replace(/\s+/g,' ').slice(0,180);
-    return (i+1)+'. '+name+(desc?' — '+desc:'');
-  }).join('\n');
+  const items=payload.items.slice(0,limit);
   return {structuredContent:payload,content:[{type:'text',text:
-    (summary||'No matching catalog entries.')+
+    (items.length?payload.totalMatches+' matches in the dated historical catalog, '+(offset+1)+'\u2013'+(offset+items.length)+' shown. '+UNTRUSTED+'\n'+
+      numbered(items,x=>listingLine(x,180)):'No matching catalog entries.')+
     '\nMetadata only. Listings do not prove uptime, safety, or successful use. Check official records before installing.'}]};
 }
 export async function indexCapabilities(options={}){
@@ -97,7 +94,7 @@ export async function indexCapabilities(options={}){
     return error('INVALID_INDEX_RESPONSE','Capabilities response did not match the Index API contract.');
   return {structuredContent:payload,content:[{type:'text',text:
     'Project Consulting Index capabilities (public API). Listing metadata is not verified task success or safety proof.\n'+
-    JSON.stringify(payload).slice(0,3000)}]};
+    JSON.stringify(payload)}]};
 }
 
 
@@ -153,15 +150,12 @@ export async function structuredIndexShortlist(args={},options={}){
      payload.totalMatches>payload.eligibleCatalogRows||
      Object.keys(applied).some(key=>JSON.stringify(payload.filtersApplied[key])!==JSON.stringify(applied[key])))
     return error('INVALID_INDEX_RESPONSE','The Index did not return a valid filtered publisher-metadata contract.');
-  const summary=payload.items.map((item,i)=>{
-    const name=item.name.slice(0,100);
-    const label=item.status==='unknown'?'unknown publisher status':item.status+' publisher status';
-    return (i+1)+'. '+name+' ['+label+', '+item.verification+']';
-  }).join('\n');
+  const summary=numbered(payload.items,x=>listingLine(x,160)+' ['+facts([x.status==='unknown'?'unknown publisher status':x.status+' publisher status',x.verification,
+    x.repositoryUrl?'repository '+x.repositoryUrl:null,x.endpointUrl?'endpoint '+x.endpointUrl:null])+']');
   return {
     structuredContent:payload,
     content:[{type:'text',text:
-      (summary||'No publisher metadata matches the requested filters.')+
+      (summary?payload.totalMatches+' matches'+(payload.hasMore?', more from offset '+payload.nextOffset:'')+'. '+UNTRUSTED+'\n'+summary:'No publisher metadata matches the requested filters.')+
       '\nMetadata only. Registry listing and HTTPS URLs do not verify tool safety, uptime, actual execution, or agent task success.'}]
   };
 }
@@ -180,6 +174,9 @@ export function validateExactCompare(args={}){
   return 'Comparison request exceeds the 640-byte limit.';
  return null;
 }
+const censusText=h=>h?'\n   '+facts(['census of '+h.checkedAt+': verdict '+(h.verdictAtCensus??'unknown'),h.registryStatusAtCensus?'registry status '+h.registryStatusAtCensus:null,
+ h.repositoryStatusAtCensus?'repository '+h.repositoryStatusAtCensus.replace(/_/g,' '):null,
+ h.remoteInitializeOkAtCensus===null?null:'remote endpoints that answered initialize: '+h.remoteInitializeOkAtCensus]):'';
 export async function compareIndexServers(args={},options={}){
  const invalid=validateExactCompare(args);
  if(invalid)return error('INVALID_AGENT_COMPARE_REQUEST',invalid);
@@ -199,10 +196,9 @@ export async function compareIndexServers(args={},options={}){
     payload.items.some((item,i)=>item.name!==names[i]))
   return error('INVALID_INDEX_RESPONSE',
     'Index exact comparison did not match its bounded publisher-metadata-only contract.');
- const summary=payload.items.map(item=>{
-  if(!item.found)return item.name+': not in current local metadata';
-  return item.name+': '+item.publisherStatus+' publisher status; '+item.verification;
- }).join('\n');
+ const summary=UNTRUSTED+'\n'+numbered(payload.items,x=>x.found?listingLine(x,300)+'\n   '+facts([x.publisherStatus+' publisher status',x.version?'version '+line(x.version,60):null,
+  x.verification,x.repositoryUrl?'repository '+x.repositoryUrl:'no public repository link',x.endpointUrl?'endpoint '+x.endpointUrl:'no public endpoint link'])+censusText(x.historicalEvidence):
+  x.name+': not in current local metadata');
  return {
   structuredContent:payload,
   content:[{type:'text',text:summary+
@@ -211,16 +207,18 @@ export async function compareIndexServers(args={},options={}){
 }
 
 // One input contract for the stdio package and the remote endpoint.
-export const installationInputSchema=z.strictObject({name:z.string().regex(EXACT_COMPARE_NAME),templates:z.boolean().optional(),
+export const installationInputSchema=z.strictObject({name:z.string().regex(EXACT_COMPARE_NAME).describe('Exact MCP server name, such as io.github.owner/server.'),
+ client:z.enum(TEMPLATE_CLIENTS).optional().describe('Return the configuration for this one client, also as text. Smaller than templates: true.'),
+ templates:z.boolean().optional().describe('Return configuration templates for every supported client (default false).'),
  liveChecks:z.boolean().optional().describe('Include the Index\u2019s own dated live checks of the server\u2019s public remote endpoints (default true; false to omit).'),
  qualitySignals:z.boolean().optional().describe('Include published quality checks of the declared packages, the GitHub repository, the listing and the remote endpoint with their dated facts (default true; false to omit).')});
 export async function installationMetadata(args={},options={}){
  const keys=isRecord(args)?Object.keys(args):[];
  const FLAGS=['templates','liveChecks','qualitySignals'];
- if(!isRecord(args)||!keys.includes('name')||keys.some(k=>k!=='name'&&!FLAGS.includes(k))||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
-    FLAGS.some(k=>Object.hasOwn(args,k)&&typeof args[k]!=='boolean'))
-  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally templates: true, liveChecks: false and qualitySignals: false; no additional fields.');
- const name=args.name,wantTemplates=args.templates===true;
+ if(!isRecord(args)||!keys.includes('name')||keys.some(k=>k!=='name'&&k!=='client'&&!FLAGS.includes(k))||typeof args.name!=='string'||!EXACT_COMPARE_NAME.test(args.name)||
+    (args.client!==undefined&&!TEMPLATE_CLIENTS.includes(args.client))||FLAGS.some(k=>Object.hasOwn(args,k)&&typeof args[k]!=='boolean'))
+  return error('INVALID_INSTALLATION_REQUEST','Provide one exact MCP server name and optionally client ('+TEMPLATE_CLIENTS.join(', ')+'), templates: true, liveChecks: false and qualitySignals: false; no additional fields.');
+ const {name,client}=args,wantTemplates=args.templates===true||client!==undefined;
  let want={liveChecks:args.liveChecks!==false,qualitySignals:args.qualitySignals!==false};
  const call=()=>request('/index-agent/v1/agent-installation-metadata',{
   fetchImpl:options.fetchImpl??fetch,timeoutMs:options.timeoutMs??TIMEOUT_MS,
@@ -241,6 +239,9 @@ export async function installationMetadata(args={},options={}){
     ['liveChecks','qualitySignals'].some(k=>Object.hasOwn(payload,k)!==want[k]))
   return error('INVALID_INDEX_RESPONSE','Installation metadata did not match the exact-name publisher declaration contract.');
  payload=checked.data;
- const templateNote=wantTemplates&&payload.templates?' Configuration templates for '+payload.templates.options.length+' declared option(s) are included as unverified placeholders; review them and never run them automatically.':'';
- return {structuredContent:payload,content:[{type:'text',text:(payload.found?name+': dated publisher installation declarations retrieved.':name+': not found in the installation snapshot.')+templateNote+installationLiveText(payload.liveChecks)+installationQualityText(payload.qualitySignals)+' No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.'}]};
+ if(client&&payload.templates)payload={...payload,templates:onlyClient(payload.templates,client)};
+ return {structuredContent:payload,content:[{type:'text',text:(payload.found?
+  [name+': dated publisher installation declarations.',...installationLines(payload),...templateLines(payload.templates,client)]:
+  [name+': not found in the installation snapshot. index_full_text_search finds the exact name of a listed server.'])
+  .concat('No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.').join('\n')}]};
 }

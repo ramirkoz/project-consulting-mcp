@@ -1,6 +1,7 @@
 // 0.1.8 index_catalog_changes: reads the public static change feed; synthetic fixtures, no network.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {USER_AGENT} from '../src/version.mjs';
 import {catalogChanges} from '../src/index-changes.mjs';
 
 const index = {days: [{date: '2026-12-23'}, {date: '2026-12-22'}, {date: 'bad'}]};
@@ -39,7 +40,7 @@ test('0.1.8 catalog changes: latest day by default, invalid names dropped, fixed
   for (const c of calls) {
     assert.equal(c.options.method, 'GET');
     assert.equal(c.options.redirect, 'error');
-    assert.equal(c.options.headers['User-Agent'], 'project-consulting-mcp/0.1.13');
+    assert.equal(c.options.headers['User-Agent'], USER_AGENT);
   }
 });
 

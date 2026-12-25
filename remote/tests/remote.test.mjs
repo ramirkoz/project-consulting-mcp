@@ -8,6 +8,7 @@ import {ENDPOINT,HOST,BODY_LIMIT,TOOLS,makeUpstream} from "../guards.mjs";
 import {toSearchTerm,registryUrl} from "../server.mjs";
 import {initializeFixture,openAggregate,LEASE_TTL,MAX_ACTIVE} from "../gate.mjs";
 import {createRemoteHttpServer} from "../http-adapter.mjs";
+import {VERSION,USER_AGENT} from "../../src/version.mjs";
 import {QUALITY,QUALITY_META} from "../../tests/quality-fixture.mjs";
 
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json"}});
@@ -79,7 +80,7 @@ test("search: ChatGPT shape, sanitized term, structuredContent equals the JSON t
   assert.deepEqual(JSON.parse(r.content[0].text),r.structuredContent);
   const sent=JSON.parse(f.seen[1].body);
   assert.equal(sent.limit,10);assert.ok(sent.search.split(/\s+/).length<=12);assert.ok(!/[?(),!]/.test(sent.search));
-  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.13 (remote)");
+  assert.equal(f.seen[1].headers["user-agent"],USER_AGENT+" (remote)");
 });
 test("search: a query with no usable words returns empty results without any upstream call",async()=>{
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
@@ -260,6 +261,6 @@ test("usage class: real clients count as our MCP, our own checks stay internal, 
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"openai-mcp/1.0"}})));
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"project-consulting-health/1.0"}})));
   const uas=f.seen.map(s=>s.headers["user-agent"]);
-  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.13 (remote)","project-consulting-index-remote/0.1.13"]);
+  assert.deepEqual([...new Set(uas)],[USER_AGENT+" (remote)","project-consulting-index-remote/"+VERSION]);
   assert.ok(!uas.some(u=>/openai|health/.test(u)));
 });

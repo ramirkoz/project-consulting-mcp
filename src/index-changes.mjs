@@ -2,6 +2,7 @@
 // (https://pc.zp.ua/index/changes/). Registry listings only: no execution, usage, safety, uptime or task-success proof.
 // Fixed origin, GET only, no redirects, bounded responses; every field is validated before it is returned.
 import * as z from 'zod/v4';
+import {USER_AGENT} from './version.mjs';
 const ORIGIN = 'https://pc.zp.ua';
 const TIMEOUT_MS = 15000;
 const MAX_BYTES = 8_000_000;
@@ -10,13 +11,13 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export const REGISTRIES = ['npm', 'pypi', 'oci', 'nuget', 'mcpb'];
 export const REMOTES = ['streamable-http', 'sse'];
 export const catalogChangesInputSchema = z.strictObject({
-  days: z.number().int().min(1).max(7).default(1),
-  date: z.string().regex(DATE).optional(),
-  registry: z.enum(REGISTRIES).optional(),
-  remote: z.enum(REMOTES).optional(),
-  requiredSecret: z.boolean().optional(),
-  includeDisappeared: z.boolean().default(false),
-  limit: z.number().int().min(1).max(100).default(25)
+  days: z.number().int().min(1).max(7).default(1).describe('How many of the latest daily logs to read.'),
+  date: z.string().regex(DATE).optional().describe('One day, YYYY-MM-DD, instead of days.'),
+  registry: z.enum(REGISTRIES).optional().describe('Only servers that declare a package in this registry.'),
+  remote: z.enum(REMOTES).optional().describe('Only servers that declare a remote endpoint with this transport.'),
+  requiredSecret: z.boolean().optional().describe('false: only servers that declare no required secret; true: only those that do.'),
+  includeDisappeared: z.boolean().default(false).describe('Also list servers that are gone from the registry.'),
+  limit: z.number().int().min(1).max(100).default(25).describe('Maximum number of servers in each list.')
 });
 const day = z.string().regex(DATE);
 export const catalogChangesOutputSchema = z.object({
@@ -37,7 +38,7 @@ function error(code, message) {
 }
 async function getJson(path, fetchImpl) {
   const response = await fetchImpl(ORIGIN + path, {method: 'GET', redirect: 'error',
-    headers: {Accept: 'application/json', 'User-Agent': 'project-consulting-mcp/0.1.13'}, signal: AbortSignal.timeout(TIMEOUT_MS)});
+    headers: {Accept: 'application/json', 'User-Agent': USER_AGENT}, signal: AbortSignal.timeout(TIMEOUT_MS)});
   if (!response.ok) throw new Error('HTTP_' + response.status);
   const text = await response.text();
   if (text.length > MAX_BYTES) throw new Error('TOO_LARGE');
@@ -45,6 +46,15 @@ async function getJson(path, fetchImpl) {
 }
 const strings = (v, max, n) => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string').slice(0, n).map(x => x.slice(0, max));
 const count = (v, fallback) => (Number.isSafeInteger(v) && v >= 0 ? v : fallback);
+function changesText(d) {
+  const added = s => s.date + ' ' + s.name + (s.version ? ' ' + s.version : '') + ' (' + [s.registries.join(', ') || null,
+    s.remotes.length ? 'remote ' + s.remotes.join(', ') : null, s.requiredSecret ? 'declares a required secret' : 'no required secret declared'].filter(Boolean).join('; ') + ')';
+  return ['Official MCP Registry changes observed by MCP Index.',
+    ...d.days.map(x => x.date + ': ' + x.added + ' added, ' + x.disappeared + ' disappeared, ' + x.matchingAdded + ' added match the filters' + (x.catalogRows === null ? '' : '; ' + x.catalogRows + ' servers in the catalog') + '.'),
+    d.added.length ? 'Added:\n' + d.added.map(s => '- ' + added(s)).join('\n') : 'No added server matches the filters.',
+    d.disappeared.length ? 'Disappeared:\n' + d.disappeared.map(s => '- ' + s.date + ' ' + s.name + (s.lastVersion ? ' ' + s.lastVersion : '')).join('\n') : null,
+    d.truncated ? 'More servers match than are listed: raise limit or narrow the filters.' : null, ...d.caveats].filter(Boolean).join('\n');
+}
 export async function catalogChanges(args = {}, {fetchImpl = fetch} = {}) {
   const parsed = catalogChangesInputSchema.safeParse(args ?? {});
   if (!parsed.success)
@@ -90,5 +100,5 @@ export async function catalogChanges(args = {}, {fetchImpl = fetch} = {}) {
     caveats: ['Registry listings, not usage, installs, safety, uptime or quality.',
       'Added and disappeared mean first observed and no longer observed by the MCP Index reader.']});
   if (!out.success) return error('CHANGES_INVALID', 'The change feed returned data outside the expected contract.');
-  return {structuredContent: out.data, content: [{type: 'text', text: JSON.stringify(out.data)}]};
+  return {structuredContent: out.data, content: [{type: 'text', text: changesText(out.data)}]};
 }

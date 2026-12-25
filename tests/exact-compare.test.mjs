@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {USER_AGENT} from '../src/version.mjs';
 import {validateExactCompare,compareIndexServers} from '../src/index-tools.mjs';
 import {indexExactCompareOutputSchema} from '../src/output-schemas.mjs';
 
@@ -69,7 +70,7 @@ test('P15f exactly one read-only POST, only names, preserves dated evidence and 
  assert.equal(seen[0].options.redirect,'error');
  assert.deepEqual(JSON.parse(seen[0].options.body),valid);
  assert.equal(seen[0].options.headers['Content-Type'],'application/json');
- assert.equal(seen[0].options.headers['User-Agent'],'project-consulting-mcp/0.1.13');
+ assert.equal(seen[0].options.headers['User-Agent'],USER_AGENT);
  assert.equal(Object.keys(seen[0].options.headers)
   .some(k=>/^(origin|sec-fetch-|authorization)/i.test(k)),false);
  assert.notEqual(result.isError,true);
