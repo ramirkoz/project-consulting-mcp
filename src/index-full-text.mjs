@@ -2,6 +2,7 @@
 import * as z from 'zod/v4';
 import {searchLiveChecksSchema,liveCheckCompactSchema,liveChecksCapabilitySchema,searchLiveText,resultLiveText} from './live-checks.mjs';
 import {searchQualitySchema,qualitySummarySchema,offersQualitySignals,searchQualityText,resultQualityText} from './quality-signals.mjs';
+import {searchOrderSchema,orderedBySchema,candidatePoolSchema,withKnownOrder,orderText,unlistedText,orderedByParts} from './search-order.mjs';
 import {USER_AGENT} from './version.mjs';
 import {listingLine,numbered,facts,UNTRUSTED} from './result-text.mjs';
 const root='https://pc.zp.ua';
@@ -43,10 +44,10 @@ export const indexFullTextConstraintsSchema=z.strictObject({
   .refine(c=>c.deployment!==undefined||c.packageTypes!==undefined||c.noDeclaredRequiredSecrets===true||c.activeOnly===true,
     {message:'Supply at least one effective constraint.'});
 export const indexFullTextInputSchema=z.strictObject({
-  search:z.string().min(2).max(160).describe('Generic keywords or an exact server name, up to 12 words. Listings are mostly in English.'),
+  search:z.string().min(2).max(160).describe('A product, a task in a few words or a short sentence, or an exact server name: up to 12 words. Listings are mostly in English.'),
   limit:z.number().int().min(1).max(24).default(12).describe('Number of results.'),
   explain:z.boolean().optional().describe('Return which public metadata fields matched known query concepts, plus refinement suggestions.'),
-  constraints:indexFullTextConstraintsSchema.optional().describe('Filter a bounded pool of 24 candidates by publisher-declared installation metadata.'),
+  constraints:indexFullTextConstraintsSchema.optional().describe('Filter a bounded pool of the best candidates by publisher-declared installation metadata.'),
   liveChecks:z.boolean().optional().describe('Include the Index\'s own dated live-check observation per result when offered (default true). Not an uptime or safety guarantee.'),
   qualitySignals:z.boolean().optional().describe('Include per result how many published quality checks passed and which did not, when offered (default true). Not a safety guarantee.')
 });
@@ -58,6 +59,7 @@ const refinementOutput=z.object({
   candidatesConsidered:count24,poolCapped:z.boolean(),
   excluded:z.object({inactive:count24,missingInstallationMetadata:count24,noDeclaredInstallOption:count24,
     deployment:count24,packageType:count24,requiredSecret:count24}).nullable(),
+  candidatePool:candidatePoolSchema.optional().describe('The full numbers of the pool; the older fields next to it stop at 24.'),
   alternatives:z.array(z.object({name:itemName,status:itemStatus,title:z.string().max(150),exclusion})).max(3),
   suggestions:z.array(z.discriminatedUnion('kind',[
     z.object({kind:z.literal('remove_or_replace_unmatched_concepts'),unmatchedKnown:z.array(label).max(12),unmatchedUnknownCount:count12}),
@@ -85,9 +87,10 @@ export const indexFullTextOutputSchema=z.object({
       conceptsMatched:count12,conceptsTotal:count12}).optional(),
     constraintMatch:z.object({deployment,registryType:z.string().regex(/^[a-z0-9-]{1,16}$/).nullable(),
       transport:z.string().regex(/^[a-z0-9-]{1,24}$/).nullable()}).nullable().optional(),
-    liveCheck:liveCheckCompactSchema.nullable().optional(),quality:qualitySummarySchema.nullable().optional()
+    liveCheck:liveCheckCompactSchema.nullable().optional(),quality:qualitySummarySchema.nullable().optional(),
+    orderedBy:orderedBySchema.optional().describe('Facts behind the place of this result. Not a recommendation.')
   })).max(24),
-  refinement:refinementOutput.optional(),
+  refinement:refinementOutput.optional(),order:searchOrderSchema.optional(),
   liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional()
 });
 const LIMITED='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
@@ -145,8 +148,8 @@ function refinementSummary(r){
     if(a.packageTypes.length)on.push('packageTypes='+a.packageTypes.join('|'));
     if(a.noDeclaredRequiredSecrets)on.push('noDeclaredRequiredSecrets');
     if(a.activeOnly)on.push('activeOnly');
-    const excluded=Object.values(r.excluded??{}).reduce((s,n)=>s+n,0);
-    parts.push('constraints '+on.join(', ')+' over '+r.candidatesConsidered+' candidates, '+excluded+' excluded'+(r.poolCapped?' (pool capped)':''));
+    const pool=r.candidatePool,excluded=Object.values((pool??r).excluded??{}).reduce((s,n)=>s+n,0);
+    parts.push('constraints '+on.join(', ')+' over '+(pool?.considered??r.candidatesConsidered)+' candidates, '+excluded+' excluded'+(r.poolCapped?' (pool capped)':''));
   }
   if(r.explain)parts.push('known concepts '+r.concepts.known.length+'/'+r.concepts.total);
   if(r.suggestions.length)parts.push('suggestions: '+r.suggestions.map(s=>s.kind+(s.constraint?':'+s.constraint:'')).join(', '));
@@ -156,7 +159,7 @@ const EXCLUDED=Object.freeze({inactive:'not active',missingInstallationMetadata:
   deployment:'other deployment',packageType:'other package type',requiredSecret:'needs a secret'});
 function resultLine(x){
   const m=x.constraintMatch,e=x.evidence;
-  const known=facts([x.status==='active'?null:'listing status: '+x.status,x.reason==='corrected_query'?'matched a corrected spelling':null,
+  const known=facts([x.status==='active'?null:'listing status: '+x.status,x.reason==='corrected_query'?'matched a corrected spelling':null,...orderedByParts(x.orderedBy),
     e?e.conceptsMatched+' of '+e.conceptsTotal+' query concepts'+(e.fields.length?' in '+e.fields.join(', '):''):null,
     m?[m.deployment,m.registryType,m.transport?'via '+m.transport:null].filter(Boolean).join(' '):null,
     x.liveCheck?resultLiveText(x.liveCheck):null,x.quality?resultQualityText(x.quality):null]);
@@ -164,7 +167,7 @@ function resultLine(x){
 }
 function resultText(p,refinement){
   const near=refinement?.alternatives??[],extras=p.count?searchLiveText(p)+searchQualityText(p):'';
-  return ['Index full-text search: '+p.count+' metadata candidates; '+p.refreshStatus+'. Total matches unknown.'+refinementSummary(refinement)+extras+
+  return ['Index full-text search: '+p.count+' metadata candidates; '+p.refreshStatus+'. Total matches unknown.'+(p.count?orderText(p):'')+unlistedText(p)+refinementSummary(refinement)+extras+
       (extras?' Dated observations and published checks, not an uptime, safety or task-success guarantee.':'')+' '+UNTRUSTED,
     p.count?numbered(p.items,resultLine):'No matching entries. Try fewer or more general English words'+(refinement?.constraintsApplied?', or relax the constraints.':'.'),
     near.length?'Left out by the constraints: '+near.map(a=>a.name+' ('+EXCLUDED[a.exclusion]+')').join(', ')+'.':null,
@@ -204,7 +207,7 @@ export async function indexFullTextSearch(input,{fetchImpl=globalThis.fetch}={})
     const body=wantQuality?withQuality:JSON.stringify(withLive);
     const result=await requestJson(fetchImpl,endpoint,body);
     if(result.error)return fail(result.error,result.error==='RATE_LIMITED'?LIMITED:'Index search unavailable. No automatic retry.');
-    const checked=indexFullTextOutputSchema.safeParse(result.value);
+    const checked=indexFullTextOutputSchema.safeParse(withKnownOrder(result.value));
     if(!checked.success)return fail('INVALID_INDEX_RESPONSE','Search response did not match the metadata contract.');
     const p=checked.data;
     if(p.limit!==limit||p.count!==p.items.length||p.count>p.limit||

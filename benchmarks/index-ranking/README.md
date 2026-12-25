@@ -1,5 +1,7 @@
 # Public Index ranking benchmark · 11 November 2026
 
+> This page covers the search box of the website and the older ranking versions. The order of the agent search has its own check with fresh questions: [benchmarks/index-order](../index-order/README.md).
+
 This is a **reproducible evaluation method**, not a claim that MCP servers were executed, safe, or live. Both rankings use the same public metadata and the same judged query set.
 
 ## Historical evaluation supplied by Claude

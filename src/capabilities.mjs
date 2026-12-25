@@ -12,7 +12,8 @@ export function capabilitiesProjection(c){
  const fts=part(c?.freeAgentFtsSearch),install=part(c?.freeAgentInstallationMetadata),compare=part(c?.freeAgentExactCompare),purpose=part(c?.freeAgentPurposeSearch),
   live=part(c?.freeAgentLiveChecks),quality=part(c?.freeAgentQualitySignals),limits=c?.sharedRequestLimits,templates=part(install.templates);
  return {ok:c?.ok===true,product:String(c?.product??'').startsWith('Project Consulting Index')?'Project Consulting Index':null,source:SOURCE,free:true,
-  tools:{index_full_text_search:{available:fts.configured===true,maxResults:amount(fts.maxLimit),constraints:strings(part(fts.refinement).constraints,16)},
+  tools:{index_full_text_search:{available:fts.configured===true,maxResults:amount(fts.maxLimit),constraints:strings(part(fts.refinement).constraints,16),
+    order:part(fts.order).enabled===true?{servers:amount(part(fts.order).servers),updated:day(part(fts.order).generatedAt),method:page(part(fts.order).method)}:null},
    index_installation_metadata:{available:install.enabled===true,templateClients:strings(templates.clients,32),clientsWithoutDocumentation:strings(templates.unknownClients,32)},
    index_compare_mcp_servers:{available:compare.enabled===true,nightlySnapshot:compare.registrySnapshot===true},
    index_search_mcp_servers:{available:purpose.enabled===true,censusDate:day(purpose.sourceDate)},
@@ -30,6 +31,7 @@ export function capabilitiesText(p){
  const l=p.liveChecks,q=p.qualitySignals,s=p.sharedRequestLimits;
  return ['Project Consulting Index, what works now (free, read-only, no sign-in):',
   '- index_full_text_search: '+facts([state(t.index_full_text_search),t.index_full_text_search.maxResults?'up to '+t.index_full_text_search.maxResults+' results without a total count':null,
+   t.index_full_text_search.order?.method?'order by published rules'+(t.index_full_text_search.order.servers===null?'':' over '+num(t.index_full_text_search.order.servers)+' servers')+': '+t.index_full_text_search.order.method:null,
    t.index_full_text_search.constraints.length?'constraints '+t.index_full_text_search.constraints.join(', '):null]),
   '- index_installation_metadata: '+facts([state(t.index_installation_metadata),t.index_installation_metadata.templateClients.length?'configuration for '+t.index_installation_metadata.templateClients.join(', '):null,
    t.index_installation_metadata.clientsWithoutDocumentation.length?'no public documentation to build it from: '+t.index_installation_metadata.clientsWithoutDocumentation.join(', '):null]),

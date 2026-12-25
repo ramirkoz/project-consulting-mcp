@@ -4,6 +4,7 @@
 import * as z from 'zod/v4';
 import {requestJson,indexFullTextOutputSchema} from './index-full-text.mjs';
 import {listingLine,numbered,facts,UNTRUSTED} from './result-text.mjs';
+import {withKnownOrder} from './search-order.mjs';
 const NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
 const ENDPOINT='/index-agent/v1/agent-fts-search';
 const STOP=new Set(('a an and are as at be by can for from has have how in into is it its of on or that the this to via with your you '+
@@ -41,7 +42,7 @@ export function keyTerms(listing,max=5){
 async function fts(fetchImpl,search,limit){
   const r=await requestJson(fetchImpl,ENDPOINT,JSON.stringify({search,limit}));
   if(r.error)return {error:r.error};
-  const p=indexFullTextOutputSchema.safeParse(r.value);
+  const p=indexFullTextOutputSchema.safeParse(withKnownOrder(r.value));
   if(!p.success||p.data.count!==p.data.items.length)return {error:'INVALID_INDEX_RESPONSE'};
   return {value:p.data};
 }

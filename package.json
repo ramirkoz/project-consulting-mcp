@@ -1,7 +1,7 @@
 {
   "name": "@ramirkoz/project-consulting-mcp",
-  "version": "0.1.16",
-  "description": "Read-only Project Consulting Index full-text search and AI billing export guides",
+  "version": "0.1.17",
+  "description": "MCP server that finds and compares MCP servers: search of the official registry, live checks, setup details. Read-only, free.",
   "type": "module",
   "bin": {
     "project-consulting-mcp": "src/index.mjs"
@@ -35,6 +35,9 @@
     "mcp",
     "model-context-protocol",
     "mcp-server",
+    "mcp-registry",
+    "mcp-discovery",
+    "mcp-directory",
     "agent-discovery",
     "index",
     "openai",

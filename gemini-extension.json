@@ -1,0 +1,11 @@
+{
+  "name": "project-consulting-index",
+  "version": "0.1.17",
+  "description": "Find, compare and set up MCP servers: search over the official MCP registry (more than 100,000 entries) with dated live checks and published quality checks. Free, read-only, no account.",
+  "mcpServers": {
+    "project-consulting": {
+      "url": "https://mcp.pc.zp.ua/mcp",
+      "type": "http"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import {createServer} from "node:http";
 import {createOperationalHandler} from "./operational.mjs";
 import {inspectRaw,fromBoundedBytes} from "./raw-gate.mjs";
 import {reply,readBounded,RESPONSE_LIMIT} from "./guards.mjs";
+import {answerDocument} from "./documents.mjs";
 const reject=(status,retryAfter=60)=>reply(status,status===503?-32603:-32600,status===429?{"retry-after":String(retryAfter)}:status===405?{allow:"POST"}:{});
 export const MAX_WAITING=12, MAX_WAIT_MS=6000;
 // A short line in front of the shared places. Agents call several tools at once and a call holds its place for well under
@@ -164,6 +165,7 @@ export function createRemoteHttpServer(options){
   const adapter=createHttpAdapter(options);
   const server=createServer({maxHeaderSize:8192,headersTimeout:5000,requestTimeout:MAX_WAIT_MS+8000,
     keepAliveTimeout:1000,connectionsCheckingInterval:1000,insecureHTTPParser:false},(req,res)=>{
+    if(answerDocument(req,res))return;
     void adapter(req,res).catch(()=>res.destroy());
   });
   server.maxHeadersCount=0; // do not silently truncate before raw duplicate/count rejection

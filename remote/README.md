@@ -5,6 +5,10 @@ and `fetch` in the shape ChatGPT connectors expect. No sign-in, no sessions, no 
 
 - Transport: MCP Streamable HTTP, stateless, JSON responses only (POST `/mcp`; GET returns 405).
 - Protocol: 2025-era clients (`initialize`) and 2026-07-28 clients.
+- Finding the endpoint without a manual: `GET /mcp/server-card` is the MCP Server Card (SEP-2127: name, version, address,
+  protocol versions), and `GET /.well-known/ai-catalog.json` lists it for clients that know only the host. Both are
+  answered from memory, with `ETag`, one hour of caching and open CORS, and take no place in the line below. The texts
+  are in `documents.mjs`; a test asks the endpoint in every protocol version the card names.
 - Tools: `search`, `fetch`, `index_full_text_search`, `index_search_mcp_servers`, `index_shortlist_mcp_servers`,
   `index_compare_mcp_servers`, `index_installation_metadata`, `index_capabilities`, `index_catalog_changes`,
   `index_similar_servers`, `coster_export_guide`, `project_consulting_discover`. All are read-only and titled.

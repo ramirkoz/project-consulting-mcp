@@ -9,8 +9,8 @@ export const TOOL_TITLES=Object.freeze({
  project_consulting_discover:'Documentation and tool list'
 });
 export const TOOL_DESCRIPTIONS=Object.freeze({
- index_full_text_search:'Finds MCP servers for a task or by name: keyword or exact-identifier search over the current Official MCP Registry snapshot (about 100,000 entries). '+
-  'Returns the top matches of a bounded pool, without a total count. Each result carries a description, the Index\u2019s own dated live check of its public endpoint and quality signals: '+
+ index_full_text_search:'Finds MCP servers for a task or by name: a product, keywords, a short sentence or an exact identifier, searched in the current Official MCP Registry snapshot (about 100,000 entries). '+
+  'Returns the top matches of a bounded pool, without a total count, ordered by published rules. Each result carries a description, the Index\u2019s own dated live check of its public endpoint and quality signals: '+
   'how many published checks passed, with warnings such as a deprecated version, a known advisory or an archived repository (liveChecks: false or qualitySignals: false omits them). '+
   'explain: true adds which public fields matched; constraints filter by publisher-declared deployment, package type, required secret and status. '+
   'Generic keywords and public names are enough; secrets, personal data and private prompts are not needed. Publisher metadata only: no proof of installation, safety, uptime or task success.',
