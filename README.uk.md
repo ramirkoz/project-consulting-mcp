@@ -2,9 +2,11 @@
 
 Безкоштовні MCP-інструменти пошуку та порівняння MCP-серверів, а також довідка про експорт витрат на AI. Index і Coster залишаються безкоштовними.
 
-**Поточний реліз: 0.1.12** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.12) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.12). Локально доступні десять інструментів лише для читання; віддалений сервер додає `search` і `fetch`.
+**Поточний реліз: 0.1.13** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.13) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.13). Локально доступні десять інструментів лише для читання; віддалений сервер додає `search` і `fetch`.
 
 **Віддалений сервер (з версії 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, без входу, лише читання. Додайте цю адресу разом із `/mcp` як власний конектор у клієнті, що підтримує віддалені MCP-сервери (наприклад, власний конектор у Claude або власний MCP-сервер у планах ChatGPT Business і Enterprise). Там ті самі інструменти Index, а також `search` і `fetch`. Перевірено з власним конектором Claude 24 грудня 2026 року. Відповіді JSON без сесій; спільні ліміти — 4 одночасні запити і 120 на хвилину для всього сервера. Надсилайте лише публічні ідентифікатори та загальні ключові слова.
+
+**Нове в 0.1.13: репозиторій сервера.** Ознаки якості тепер охоплюють і репозиторій GitHub, який оголосив видавець: чи він публічний, чи не архівований, чи були в ньому зміни за останні 180 днів, чи належить він видавцеві, а також ліцензію й поточну адресу. Метадані встановлення повертають ці факти в `qualitySignals.repository`; відсутність репозиторію не погіршує підсумок. Запис у реєстрі тепер має іконку.
 
 **Нове в 0.1.12: ознаки якості.** `index_installation_metadata` і `index_full_text_search` типово додають опубліковані перевірки оголошених версій npm, PyPI та NuGet, запису в реєстрі й віддаленої адреси: чи існує версія і чи вона остання, дата випуску, ліцензія, позначка про застарілість, публічні повідомлення про вразливості, перевірене походження збірки та досяжність. Кожна перевірка — це `pass`, `note` або `warning` із джерелом і датою; перевірки без даних не показуються. Метадані встановлення повертають усі перевірки з фактами, результати пошуку — підсумок і назви перевірок, які не виконано. Прихованих ваг немає; це не гарантія безпеки, доступності чи успіху завдань. Щоб не отримувати їх, передайте `qualitySignals: false`. Документ `fetch` віддаленого сервера показує ті самі ознаки. Правила та джерела: https://pc.zp.ua/index/quality-signals/
 
@@ -32,7 +34,7 @@
 
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
-| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.12](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.12) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
+| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.13](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.13) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
 | Ті самі інструменти Index із віддаленого MCP-клієнта | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, без входу, лише читання |
 | Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
@@ -60,7 +62,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Сьомий інструмент `project_consulting_discover` приймає `{}` та повертає типізований локальний каталог двох безкоштовних продуктів, їх документації, публічного каталогу можливостей і адреси актуальних можливостей Index. Не звертається до мережі, не читає файлів білінгу, не надає згоди та не підтверджує доступності чи безпеки. Шість попередніх інструментів і контракти API збережено. Нових залежностей немає.
 
-## Інструменти релізу 0.1.12
+## Інструменти релізу 0.1.13
 
 | Інструмент | Можливість |
 | --- | --- |
@@ -94,13 +96,13 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 Команда локального stdio-запуску:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.12
+npx -y @ramirkoz/project-consulting-mcp@0.1.13
 ```
 
 Приклад конфігурації (формат залежить від MCP-клієнта):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.12"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.13"]}}}
 ```
 
 Реліз 0.1.10 додає живі перевірки до інструментів 0.1.9; точний прийнятий коміт і цілісність npm-архіву записано в [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) після публікації.

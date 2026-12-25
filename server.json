@@ -4,16 +4,25 @@
   "title": "Project Consulting: Index",
   "description": "Free MCP discovery, full-text search and billing export guides. Read-only publisher metadata.",
   "websiteUrl": "https://pc.zp.ua/developers/",
+  "icons": [
+    {
+      "src": "https://pc.zp.ua/assets/project-consulting-logo.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/ramirkoz/project-consulting-mcp",
     "source": "github"
   },
-  "version": "0.1.12",
+  "version": "0.1.13",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ramirkoz/project-consulting-mcp",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "transport": {
         "type": "stdio"
       }

@@ -79,7 +79,7 @@ test("search: ChatGPT shape, sanitized term, structuredContent equals the JSON t
   assert.deepEqual(JSON.parse(r.content[0].text),r.structuredContent);
   const sent=JSON.parse(f.seen[1].body);
   assert.equal(sent.limit,10);assert.ok(sent.search.split(/\s+/).length<=12);assert.ok(!/[?(),!]/.test(sent.search));
-  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.12 (remote)");
+  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.13 (remote)");
 });
 test("search: a query with no usable words returns empty results without any upstream call",async()=>{
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
@@ -110,10 +110,11 @@ test("fetch: listing + installation metadata become one document with a source U
   assert.match(d.text,/untrusted/);
   assert.match(d.text,/Live check 2026-12-25 of https:\/\/db\.example\.com\/mcp: requires authorization\./);
   assert.match(d.text,/not uptime, security or task-success guarantees/);
-  assert.match(d.text,/Quality signals: 6 of 10 checks passed; warnings: the declared package version is marked deprecated, a public security advisory names/);
+  assert.match(d.text,/Quality signals: 8 of 14 checks passed; warnings: the declared package version is marked deprecated, a public security advisory names/);
   assert.match(d.text,/Package facts: npm @example\/db-mcp 1\.2\.3: license MIT; released 2026-12-01; advisories GHSA-aaaa-bbbb-cccc \(observed 2026-12-25\)\./);
   assert.match(d.text,/not a safety, uptime or task-success guarantee\. Rules: https:\/\/pc\.zp\.ua\/index\/quality-signals\//);
-  assert.equal(d.metadata.qualityChecksPassed,6);assert.equal(d.metadata.qualityChecksEvaluated,10);
+  assert.equal(d.metadata.qualityChecksPassed,8);assert.equal(d.metadata.qualityChecksEvaluated,14);
+  assert.match(d.text,/Repository: github\.com\/example\/db: archived; last push 2026-01-10; license MIT; now at github\.com\/example\/db-mcp \(observed 2026-12-25\)\./);
   assert.equal(d.metadata.status,"active");assert.equal(d.metadata.catalogRun,"20261224T023003Z (current)");
   assert.deepEqual(JSON.parse(r.content[0].text),d);
   assert.equal(f.seen.length,2);
@@ -259,6 +260,6 @@ test("usage class: real clients count as our MCP, our own checks stay internal, 
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"openai-mcp/1.0"}})));
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"project-consulting-health/1.0"}})));
   const uas=f.seen.map(s=>s.headers["user-agent"]);
-  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.12 (remote)","project-consulting-index-remote/0.1.12"]);
+  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.13 (remote)","project-consulting-index-remote/0.1.13"]);
   assert.ok(!uas.some(u=>/openai|health/.test(u)));
 });
