@@ -1,0 +1,46 @@
+# Project Consulting Index
+
+Helps Claude find, compare and set up MCP servers. Ask in plain words, and Claude searches a daily copy of the official MCP registry (more than 100,000 entries) and tells you what is publicly known about each candidate.
+
+## What you can ask
+
+- "Find MCP servers for working with a PostgreSQL database. Show the best five and any warnings about them."
+- "How do I add `io.github.github/github-mcp-server` to Claude Code? Show the configuration, do not run it."
+- "What are the alternatives to `io.github.github/github-mcp-server`?"
+- "Which MCP servers were added to the official registry today that work remotely and need no secret?"
+
+## Install in Claude Code
+
+```
+/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp
+```
+
+In other Claude apps, add the connector itself: [setup guide](https://pc.zp.ua/index/connect/).
+
+## What is inside
+
+- **A connection to one remote MCP server**, `https://mcp.pc.zp.ua/mcp`, run by Project Consulting. No account, no sign-in, no key, no payment. All its tools only read.
+- **One skill**, `find-mcp-server`: which tool answers which question, and how to read the warnings and dates.
+
+The plugin has no hooks, no scripts and no local programs. It installs nothing and changes no settings.
+
+## What Claude gets for a server
+
+- Name, description, status and version from the official registry.
+- Packages, remote addresses and required settings that the publisher declares, and a configuration template for your app with placeholders instead of secrets.
+- Our own dated live checks: whether a public address answered an MCP handshake and which tools it listed. The check calls no tools and sends no credentials.
+- Published quality checks with a source and a date: deprecated versions, public advisories, license, release date, archived repositories. [Rules and sources](https://pc.zp.ua/index/quality-signals/).
+
+None of this proves that a server is safe, works now or solves your task. Look at the source repository before you install one.
+
+## What is sent
+
+Claude sends the tool name and its arguments to `https://mcp.pc.zp.ua/mcp`: search words, filters and public server names. Please keep secrets, personal data and private text out of a search. We do not store what you search for, only daily totals. [Privacy](https://pc.zp.ua/index/privacy/).
+
+## Limits
+
+All users share 120 requests per minute and 4 at the same time. The catalog is refreshed once a day, so it can be a day behind the registry.
+
+## Help
+
+[Setup guide and troubleshooting](https://pc.zp.ua/index/connect/) · [Questions and problems](https://github.com/ramirkoz/project-consulting-mcp/issues) · MIT license

@@ -10,6 +10,12 @@
       "source": ".",
       "description": "Read-only MCP discovery and consent-first local billing audit guidance.",
       "version": "1.0.0"
+    },
+    {
+      "name": "project-consulting-index",
+      "source": "./plugins/project-consulting-index",
+      "description": "Find, compare and set up MCP servers: search of the official MCP registry with dated live checks and published quality checks. Read-only, no account.",
+      "version": "1.0.0"
     }
   ]
 }

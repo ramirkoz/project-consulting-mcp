@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "project-consulting-index": {
+      "type": "http",
+      "url": "https://mcp.pc.zp.ua/mcp"
+    }
+  }
+}
