@@ -1,7 +1,7 @@
 // Public read-only remote MCP boundaries for https://mcp.pc.zp.ua/mcp. No listener or logging here.
 // Stateless Streamable HTTP with JSON responses only: no sessions, no SSE streams, no credentials.
 export const HOST="mcp.pc.zp.ua", PATH="/mcp", ENDPOINT="https://"+HOST+PATH;
-export const REMOTE_VERSION="0.1.12";
+export const REMOTE_VERSION="0.1.13";
 export const BODY_LIMIT=16384, RESPONSE_LIMIT=512*1024, UPSTREAM_CALLS=8, UPSTREAM_TIMEOUT_MS=8000;
 export const TOOLS=new Set(["search","fetch","index_full_text_search","index_search_mcp_servers","index_shortlist_mcp_servers",
   "index_compare_mcp_servers","index_installation_metadata","index_capabilities","index_catalog_changes","index_similar_servers",
@@ -92,7 +92,7 @@ const unavailable=(status=503)=>new Response('{"error":"INDEX_UNAVAILABLE"}',{st
 // The only egress: fixed public Index routes on https://pc.zp.ua, a bounded number of calls per MCP request,
 // no caller headers forwarded, no redirects. Failures become a 503 response (the shared helpers retry on throw).
 // Usage classes in the Index demand counters: requests made for real MCP clients use the MCP user agent (counted as
-// "our_mcp", version 0.1.12); our own checks (a client user agent starting with project-consulting-) stay "internal".
+// "our_mcp", version 0.1.13); our own checks (a client user agent starting with project-consulting-) stay "internal".
 export const upstreamUserAgent=internal=>internal?"project-consulting-index-remote/"+REMOTE_VERSION:"project-consulting-mcp/"+REMOTE_VERSION+" (remote)";
 export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeoutMs=UPSTREAM_TIMEOUT_MS,internal=false}={}){
   if(typeof fetchImpl!=="function")throw new TypeError("explicit upstream required");

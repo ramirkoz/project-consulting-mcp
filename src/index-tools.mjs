@@ -35,7 +35,7 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
         method,redirect:'error',
         headers:{
           'Accept':'application/json',
-          'User-Agent':'project-consulting-mcp/0.1.12',
+          'User-Agent':'project-consulting-mcp/0.1.13',
           ...(body?{'Content-Type':'application/json'}:{})
         },
         ...(body?{body:JSON.stringify(body)}:{}),
@@ -213,7 +213,7 @@ export async function compareIndexServers(args={},options={}){
 // One input contract for the stdio package and the remote endpoint.
 export const installationInputSchema=z.strictObject({name:z.string().regex(EXACT_COMPARE_NAME),templates:z.boolean().optional(),
  liveChecks:z.boolean().optional().describe('Include the Index\u2019s own dated live checks of the server\u2019s public remote endpoints (default true; false to omit).'),
- qualitySignals:z.boolean().optional().describe('Include published quality checks of the declared packages, the listing and the remote endpoint with their dated facts (default true; false to omit).')});
+ qualitySignals:z.boolean().optional().describe('Include published quality checks of the declared packages, the GitHub repository, the listing and the remote endpoint with their dated facts (default true; false to omit).')});
 export async function installationMetadata(args={},options={}){
  const keys=isRecord(args)?Object.keys(args):[];
  const FLAGS=['templates','liveChecks','qualitySignals'];

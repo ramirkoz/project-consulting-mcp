@@ -13,11 +13,12 @@ import {similarServers,indexSimilarInputSchema,indexSimilarOutputSchema} from '.
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
 import {TOOL_DESCRIPTIONS} from './tool-descriptions.mjs';
+import {IDENTITY} from './server-identity.mjs';
 const readonly=(openWorld=false)=>({
   readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld
 });
 export function createServer(){
-  const server=new McpServer({name:'project-consulting-index',version:'0.1.12'});
+  const server=new McpServer({...IDENTITY,version:'0.1.13'});
   server.registerTool('index_full_text_search',{
     description:TOOL_DESCRIPTIONS.index_full_text_search,
     annotations:readonly(true),
