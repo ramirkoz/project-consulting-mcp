@@ -2,7 +2,7 @@
 
 Безкоштовні MCP-інструменти пошуку та порівняння MCP-серверів, а також довідка про експорт витрат на AI. Index і Coster залишаються безкоштовними.
 
-**Підключення:** [покрокова інструкція з прикладами запитів](https://pc.zp.ua/index/connect/#uk) для Claude, Claude Code, ChatGPT, VS Code, Codex і Gemini CLI · [приватність](https://pc.zp.ua/index/privacy/#uk): що ми отримуємо і зберігаємо.
+**Підключення:** [покрокова інструкція з прикладами запитів](https://pc.zp.ua/index/connect/#uk) для Claude, Claude Code, ChatGPT, VS Code, Codex і Gemini CLI · [приватність](https://pc.zp.ua/index/privacy/#uk): що ми отримуємо і зберігаємо · [умови використання](https://pc.zp.ua/index/terms/#uk).
 
 **Поточний реліз: 0.1.16** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.16) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.16). Локально доступні десять інструментів лише для читання; віддалений сервер додає `search` і `fetch`.
 
@@ -16,7 +16,7 @@
 
 [Переносні Agent Skills та приклади workflow](skills/README.md) для пошуку MCP-серверів за завданням і локального аудиту файлів білінгу, обраних власником. Оберіть потрібну навичку, перегляньте її інструкції та окремо налаштуйте зафіксовану версію інтерфейсу. [Машинозчитуваний каталог](skills/catalog.json). Новий реліз пакетів або сервера не потрібен.
 
-[Плагін для Claude Code](plugins/project-consulting-index/README.md): віддалений конектор Index і навичка, яка знає, який інструмент відповідає на яке запитання. Встановлення: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. Та сама папка відповідає відкритому формату [Agent Plugins](https://agent-plugins.org/), який читають VS Code, Cursor, GitHub Copilot, ChatGPT, Codex та інші програми.
+[Плагін для Claude Code і Codex](plugins/project-consulting-index/README.md): віддалений конектор Index і навичка, яка знає, який інструмент відповідає на яке запитання. У Claude Code: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. У Codex: `codex plugin marketplace add ramirkoz/project-consulting-mcp`, потім `codex plugin add project-consulting-index@ramirkoz-agent-skills`. Папка відповідає відкритому формату [Agent Plugins](https://agent-plugins.org/), який читають VS Code, Cursor, GitHub Copilot, ChatGPT, Codex та інші програми.
 
 [Приклади інтеграції для агентів (EN)](docs/agent-recipes/README.md) містять конфігурації із зафіксованими версіями, обмежений серверний HTTP-приклад та окремий сценарій Coster Local із файлами, обраними власником.
 
