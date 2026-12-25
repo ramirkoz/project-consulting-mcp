@@ -1,6 +1,6 @@
-# Index MCP 0.1.15 tool contract
+# Index MCP 0.1.16 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.15`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, [request limits](https://pc.zp.ua/index/connect/#limits) shared by all users). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/179f39415ea7041f0c3fce2b779dc06abe628d82/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.16`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, [request limits](https://pc.zp.ua/index/connect/#limits) shared by all users). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/44794db20b5fd6acd7f9976d0f51f9e54a699edb/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
