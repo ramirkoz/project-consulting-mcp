@@ -1,4 +1,4 @@
-// The Claude plugin in plugins/project-consulting-index: one remote connector and one skill that names only real tools and clients.
+// The plugin in plugins/project-consulting-index, for Claude and in the open Agent Plugins format: one remote connector and one skill that names only real tools and clients.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
@@ -16,8 +16,16 @@ test('plugin: manifest, marketplace entry and connector agree',()=>{
  for(const k of ['homepage','documentationUrl','supportUrl','privacyPolicyUrl'])assert.match(manifest[k],/^https:\/\//,k);
  assert.deepEqual(json('.mcp.json'),{mcpServers:{'project-consulting-index':{type:'http',url:ENDPOINT}}});
 });
+test('plugin: the manifest and the connector in the Agent Plugins format say the same',()=>{
+ const claude=json('.claude-plugin/plugin.json'),{$schema,...open}=json('plugin.json'),mcp=json('mcp.json');
+ // The format has no fields for the picture, the documentation and the support page; every other top-level field is closed.
+ for(const [k,v] of Object.entries(open))assert.deepEqual(v,claude[k],k);
+ assert.deepEqual(Object.keys(claude).filter(k=>!(k in open)).sort(),['$schema','documentationUrl','icon','supportUrl']);
+ assert.equal($schema,'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json');
+ assert.deepEqual(mcp,{$schema:'https://agent-plugins.org/schemas/1.1.0/mcp.schema.json',mcpServers:{'project-consulting-index':{type:'streamable-http',url:ENDPOINT}}});
+});
 test('plugin: text and one picture only, nothing that runs on the computer',()=>{
- assert.deepEqual(files(),['.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','logo.png','skills/find-mcp-server/SKILL.md']);
+ assert.deepEqual(files(),['.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','logo.png','mcp.json','plugin.json','skills/find-mcp-server/SKILL.md']);
  for(const f of files())assert.ok(statSync(new URL(f,dir)).size<256*1024,f);
 });
 test('plugin: the skill and the README name only tools and clients that exist',()=>{

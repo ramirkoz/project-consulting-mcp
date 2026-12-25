@@ -16,7 +16,7 @@
 
 [Переносні Agent Skills та приклади workflow](skills/README.md) для пошуку MCP-серверів за завданням і локального аудиту файлів білінгу, обраних власником. Оберіть потрібну навичку, перегляньте її інструкції та окремо налаштуйте зафіксовану версію інтерфейсу. [Машинозчитуваний каталог](skills/catalog.json). Новий реліз пакетів або сервера не потрібен.
 
-[Плагін для Claude Code](plugins/project-consulting-index/README.md): віддалений конектор Index і навичка, яка знає, який інструмент відповідає на яке запитання. Встановлення: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`.
+[Плагін для Claude Code](plugins/project-consulting-index/README.md): віддалений конектор Index і навичка, яка знає, який інструмент відповідає на яке запитання. Встановлення: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. Та сама папка відповідає відкритому формату [Agent Plugins](https://agent-plugins.org/), який читають VS Code, Cursor, GitHub Copilot, ChatGPT, Codex та інші програми.
 
 [Приклади інтеграції для агентів (EN)](docs/agent-recipes/README.md) містять конфігурації із зафіксованими версіями, обмежений серверний HTTP-приклад та окремий сценарій Coster Local із файлами, обраними власником.
 
