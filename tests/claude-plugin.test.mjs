@@ -25,8 +25,10 @@ test('plugin: the manifest and the connector in the Agent Plugins format say the
  assert.deepEqual(mcp,{$schema:'https://agent-plugins.org/schemas/1.1.0/mcp.schema.json',mcpServers:{'project-consulting-index':{type:'streamable-http',url:ENDPOINT}}});
 });
 test('plugin: text and one picture only, nothing that runs on the computer',()=>{
- assert.deepEqual(files(),['.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','logo.png','mcp.json','plugin.json','skills/find-mcp-server/SKILL.md']);
+ assert.deepEqual(files(),['.claude-plugin/icon.png','.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','mcp.json','plugin.json','skills/find-mcp-server/SKILL.md']);
  for(const f of files())assert.ok(statSync(new URL(f,dir)).size<256*1024,f);
+ // The Claude directory takes the picture from this place.
+ assert.equal(json('.claude-plugin/plugin.json').icon,'./.claude-plugin/icon.png');
 });
 test('plugin: the skill and the README name only tools and clients that exist',()=>{
  for(const f of ['skills/find-mcp-server/SKILL.md','README.md']){
