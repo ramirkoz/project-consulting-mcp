@@ -12,7 +12,7 @@
       "configPath": "index-mcp-discovery/assets/mcp-config.example.json",
       "workflowPath": "index-mcp-discovery/assets/workflow.json",
       "skillVersion": "1.5",
-      "publishedPackage": "@ramirkoz/project-consulting-mcp@0.1.11",
+      "publishedPackage": "@ramirkoz/project-consulting-mcp@0.1.12",
       "registryId": "io.github.ramirkoz/project-consulting",
       "transport": "stdio, the remote endpoint https://mcp.pc.zp.ua/mcp, or separate direct server-side HTTP",
       "node": "20+ for local MCP",
