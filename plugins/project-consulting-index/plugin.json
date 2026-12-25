@@ -1,8 +1,7 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "project-consulting-index",
-  "displayName": "Project Consulting Index",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Find, compare and set up MCP servers: search of the official MCP registry with dated live checks and published quality checks. Read-only, no account.",
   "author": {
     "name": "Project Consulting",
@@ -11,6 +10,38 @@
   "homepage": "https://pc.zp.ua/index/connect/",
   "repository": "https://github.com/ramirkoz/project-consulting-mcp",
   "license": "MIT",
-  "privacyPolicyUrl": "https://pc.zp.ua/index/privacy/",
-  "keywords": ["mcp", "mcp-server", "mcp-registry", "discovery", "connector"]
+  "keywords": ["mcp", "mcp-server", "mcp-registry", "discovery", "connector"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Project Consulting Index",
+        "shortDescription": "Find and compare MCP servers",
+        "longDescription": "Project Consulting Index helps you find an MCP server for a task and shows what is publicly known about it before you connect anything.\n\nAsk in plain words. It searches a daily copy of the official MCP Registry, more than 100,000 entries, and tells you for each candidate:\n- what its publisher declares: packages, remote addresses, version, required settings and secrets;\n- whether its public address answered our latest check, and on what date;\n- which published quality checks it passed: deprecated versions, known advisories, license, last release, repository activity;\n- how to add it to Codex, VS Code, Claude Code, Gemini CLI and other apps, as a configuration template with placeholders instead of secrets.\n\nIt can also compare two to four servers side by side, suggest alternatives, list servers that joined or left the registry in the last seven days, and explain how to export AI API costs from six providers.\n\nFor people who choose or set up MCP servers. All tools only read: nothing is installed, started or changed. No sign-in is needed.\n\nWhat it does not prove: listings are written by publishers. A passed check is a dated public fact, not a guarantee that a server is safe, works now or fits your task. Look at the source repository before you install a server. Please send only public server names and general keywords, never secrets or personal data.",
+        "developerName": "Project Consulting",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Search MCP servers by task or name",
+          "Compare servers side by side",
+          "Show how to connect a server",
+          "Suggest alternatives",
+          "List recent registry changes"
+        ],
+        "websiteURL": "https://pc.zp.ua/index/connect/",
+        "supportURL": "https://github.com/ramirkoz/project-consulting-mcp/issues",
+        "privacyPolicyURL": "https://pc.zp.ua/index/privacy/",
+        "termsOfServiceURL": "https://pc.zp.ua/index/terms/",
+        "defaultPrompt": [
+          "Find MCP servers for PostgreSQL that run on my computer.",
+          "How do I add io.github.upstash/context7 to Codex?",
+          "Which MCP servers joined the official registry today?"
+        ],
+        "brandColor": "#14212F",
+        "brandColorDark": "#9DBCE0",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png"
+      }
+    }
+  }
 }

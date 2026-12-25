@@ -1,6 +1,6 @@
 # Project Consulting Index
 
-Helps Claude find, compare and set up MCP servers. Ask in plain words, and Claude searches a daily copy of the official MCP registry (more than 100,000 entries) and tells you what is publicly known about each candidate.
+Helps your AI assistant find, compare and set up MCP servers. Ask in plain words, and it searches a daily copy of the official MCP registry (more than 100,000 entries) and tells you what is publicly known about each candidate.
 
 ## What you can ask
 
@@ -9,17 +9,24 @@ Helps Claude find, compare and set up MCP servers. Ask in plain words, and Claud
 - "What are the alternatives to `io.github.github/github-mcp-server`? Compare the two best ones: packages, settings, license, last release."
 - "Which MCP servers were added to the official registry today that work remotely and need no secret?"
 
-## Install in Claude Code
+## Install
+
+Claude Code:
 
 ```
 /plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp
 ```
 
-In other Claude apps, add the connector itself: [setup guide](https://pc.zp.ua/index/connect/).
+Codex:
 
-## Other apps
+```
+codex plugin marketplace add ramirkoz/project-consulting-mcp
+codex plugin add project-consulting-index@ramirkoz-agent-skills
+```
 
-This folder is also a plugin in the open [Agent Plugins](https://agent-plugins.org/) format: `plugin.json`, `mcp.json` and the same skill. Its site lists the [apps that read this format](https://agent-plugins.org/compatible-clients), among them VS Code, Cursor, GitHub Copilot, ChatGPT and Codex, with a link to the setup steps of each one.
+In Claude on the web, on a phone or on the desktop, and in ChatGPT, add the connector itself: [setup guide](https://pc.zp.ua/index/connect/).
+
+Other apps: this folder is a plugin in the open [Agent Plugins](https://agent-plugins.org/) format (`plugin.json`, `mcp.json` and the same skill). Its site lists the [apps that read this format](https://agent-plugins.org/compatible-clients), with a link to the setup steps of each one.
 
 ## What is inside
 
@@ -28,7 +35,7 @@ This folder is also a plugin in the open [Agent Plugins](https://agent-plugins.o
 
 The plugin has no hooks, no scripts and no local programs. It installs nothing and changes no settings.
 
-## What Claude gets for a server
+## What the assistant gets for a server
 
 - Name, description, status and version from the official registry.
 - Packages, remote addresses and required settings that the publisher declares, and a configuration template for your app with placeholders instead of secrets.
@@ -39,11 +46,11 @@ None of this proves that a server is safe, works now or solves your task. Look a
 
 ## What is sent
 
-Claude sends the tool name and its arguments to `https://mcp.pc.zp.ua/mcp`: search words, filters and public server names. Please keep secrets, personal data and private text out of a search. We do not store what you search for, only daily totals. [Privacy](https://pc.zp.ua/index/privacy/).
+The assistant sends the tool name and its arguments to `https://mcp.pc.zp.ua/mcp`: search words, filters and public server names. Please keep secrets, personal data and private text out of a search. We do not store what you search for, only daily totals. [Privacy](https://pc.zp.ua/index/privacy/) · [Terms](https://pc.zp.ua/index/terms/)
 
 ## Limits
 
-All users share the same [request limits](https://pc.zp.ua/index/connect/#limits); Claude may call several tools at once. The catalog is refreshed once a day, so it can be a day behind the registry.
+All users share the same [request limits](https://pc.zp.ua/index/connect/#limits); an assistant may call several tools at once. The catalog is refreshed once a day, so it can be a day behind the registry.
 
 ## Help
 

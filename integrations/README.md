@@ -2,11 +2,16 @@
 
 - [OpenAPI 3.1: Index full-text HTTP](openapi/index-agent-fts.openapi.json) — import into a compatible non-browser HTTP agent client. Check capabilities before calling search. No credentials. Do not use private or sensitive query text. The provider may log request contents. Results are bounded candidate metadata, not verified installations or task success. This is not a remote MCP endpoint.
 - [Portable Agent Plugin manifest](../plugin.json) — packages the two existing [Agent Skills](../skills/README.md) without automatic MCP configuration, hooks or execution.
-- [Claude Code plugin manifest](../.claude-plugin/plugin.json) and [repository marketplace](../.claude-plugin/marketplace.json). In a compatible Claude Code client, explicitly add the repository and install the skills:
+- [Claude Code plugin manifest](../.claude-plugin/plugin.json) and [repository marketplace](../.claude-plugin/marketplace.json) with two plugins: `project-consulting-agent-tools` (the skills) and [`project-consulting-index`](../plugins/project-consulting-index/README.md) (the remote Index connector with one skill). Claude Code and Codex read the same marketplace:
 
 ```sh
 claude plugin marketplace add ramirkoz/project-consulting-mcp
 claude plugin install project-consulting-agent-tools@ramirkoz-agent-skills
 ```
 
-The source manifests are provided for integration; client installation has not been validated here. No third-party marketplace listing or approval is claimed. The separate published MCP package is 0.1.8 and provides `index_full_text_search` through explicitly configured local stdio. Installing these skills does not install or launch MCP servers, read financial files, grant permissions or upload data. Follow the skills' explicit authorization and local-data boundaries.
+```sh
+codex plugin marketplace add ramirkoz/project-consulting-mcp
+codex plugin add project-consulting-index@ramirkoz-agent-skills
+```
+
+Installation was tried on 25 December 2026 with Codex 0.155.1 and with the validator of Claude Code. The published [MCP package](../README.md) runs the same Index tools locally over stdio and is configured separately. Installing `project-consulting-agent-tools` does not install or launch MCP servers, read financial files, grant permissions or upload data. Follow the skills' explicit authorization and local-data boundaries.

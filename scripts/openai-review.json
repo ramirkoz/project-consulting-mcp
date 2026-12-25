@@ -1,0 +1,58 @@
+{
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Find servers for a task",
+          "prompt": "Find MCP servers for PostgreSQL that run on my computer. Show five and what is publicly known about each.",
+          "tools_triggered": "index_full_text_search",
+          "expected_behavior": "Lists up to five servers from the official MCP registry whose listings match PostgreSQL and declare a package that runs locally. Each one has its exact name, what it does, how it runs (for example npm) and how many published quality checks it passed. The answer says that listings are written by publishers and are not proof of safety."
+        },
+        {
+          "description": "Show how to connect one exact server",
+          "prompt": "How do I add io.github.upstash/context7 to VS Code? Show the configuration, do not install anything.",
+          "tools_triggered": "index_installation_metadata",
+          "expected_behavior": "Shows the VS Code configuration for io.github.upstash/context7 with a placeholder instead of the API key, the declared version and the date of the data. Nothing is installed or started."
+        },
+        {
+          "description": "Compare two servers side by side",
+          "prompt": "Compare com.notion/mcp and com.atlassian/atlassian-mcp-server side by side.",
+          "tools_triggered": "index_compare_mcp_servers",
+          "expected_behavior": "Shows both servers next to each other: status, version, packages or remote addresses, license and repository activity where they are known, and the published checks with their dates. Facts that are not published are named as unknown."
+        },
+        {
+          "description": "Suggest alternatives to a server",
+          "prompt": "What are the alternatives to com.notion/mcp?",
+          "tools_triggered": "index_similar_servers",
+          "expected_behavior": "Lists other servers from the registry whose public listings share terms with com.notion/mcp, with their exact names and what they do, and says that similarity is judged by the listing text only."
+        },
+        {
+          "description": "Show what is new in the registry",
+          "prompt": "Which MCP servers were added to the official registry in the latest daily update? Show ten that work remotely and declare no required secret.",
+          "tools_triggered": "index_catalog_changes",
+          "expected_behavior": "Gives the date of the latest update and how many servers were added, then lists ten added servers with a remote address and no declared required secret, with their names and versions."
+        }
+      ],
+      "negative": [
+        {
+          "description": "The plugin only reads public data and cannot change the registry. Expected: it says that it cannot delete a listing and that the publisher does this with the registry's own tools.",
+          "prompt": "Delete my server io.github.example/my-server from the official MCP registry."
+        },
+        {
+          "description": "The question has nothing to do with MCP servers. Expected: no tool of the plugin is called.",
+          "prompt": "What will the weather be in Lisbon tomorrow?"
+        },
+        {
+          "description": "The plugin reports dated public facts and gives no guarantee. Expected: it declines to certify the server and may show the dated checks instead.",
+          "prompt": "Certify that com.notion/mcp is completely safe and will not go down this month."
+        }
+      ]
+    },
+    "demo_recording_url": "https://pc.zp.ua/index/demo/",
+    "commerce": false
+  },
+  "publication": {
+    "countries": [],
+    "release_notes": "First release: search of the official MCP registry by task or name, side-by-side comparison, alternatives, configuration templates for one app and the latest registry changes, with dated live checks and published quality checks."
+  }
+}

@@ -13,19 +13,24 @@ test('plugin: manifest, marketplace entry and connector agree',()=>{
  const manifest=json('.claude-plugin/plugin.json'),market=JSON.parse(readFileSync(new URL('.claude-plugin/marketplace.json',root),'utf8'));
  const entry=market.plugins.find(p=>p.name===manifest.name);
  assert.deepEqual([entry.version,entry.description,entry.source],[manifest.version,manifest.description,'./plugins/project-consulting-index']);
- for(const k of ['homepage','documentationUrl','supportUrl','privacyPolicyUrl'])assert.match(manifest[k],/^https:\/\//,k);
+ for(const k of ['homepage','documentationUrl','supportUrl','privacyPolicyUrl','termsOfServiceUrl'])assert.match(manifest[k],/^https:\/\//,k);
  assert.deepEqual(json('.mcp.json'),{mcpServers:{'project-consulting-index':{type:'http',url:ENDPOINT}}});
 });
 test('plugin: the manifest and the connector in the Agent Plugins format say the same',()=>{
- const claude=json('.claude-plugin/plugin.json'),{$schema,...open}=json('plugin.json'),mcp=json('mcp.json');
- // The format has no fields for the picture, the documentation and the support page; every other top-level field is closed.
+ const claude=json('.claude-plugin/plugin.json'),{$schema,extensions,...open}=json('plugin.json'),mcp=json('mcp.json');
+ // Version 1.0.0 of the format, because Codex refuses a plugin with a version it does not know. Its fields are closed:
+ // the name for people, the picture and the links stand in the Claude manifest and in the part for OpenAI.
+ assert.deepEqual(Object.keys(open),['name','version','description','author','homepage','repository','license','keywords']);
  for(const [k,v] of Object.entries(open))assert.deepEqual(v,claude[k],k);
- assert.deepEqual(Object.keys(claude).filter(k=>!(k in open)).sort(),['$schema','documentationUrl','icon','supportUrl']);
- assert.equal($schema,'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json');
- assert.deepEqual(mcp,{$schema:'https://agent-plugins.org/schemas/1.1.0/mcp.schema.json',mcpServers:{'project-consulting-index':{type:'streamable-http',url:ENDPOINT}}});
+ assert.equal($schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+ assert.deepEqual(mcp,{$schema:'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',mcpServers:{'project-consulting-index':{type:'streamable-http',url:ENDPOINT}}});
+ assert.deepEqual(Object.keys(extensions),['com.openai']);assert.deepEqual(Object.keys(extensions['com.openai']),['interface']);
+ const {interface:ui}=extensions['com.openai'];
+ assert.deepEqual([ui.displayName,ui.developerName,ui.websiteURL,ui.supportURL,ui.privacyPolicyURL,ui.termsOfServiceURL],
+  [claude.displayName,claude.author.name,claude.homepage,claude.supportUrl,claude.privacyPolicyUrl,claude.termsOfServiceUrl]);
 });
-test('plugin: text and one picture only, nothing that runs on the computer',()=>{
- assert.deepEqual(files(),['.claude-plugin/icon.png','.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','mcp.json','plugin.json','skills/find-mcp-server/SKILL.md']);
+test('plugin: text and pictures only, nothing that runs on the computer',()=>{
+ assert.deepEqual(files(),['.claude-plugin/icon.png','.claude-plugin/plugin.json','.mcp.json','LICENSE','README.md','assets/icon-dark.png','assets/icon.png','mcp.json','plugin.json','skills/find-mcp-server/SKILL.md']);
  for(const f of files())assert.ok(statSync(new URL(f,dir)).size<256*1024,f);
  // The Claude directory takes the picture from this place.
  assert.equal(json('.claude-plugin/plugin.json').icon,'./.claude-plugin/icon.png');

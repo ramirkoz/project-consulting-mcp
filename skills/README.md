@@ -7,7 +7,7 @@ Two reusable [Agent Skills](https://agentskills.io/specification) for working wi
 | [index-mcp-discovery](index-mcp-discovery/SKILL.md) | Find MCP servers for a task, shortlist, compare exact names and inspect installation declarations; [decision workflow](index-mcp-discovery/references/decision-workflows.md) | [Configuration](index-mcp-discovery/assets/mcp-config.example.json) · [Workflow](index-mcp-discovery/assets/workflow.json) |
 | [coster-local-billing-audit](coster-local-billing-audit/SKILL.md) | Audit owner-selected local AI billing exports and explain cost evidence; [audit triage](coster-local-billing-audit/references/audit-triage.md) | [Configuration](coster-local-billing-audit/assets/mcp-config.example.json) · [Workflow](coster-local-billing-audit/assets/workflow.json) |
 
-For Claude Code there is also a small [plugin](../plugins/project-consulting-index/README.md): the remote Index connector and one skill, `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`.
+For Claude Code and Codex there is also a small [plugin](../plugins/project-consulting-index/README.md): the remote Index connector and one skill. Its page has the install commands for both.
 
 ## Integrate in an agent
 

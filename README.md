@@ -2,7 +2,7 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept.
+**Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept · [terms of use](https://pc.zp.ua/index/terms/).
 
 **Current release: 0.1.16** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.16) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.16). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
@@ -16,7 +16,7 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [Portable Agent Skills and workflow examples](skills/README.md) for MCP server discovery and owner-selected local AI billing audit. Use the skill relevant to the task; review its instructions and configure the pinned interface independently. [Machine-readable inventory](skills/catalog.json). No package upgrade or new server required.
 
-[Claude Code plugin](plugins/project-consulting-index/README.md): the remote Index connector and a skill that knows which tool answers which question. Install it with `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. The same folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code, Cursor, GitHub Copilot, ChatGPT, Codex and other apps read.
+[Plugin for Claude Code and Codex](plugins/project-consulting-index/README.md): the remote Index connector and a skill that knows which tool answers which question. In Claude Code: `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. In Codex: `codex plugin marketplace add ramirkoz/project-consulting-mcp`, then `codex plugin add project-consulting-index@ramirkoz-agent-skills`. The folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code, Cursor, GitHub Copilot, ChatGPT, Codex and other apps read.
 
 [Version-pinned agent integration recipes](docs/agent-recipes/README.md) include local stdio configuration, bounded server-side HTTP examples and the separate owner-selected Coster Local workflow.
 
