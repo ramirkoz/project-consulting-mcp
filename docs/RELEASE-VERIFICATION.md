@@ -4,10 +4,10 @@ Recorded on 2026-12-25. These are the SHA-256 digests of the exact accepted npm 
 
 | Package | Accepted archive SHA-256 |
 | --- | --- |
-| [@ramirkoz/project-consulting-mcp@0.1.12](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.12) | `5823c6575f792c2488a8c29707938e1bf61b95a2c6960325f77295016c903d0f` |
+| [@ramirkoz/project-consulting-mcp@0.1.13](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.13) | `939b78ae438cdf7a943f004f8cf6a6971bf53d47ed2d458b890532441cbcf08a` |
 | [@ramirkoz/coster-local@0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | `82e480655bf08cadfe61aa2a0674d0f4b7f7502ad96bfd24291e0b31970c695f` |
 
-Official MCP Registry records: [Index 0.1.12](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.12) and [Coster Local 0.0.11](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.11). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
+Official MCP Registry records: [Index 0.1.13](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.13) and [Coster Local 0.0.11](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.11). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
 
 ## Verify without installing or executing a package
 
@@ -18,12 +18,12 @@ set -euo pipefail
 umask 077
 work=$(mktemp -d)
 cd "$work"
-npm view @ramirkoz/project-consulting-mcp@0.1.12 dist.integrity \
+npm view @ramirkoz/project-consulting-mcp@0.1.13 dist.integrity \
   --registry=https://registry.npmjs.org/
 npm view @ramirkoz/coster-local@0.0.11 dist.integrity \
   --registry=https://registry.npmjs.org/
 
-index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.12 dist.tarball \
+index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.13 dist.tarball \
   --registry=https://registry.npmjs.org/)
 coster_url=$(npm view @ramirkoz/coster-local@0.0.11 dist.tarball \
   --registry=https://registry.npmjs.org/)
@@ -34,7 +34,7 @@ curl --fail --silent --show-error --proto '=https' --max-time 60 \
 curl --fail --silent --show-error --proto '=https' --max-time 60 \
   "$coster_url" -o coster-local.tgz
 printf '%s  %s\n' \
-  5823c6575f792c2488a8c29707938e1bf61b95a2c6960325f77295016c903d0f index.tgz \
+  939b78ae438cdf7a943f004f8cf6a6971bf53d47ed2d458b890532441cbcf08a index.tgz \
   82e480655bf08cadfe61aa2a0674d0f4b7f7502ad96bfd24291e0b31970c695f coster-local.tgz \
   | sha256sum -c -
 ```

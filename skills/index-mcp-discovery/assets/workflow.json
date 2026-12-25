@@ -21,7 +21,7 @@
       "chooseOne": [
         {
           "transport": "configured-local-mcp",
-          "when": "Index MCP 0.1.12 explicitly configured; full-text tool checks capability",
+          "when": "Index MCP 0.1.13 explicitly configured; full-text tool checks capability",
           "call": {
             "tool": "index_full_text_search",
             "exampleArguments": {
