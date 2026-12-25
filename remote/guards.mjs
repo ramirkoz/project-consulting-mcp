@@ -13,15 +13,14 @@ const METHODS=new Set(["initialize","ping","server/discover","tools/list","tools
   "resources/templates/list","prompts/list","completion/complete","logging/setLevel"]);
 const NOTIFICATION=/^notifications\/[a-z][A-Za-z_/]{0,60}$/;
 const ROUTES=new Map([
-  ["/api/v1/index/capabilities","GET"],["/api/v1/index/agent-purpose-search","POST"],
-  ["/index-agent/v1/capabilities","GET"],["/index-agent/v1/agent-fts-search","POST"],
+  ["/index-agent/v1/capabilities","GET"],["/index-agent/v1/agent-fts-search","POST"],["/index-agent/v1/agent-purpose-search","POST"],
   ["/index-agent/v1/agent-structured-shortlist","POST"],["/index-agent/v1/agent-exact-compare","POST"],
   ["/index-agent/v1/agent-installation-metadata","POST"],["/index/changes/index.json","GET"]
 ]);
 const CHANGE_DAY=/^\/index\/changes\/20\d\d-\d\d-\d\d\.json$/;
 const routeMethod=p=>ROUTES.get(p)??(CHANGE_DAY.test(p)?"GET":undefined);
 const SAFE_HEADERS={"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"};
-const MESSAGES={404:"Not found",405:"Use POST",413:"Request too large",415:"Use application/json",429:"Rate limit reached",431:"Headers too large",503:"Service unavailable"};
+const MESSAGES={404:"Not found",405:"Use POST",413:"Request too large",415:"Use application/json",429:"Rate limit reached: all users share it, retry after the given time",431:"Headers too large",503:"Service unavailable"};
 export function reply(status,code,extra={}){
   return new Response(JSON.stringify({jsonrpc:"2.0",id:null,error:{code,message:MESSAGES[status]||"Request rejected"}}),
     {status,headers:{...SAFE_HEADERS,...extra}});
@@ -51,7 +50,7 @@ export function bodyGate(body){
   if(body.method==="tools/call"&&!TOOLS.has(body.params?.name))return rpcError(id,-32602,"Unknown tool");
   return null;
 }
-export function makeLimiter({maxRequests=120,maxActive=4,now=Date.now}={}){
+export function makeLimiter({maxRequests=600,maxActive=8,now=Date.now}={}){
   let start=now(), count=0, active=0;
   return {
     take(){

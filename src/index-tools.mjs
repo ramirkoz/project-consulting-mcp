@@ -4,10 +4,14 @@ import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,indexStructuredSho
 import {USER_AGENT} from './version.mjs';
 import {listingLine,numbered,facts,line,UNTRUSTED} from './result-text.mjs';
 import {TEMPLATE_CLIENTS,installationLines,onlyClient,templateLines} from './installation-text.mjs';
+import {comparisonLines} from './comparison-text.mjs';
+import {capabilitiesProjection,capabilitiesText} from './capabilities.mjs';
 const ORIGIN='https://pc.zp.ua';
 const TIMEOUT_MS=15000;
 const EXACT_COMPARE_NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
 
+// All users share the limits; they renew by themselves, so a loop of retries only prolongs the wait.
+export const RATE_LIMIT_TEXT='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
 const INVALID={
   400:'INVALID_SEARCH_TERM',
   413:'SEARCH_TOO_LARGE',
@@ -50,7 +54,7 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
   }
   if(!response?.ok){
     const code=errorCodes[response?.status]||INVALID[response?.status]||'INDEX_UNAVAILABLE';
-    return error(code,response?.status===429?'Rate limit reached. Try again later.':
+    return error(code,response?.status===429?RATE_LIMIT_TEXT:
       response?.status===400?'Check the search term and retry.':
       response?.status===413?'Search request is too large.':
       code==='STRUCTURED_SHORTLIST_UNAVAILABLE'?
@@ -69,7 +73,7 @@ export async function searchIndex(args={},options={}){
   const failure=validateSearch(args);
   if(failure)return error('INVALID_SEARCH_TERM',failure);
   const {query,limit=12,offset=0}=args;
-  const payload=await request('/api/v1/index/agent-purpose-search',{
+  const payload=await request('/index-agent/v1/agent-purpose-search',{
     method:'POST',body:{search:query,offset,limit},...options
   });
   if(payload.isError)return payload;
@@ -82,19 +86,16 @@ export async function searchIndex(args={},options={}){
     return error('INVALID_INDEX_RESPONSE','Index response did not match the public metadata-only contract.');
   const items=payload.items.slice(0,limit);
   return {structuredContent:payload,content:[{type:'text',text:
-    (items.length?payload.totalMatches+' matches in the dated historical catalog, '+(offset+1)+'\u2013'+(offset+items.length)+' shown. '+UNTRUSTED+'\n'+
+    (items.length?payload.totalMatches+' matches in the dated catalog (census of 2026-09-13 and registry updates), '+(offset+1)+'\u2013'+(offset+items.length)+' shown. '+UNTRUSTED+'\n'+
       numbered(items,x=>listingLine(x,180)):'No matching catalog entries.')+
     '\nMetadata only. Listings do not prove uptime, safety, or successful use. Check official records before installing.'}]};
 }
 export async function indexCapabilities(options={}){
-  const payload=await request('/api/v1/index/capabilities',options);
+  const payload=await request('/index-agent/v1/capabilities',options);
   if(payload.isError)return payload;
-  if(payload.ok!==true||payload.product!=='Project Consulting Index'||
-     !indexCapabilitiesOutputSchema.safeParse(payload).success)
-    return error('INVALID_INDEX_RESPONSE','Capabilities response did not match the Index API contract.');
-  return {structuredContent:payload,content:[{type:'text',text:
-    'Project Consulting Index capabilities (public API). Listing metadata is not verified task success or safety proof.\n'+
-    JSON.stringify(payload)}]};
+  const checked=indexCapabilitiesOutputSchema.safeParse(capabilitiesProjection(payload));
+  if(!checked.success)return error('INVALID_INDEX_RESPONSE','Capabilities response did not match the Index API contract.');
+  return {structuredContent:checked.data,content:[{type:'text',text:capabilitiesText(checked.data)}]};
 }
 
 
@@ -174,21 +175,21 @@ export function validateExactCompare(args={}){
   return 'Comparison request exceeds the 640-byte limit.';
  return null;
 }
-const censusText=h=>h?'\n   '+facts(['census of '+h.checkedAt+': verdict '+(h.verdictAtCensus??'unknown'),h.registryStatusAtCensus?'registry status '+h.registryStatusAtCensus:null,
- h.repositoryStatusAtCensus?'repository '+h.repositoryStatusAtCensus.replace(/_/g,' '):null,
- h.remoteInitializeOkAtCensus===null?null:'remote endpoints that answered initialize: '+h.remoteInitializeOkAtCensus]):'';
 export async function compareIndexServers(args={},options={}){
  const invalid=validateExactCompare(args);
  if(invalid)return error('INVALID_AGENT_COMPARE_REQUEST',invalid);
  const names=[...args.names];
- const payload=await request('/index-agent/v1/agent-exact-compare',{
-  method:'POST',body:{names},errorCodes:{
+ const call=extra=>request('/index-agent/v1/agent-exact-compare',{
+  method:'POST',body:{names,...extra},errorCodes:{
    400:'INVALID_AGENT_COMPARE_REQUEST',
    413:'COMPARE_TOO_LARGE',
    429:'RATE_LIMITED',
    503:'AGENT_COMPARE_UNAVAILABLE'
   },...options
  });
+ let payload=await call({details:true});
+ // An Index deployment without the details rejects the unknown flag: retry once without it.
+ if(payload.isError&&payload.structuredContent?.error==='INVALID_AGENT_COMPARE_REQUEST')payload=await call({});
  if(payload.isError)return payload;
  if(!indexExactCompareOutputSchema.safeParse(payload).success||
     payload.requested!==names.length||payload.items.length!==names.length||
@@ -196,12 +197,12 @@ export async function compareIndexServers(args={},options={}){
     payload.items.some((item,i)=>item.name!==names[i]))
   return error('INVALID_INDEX_RESPONSE',
     'Index exact comparison did not match its bounded publisher-metadata-only contract.');
- const summary=UNTRUSTED+'\n'+numbered(payload.items,x=>x.found?listingLine(x,300)+'\n   '+facts([x.publisherStatus+' publisher status',x.version?'version '+line(x.version,60):null,
-  x.verification,x.repositoryUrl?'repository '+x.repositoryUrl:'no public repository link',x.endpointUrl?'endpoint '+x.endpointUrl:'no public endpoint link'])+censusText(x.historicalEvidence):
-  x.name+': not in current local metadata');
+ const summary=UNTRUSTED+'\n'+numbered(payload.items,x=>x.found?[listingLine(x,300),...comparisonLines(x)].join('\n   '):
+  x.name+': not in the Index. index_full_text_search finds the exact name of a listed server.');
  return {
   structuredContent:payload,
   content:[{type:'text',text:summary+
+   (typeof payload.registrySnapshot?.newestRetrievedAt==='string'?'\nRegistry snapshot of '+payload.registrySnapshot.newestRetrievedAt.slice(0,10)+'.':'')+
    '\nPublisher and dated historical metadata only. This does not verify MCP tool execution, installation, security, task success, or current uptime.'}]
  };
 }

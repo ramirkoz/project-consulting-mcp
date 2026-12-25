@@ -17,14 +17,14 @@ export const TOOL_DESCRIPTIONS=Object.freeze({
   'Listings are not proof of safety, uptime or task success.',
  index_shortlist_mcp_servers:'Narrow the dated historical Index catalog with explicit filters (source, status, public HTTPS link) when a plain search returns too much; not for first discovery. '+
   'Metadata only: no MCP execution, uptime, safety or task-success verification.',
- index_compare_mcp_servers:'Use when you already have 2\u20134 exact MCP server names and need their dated Index publisher metadata side by side: description, version, status, repository, endpoint and census evidence. '+
-  'No verified uptime, safety, installation, tool execution or task success.',
+ index_compare_mcp_servers:'Use when you already have 2\u20134 exact MCP server names and need them side by side: status, version and release date, declared packages and remote endpoints with the settings each one needs, '+
+  'license, repository activity, quality checks and the Index\u2019s own live check, from the nightly registry snapshot, plus dated census evidence. No verified uptime, safety, installation, tool execution or task success.',
  index_installation_metadata:'Use when you have one exact MCP server name and need how to install or connect it: dated publisher-declared packages, remote endpoints and required settings. '+
   'client adds a configuration template for one app, such as Claude Code, VS Code or Codex; templates: true adds them for every supported app. Templates are text with placeholders instead of secrets: nothing is installed or run. '+
   'Also returned by default: live checks, the Index\u2019s own dated observation of whether each public endpoint answered MCP initialize and which tool names it listed, '+
   'and quality signals, published checks with dated facts on release, license, deprecation, advisories, provenance and the GitHub repository (liveChecks: false or qualitySignals: false omits them). '+
   'No installation, authentication, security, uptime or task-success verification.',
- index_capabilities:'Which Project Consulting Index features, limits and evidence caveats apply right now, as published by the Index API; not a server search.',
+ index_capabilities:'What works right now and how fresh it is: available tools, coverage and dates of live checks and quality signals, clients with configuration templates and the request limits shared by all users, as published by the Index API; not a server search.',
  index_catalog_changes:'Use for what is new or removed in the Official MCP Registry recently, not for task search: servers added in the last 1\u20137 daily logs (declared package registries, remote transports, whether a required secret is declared) and, optionally, servers that disappeared. '+
   'Filters added servers by registry, remote transport or required secret. Listings only: no usage, safety, uptime or task-success verification.',
  index_similar_servers:'Use when you have one exact MCP server name and want alternatives to it: candidates whose public listings share the key terms of its own listing (product name, title, description), ranked by shared terms. '+

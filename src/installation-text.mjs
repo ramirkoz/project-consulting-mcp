@@ -53,7 +53,8 @@ function templateText(o,client){
  const t=o.templates?.[client],open=facts([o.incomplete?'incomplete: '+o.incompleteReasons.map(words).join(', '):null,o.notes.length?o.notes.map(words).join(', '):null]);
  const tail=open?'\n'+open.charAt(0).toUpperCase()+open.slice(1)+'.':'';
  if(!t||t.available!==true)return what+': no configuration for this client'+(t?.reason?' ('+words(t.reason)+')':'')+'.'+tail;
- if(t.format==='ui')return what+': '+facts([t.content?.steps,t.content?.url,t.content?.authentication?'authentication: '+words(t.content.authentication):null])+'.'+tail;
+ if(t.format==='ui')return what+': '+facts([t.content?.steps,t.content?.url,t.content?.authentication?'authentication: '+words(t.content.authentication):null,
+  Array.isArray(t.content?.requestHeaders)&&t.content.requestHeaders.length?'request headers: '+t.content.requestHeaders.join(', '):null])+'.'+tail;
  const paths=t.paths?' ('+Object.entries(t.paths).map(([os,p])=>os+': '+p).join('; ')+')':'';
  return what+', file '+t.file+paths+':\n'+(typeof t.content==='string'?t.content.trimEnd():JSON.stringify(t.content,null,2))+(t.cli?'\nThe same as a command: '+t.cli:'')+tail;
 }

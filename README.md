@@ -4,11 +4,11 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept.
 
-**Current release: 0.1.14** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.14) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.14). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
+**Current release: 0.1.15** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.15) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.15). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
-**Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
+**Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses; the limits are shared by all users ([current numbers](https://pc.zp.ua/index/connect/#limits)). Send public identifiers and generic keywords only.
 
-**New in 0.1.14: complete answers in every client.** Some MCP clients show the model only the text of a result, so the text now carries the findings themselves: names, descriptions, warnings, packages, endpoints, required settings and dated checks. `index_installation_metadata` takes an optional `client` (for example `claude_code`, `vscode`, `codex`) and returns the configuration template for that one client in an answer less than half the size. Tool names, inputs and structured results of 0.1.13 keep working.
+**New in 0.1.15: a comparison to decide on.** `index_compare_mcp_servers` reads the nightly registry snapshot and shows 2–4 servers side by side with their declared packages and remote endpoints, the settings each one needs, release date, license, repository activity, quality checks and live check. `index_capabilities` answers in a few lines what works now, how fresh the data is and which limits apply. On the remote endpoint, parallel calls wait a moment for a free place instead of being refused. Tool names and inputs are unchanged.
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
@@ -30,7 +30,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.14](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.14) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.15](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.15) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
@@ -54,16 +54,16 @@ Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) fo
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.14
+## Tools in release 0.1.15
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
 | `index_full_text_search` | Full-text search: public `search`, optional `limit` (1–24, default 12), optional `explain`, closed `constraints`, `liveChecks` (per-result live check, default on) and `qualitySignals` (per-result quality signals, default on) | Live agent FTS API; checks capabilities first; bounded top-k, no total count or automatic retries |
-| `index_search_mcp_servers` | Purpose-based Index search | Existing read-only API |
+| `index_search_mcp_servers` | Purpose search over the dated catalog, with offset paging and a total count | Live `/index-agent/v1/agent-purpose-search` API |
 | `index_shortlist_mcp_servers` | Explicit publisher-metadata filtering | Existing Index Agent API |
-| `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side** | Live `/index-agent/v1/agent-exact-compare` HTTP API |
+| `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side**: packages, remote endpoints, needed settings, release, license, repository, quality checks and live check | Live `/index-agent/v1/agent-exact-compare` HTTP API |
 | `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `client` for one client’s configuration template or `templates: true` for all; live checks of public remote endpoints and quality signals by default (`liveChecks: false`, `qualitySignals: false` to omit) | Live `/index-agent/v1/agent-installation-metadata` API |
-| `index_capabilities` | Get supported Index features | Existing read-only API |
+| `index_capabilities` | What works now, how fresh the data is, shared limits | Live `/index-agent/v1/capabilities` API |
 | `index_similar_servers` | Alternatives to one exact MCP server, ranked by shared public listing terms | Live agent FTS API, one search per key term |
 | `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
 | `coster_export_guide` | Static billing-export instructions: OpenAI, OpenRouter, Anthropic, Gemini, Together AI, Fireworks AI | No uploaded-file access |
@@ -88,13 +88,13 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.14
+npx -y @ramirkoz/project-consulting-mcp@0.1.15
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.14"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.15"]}}}
 ```
 
 The exact source commit and npm integrity of the current release are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
@@ -102,6 +102,8 @@ The exact source commit and npm integrity of the current release are recorded in
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
 ## Earlier releases
+
+**New in 0.1.14: complete answers in every client.** Some MCP clients show the model only the text of a result, so the text now carries the findings themselves: names, descriptions, warnings, packages, endpoints, required settings and dated checks. `index_installation_metadata` takes an optional `client` (for example `claude_code`, `vscode`, `codex`) and returns the configuration template for that one client in an answer less than half the size. Tool names, inputs and structured results of 0.1.13 keep working.
 
 **New in 0.1.13: the source repository.** Quality signals now also cover the GitHub repository a publisher declares: whether it is public, archived, pushed to in the last 180 days and owned by the publisher, with its license and current address. Installation metadata returns the facts in `qualitySignals.repository`; a server without a repository is not marked down for it. The listing now carries an icon.
 

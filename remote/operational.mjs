@@ -11,15 +11,17 @@ export function createOperationalHandler({gate,fetchImpl}={}){
   const inner=createRemoteIndexHandler({fetchImpl:async(url,opts)=>{
     const lease=context.getStore();
     if(!lease||lease.closed||opts?.signal?.aborted)return unavailable();
-    try{if(!gate.reserveEgress(lease.id))return unavailable();}
+    try{if(!gate.reserveEgress(lease.id))return refused();}
     catch{return unavailable();}
     const token={};lease.pending.add(token);
     // Any rejected/aborted request or incomplete response retains its lease.
     // The remote server may still be processing after client-side cancellation.
     const response=await fetchImpl(url,opts);
     if(!(response instanceof Response))throw new TypeError("invalid upstream response");
-    if(!response.body){
-      if(response.status===200&&!opts?.signal?.aborted)lease.pending.delete(token);
+    // An answer with an error status ends the call as well: the tool explains it to the caller and the place is free again.
+    // Only silence is uncertain: no answer at all, or a body that never completed.
+    if(!response.body||response.status!==200){
+      if(!opts?.signal?.aborted)lease.pending.delete(token);
       return response;
     }
     const reader=response.body.getReader();
@@ -28,7 +30,7 @@ export function createOperationalHandler({gate,fetchImpl}={}){
         try{
           const item=await reader.read();
           if(item.done){
-            if(response.status===200&&!opts?.signal?.aborted)lease.pending.delete(token);
+            if(!opts?.signal?.aborted)lease.pending.delete(token);
             reader.releaseLock();controller.close();
           }else controller.enqueue(item.value);
         }catch(e){controller.error(e);}

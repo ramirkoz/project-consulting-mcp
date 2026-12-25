@@ -5,7 +5,7 @@ import {line,listingLine} from '../src/result-text.mjs';
 import {indexFullTextSearch} from '../src/index-full-text.mjs';
 import {similarServers} from '../src/index-similar.mjs';
 import {catalogChanges} from '../src/index-changes.mjs';
-import {searchIndex,structuredIndexShortlist,compareIndexServers,indexCapabilities,installationMetadata} from '../src/index-tools.mjs';
+import {searchIndex,structuredIndexShortlist,compareIndexServers,installationMetadata} from '../src/index-tools.mjs';
 import {TEMPLATE_CLIENTS} from '../src/installation-text.mjs';
 import {QUALITY} from './quality-fixture.mjs';
 const proof='publisher_declared_installation_metadata_only';
@@ -64,18 +64,16 @@ test('similar servers and recent changes are listed in the text',async()=>{
  assert.match(c,/Disappeared:\n- 2026-12-25 io\.c\/three 2\.0\.0/);assert.match(c,/not usage, installs, safety, uptime or quality/);
 });
 
-test('historical catalog: totals, descriptions and links; capabilities are never cut',async()=>{
+test('historical catalog: totals, descriptions and links',async()=>{
  const entry={name:'io.example/db',title:'Example DB',description:'Query databases.',verification:'REGISTRY_METADATA_ONLY'};
  assert.match(text(await searchIndex({query:'database',limit:1,offset:1},{fetchImpl:async()=>json({ok:true,proof:'metadata_only',taskSuccessVerified:false,totalMatches:7,items:[entry]})})),
-  /^7 matches in the dated historical catalog, 2\u20132 shown\..*\n1\. io\.example\/db \(Example DB\): Query databases\./);
+  /^7 matches in the dated catalog \(census of 2026-09-13 and registry updates\), 2\u20132 shown\..*\n1\. io\.example\/db \(Example DB\): Query databases\./);
  const list={ok:true,proof:'metadata_only',taskSuccessVerified:false,currentUptimeVerified:false,independentTaskVerification:false,paymentRequired:false,researchContributionRecorded:false,
   agentTransport:'structured_publisher_metadata_only',selectionScope:'full_local_metadata_before_ranking',rankingVersion:'index-catalog-ranking-v3-unchanged',totalMatches:7,eligibleCatalogRows:100,offset:0,limit:1,
   hasMore:true,nextOffset:1,filtersApplied:{sourceCodes:[],statuses:[],requireRepositoryUrl:false,requireEndpointUrl:false,excludeDeprecated:true},
   items:[{...entry,sourceCode:'MCP_OFFICIAL_REGISTRY',status:'active',endpointUrl:null,repositoryUrl:'https://github.com/example/db'}]};
  assert.match(text(await structuredIndexShortlist({query:'database',limit:1},{fetchImpl:async()=>json(list)})),
   /^7 matches, more from offset 1\..*\n1\. io\.example\/db \(Example DB\): Query databases\. \[active publisher status; REGISTRY_METADATA_ONLY; repository https:\/\/github\.com\/example\/db\]/);
- const big={ok:true,product:'Project Consulting Index',schemaVersion:'0.5.0',notes:'x'.repeat(6000),last:'end'};
- assert.ok(text(await indexCapabilities({fetchImpl:async()=>json(big)})).endsWith(JSON.stringify(big)));
 });
 test('comparison: every server with version, links and census evidence',async()=>{
  const none={installCommand:null,installationVerified:false,taskSuccessVerified:false,currentUptimeVerified:false},names=['io.example/db','io.example/none'];
@@ -86,7 +84,7 @@ test('comparison: every server with version, links and census evidence',async()=
   {name:names[1],found:false,reason:'NOT_IN_CURRENT_LOCAL_METADATA',...none}],proof:'publisher_metadata_only',...flags,securityCertificationVerified:false,paymentRequired:false,researchContributionRecorded:false,
   agentTransport:'typed_publisher_metadata_comparison',notice:'Publisher metadata only, never a certification.'};
  const t=text(await compareIndexServers({names},{fetchImpl:async()=>json(answer)}));
- assert.match(t,/1\. io\.example\/db \(Example DB\): Query databases\.\n   active publisher status; version 1\.2\.3; REGISTRY_METADATA_ONLY; repository https:\/\/github\.com\/example\/db; no public endpoint link\n   census of 2026-09-13: verdict healthy; registry status active; repository not found\n2\. io\.example\/none: not in current local metadata/);
+ assert.match(t,/1\. io\.example\/db \(Example DB\): Query databases\.\n   active publisher status; version 1\.2\.3; REGISTRY_METADATA_ONLY; repository https:\/\/github\.com\/example\/db; no public endpoint link\n   census of 2026-09-13: verdict healthy; registry status active; repository not found\n2\. io\.example\/none: not in the Index\. index_full_text_search finds the exact name/);
 });
 
 // One server: what to install or connect, and one client's configuration on request.
@@ -103,7 +101,7 @@ const templates={version:'pcdf-p36-templates-v1',documentedAt:'2026-12-22',serve
    claude_connector:{available:false,reason:'local_package_not_a_connector'}}}),
  option('remote:0',{deployment:'remote',transport:'streamable-http',url:remote.url,notes:['authorization_env_holds_full_header_value'],
   templates:{codex:{available:true,format:'toml',file:'.codex/config.toml',content:'[mcp_servers.db]\nurl = "https://db.example.com/mcp"\n'},claude_code:{available:true,format:'json',file:'.mcp.json',content:{mcpServers:{db:{type:'http',url:remote.url}}},cli:'claude mcp add db'},
-   claude_connector:{available:true,format:'ui',file:null,content:{url:remote.url,steps:'Add custom connector',authentication:'declared_secret_header'}}}})],
+   claude_connector:{available:true,format:'ui',file:null,content:{url:remote.url,steps:'Add custom connector',authentication:'declared_secret_header',requestHeaders:['Authorization']}}}})],
  optionsCapped:false,placeholders:'Replace <SET_\u2026> locally.',proof,installationVerified:false,authenticationVerified:false,taskSuccessVerified:false,commandExecuted:false,secretsIncluded:false};
 const envelope={ok:true,name,free:true,paymentRequired:false,proof,...flags,found:true,item};
 const install=(args,answer)=>{const sent=[];return installationMetadata({name,liveChecks:false,qualitySignals:false,...args},{fetchImpl:async(u,o)=>{sent.push(JSON.parse(o.body));return json(answer);}}).then(r=>({r,sent}));};
@@ -124,7 +122,7 @@ test('client: one configuration instead of nine, as text too; unknown clients ne
  const code=text((await install({client:'claude_code',templates:false},{...envelope,templates})).r);
  assert.match(code,/file \.mcp\.json:\n\{\n  "mcpServers": \{/);assert.match(code,/\nThe same as a command: claude mcp add db/);
  const ui=text((await install({client:'claude_connector'},{...envelope,templates})).r);
- assert.match(ui,/package:0 .*: no configuration for this client \(local package not a connector\)\./);assert.match(ui,/remote:0 .*: Add custom connector; https:\/\/db\.example\.com\/mcp; authentication: declared secret header\./);
+ assert.match(ui,/package:0 .*: no configuration for this client \(local package not a connector\)\./);assert.match(ui,/remote:0 .*: Add custom connector; https:\/\/db\.example\.com\/mcp; authentication: declared secret header; request headers: Authorization\./);
  const all=await install({templates:true},{...envelope,templates});
  assert.deepEqual(all.r.structuredContent.templates.clients,[...TEMPLATE_CLIENTS]);assert.match(text(all.r),/pass client: claude_code, claude_desktop, /);
  for(const client of ['cursor','',null,1]){const x=await install({client},envelope);assert.equal(x.r.isError,true,String(client));assert.equal(x.sent.length,0);}

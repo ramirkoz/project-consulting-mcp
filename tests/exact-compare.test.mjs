@@ -59,7 +59,7 @@ test('P15f input contract refuses unsupported, duplicate and fuzzy queries BEFOR
  assert.equal(validateExactCompare(valid),null);
 });
 
-test('P15f exactly one read-only POST, only names, preserves dated evidence and missing rows',async()=>{
+test('P15f exactly one read-only POST with names and the details flag, preserves dated evidence and missing rows',async()=>{
  const seen=[];
  const result=await compareIndexServers(valid,{fetchImpl:async(url,options)=>{
   seen.push({url,options});return reply(envelope());
@@ -68,7 +68,7 @@ test('P15f exactly one read-only POST, only names, preserves dated evidence and 
  assert.equal(seen[0].url,'https://pc.zp.ua/index-agent/v1/agent-exact-compare');
  assert.equal(seen[0].options.method,'POST');
  assert.equal(seen[0].options.redirect,'error');
- assert.deepEqual(JSON.parse(seen[0].options.body),valid);
+ assert.deepEqual(JSON.parse(seen[0].options.body),{...valid,details:true});
  assert.equal(seen[0].options.headers['Content-Type'],'application/json');
  assert.equal(seen[0].options.headers['User-Agent'],USER_AGENT);
  assert.equal(Object.keys(seen[0].options.headers)
@@ -109,8 +109,43 @@ test('P15f unavailable and invalid HTTP return MCP errors, never invented empty 
   const result=await compareIndexServers(valid,{fetchImpl:async()=>{
    hits++;return reply({},status);
   }});
-  assert.equal(hits,1);
+  // 400 can also mean an Index without the details flag: one more try without it, never a loop.
+  assert.equal(hits,status===400?2:1);
   assert.equal(result.isError,true);
   assert.equal(result.structuredContent.error,code);
  }
+});
+
+const details={
+ retrievedAt:'2026-12-25T02:41:56.980Z',publisherStatus:'active',packageCount:6,remoteCount:1,
+ packages:[{registryType:'npm',identifier:'@example/pdf',version:'1.2.3',transport:'stdio',requiredSettings:['PDF_TOKEN','PDF_DIR'],secretSettings:['PDF_TOKEN','PDF_KEY']},
+  {registryType:'oci',identifier:'ghcr.io/example/pdf:1.2.3',version:null,transport:'stdio',requiredSettings:[],secretSettings:[]}],
+ remotes:[{type:'streamable-http',url:'https://api.example.org/mcp',requiredSettings:['X-Key'],secretSettings:['X-Key']}],
+ releasedAt:'2026-12-20T08:00:00.000Z',licenses:['MIT','non-standard'],
+ repository:{public:true,archived:true,pushedAt:'2026-05-01T00:00:00.000Z',movedTo:'https://github.com/example/pdf'},
+ quality:{passed:8,evaluated:10,warnings:['repository_not_archived'],notes:['repository_recent_push']},
+ liveCheck:{checkedAt:'2026-12-25T01:05:00.000Z',outcome:'tools_listed',respondedToInitialize:true,toolCount:7,endpointsObserved:1}
+};
+test('details of the nightly snapshot: checked, kept in the result and readable as text',async()=>{
+ const answer={...envelope([{...found,publisherStatus:'unknown',details:{...details,publisherStatus:'deleted'}},{...found,name:b,details:null}]),registrySnapshot:{appliedTo:1,newestRetrievedAt:'2026-12-25T02:45:12.401Z'}};
+ const r=await compareIndexServers(valid,{fetchImpl:async()=>reply(answer)}),t=r.content[0].text;
+ assert.deepEqual(r.structuredContent,answer);
+ for(const part of [
+  'deleted publisher status; version 1.2.3 released 2026-12-20; license MIT; repository https://github.com/example/pdf-reader (archived), last push 2026-05-01, now at https://github.com/example/pdf',
+  'Packages: npm @example/pdf 1.2.3 via stdio; requires PDF_TOKEN (secret), PDF_DIR; accepts secret PDF_KEY | oci ghcr.io/example/pdf:1.2.3 via stdio | and 4 more',
+  'Remote endpoints: streamable-http https://api.example.org/mcp; requires X-Key (secret)',
+  'Quality checks: 8 of 10 checks passed; warnings: the declared GitHub repository is archived; notes: no push to the declared repository for more than 180 days; live check 2026-12-25: answered MCP initialize and listed tools (7)',
+  'census of 2026-09-13: verdict healthy','Registry snapshot of 2026-12-25.'])assert.ok(t.includes(part),part+' in '+t);
+ // A name outside the registry snapshot keeps the short form.
+ assert.match(t,/\n2\. github:example\/pdf-cleaner .*\n   active publisher status; version 1\.2\.3; REGISTRY_METADATA_ONLY; repository \S+; endpoint https:/);
+ for(const broken of [{...details,quality:{...details.quality,passed:11}},{...details,liveCheck:{...details.liveCheck,outcome:'verified'}},{...details,packages:'npm'}]){
+  const bad=await compareIndexServers(valid,{fetchImpl:async()=>reply(envelope([{...found,details:broken},notFound]))});
+  assert.equal(bad.structuredContent.error,'INVALID_INDEX_RESPONSE');
+ }
+});
+test('an Index without the details flag still answers the comparison',async()=>{
+ const bodies=[];
+ const r=await compareIndexServers(valid,{fetchImpl:async(_u,o)=>{const body=JSON.parse(o.body);bodies.push(body);return body.details?reply({ok:false},400):reply(envelope());}});
+ assert.deepEqual(bodies,[{...valid,details:true},valid]);assert.equal(r.structuredContent.found,1);
+ assert.match(r.content[0].text,/repository https:\/\/github\.com\/example\/pdf-reader; endpoint https:\/\/api\.example\.org\/mcp/);
 });

@@ -5,9 +5,12 @@ import {closeSync,lstatSync,openSync,realpathSync} from "node:fs";
 import {dirname,isAbsolute,resolve} from "node:path";
 import {randomUUID} from "node:crypto";
 import {UPSTREAM_CALLS} from "./guards.mjs";
-// A lease outlives any request (25 s deadline + 3 s output), so a lease older than LEASE_TTL belongs to a dead request
-// (crashed worker, aborted client) and is reclaimed instead of blocking admission forever.
-export const WINDOW=60000, LEASE_TTL=90000, MAX_ACTIVE=4, MAX_REQUESTS=120, MAX_EGRESS=600, MAX_FILE=1024*1024;
+// A lease outlives any request (3 s body, 25 s deadline, 3 s output), so a lease older than LEASE_TTL belongs to a dead
+// worker and is reclaimed instead of blocking admission forever.
+// The limits, measured on HostPro 2026-12-25: one core, 40 entry processes for the whole account. A request at work takes
+// one entry process and its Index call another one, a waiting request one: 8 + 8 + 12 stays well below 40.
+// The Index API allows 2400 indexed requests per ten minutes; MAX_EGRESS leaves a sixth of them to everybody else.
+export const WINDOW=60000, LEASE_TTL=45000, MAX_ACTIVE=8, MAX_REQUESTS=600, MAX_EGRESS=200, MAX_ROWS=10000, MAX_FILE=1024*1024;
 const fail=()=>{throw new Error("AGGREGATE_UNAVAILABLE");};
 const identity=s=>[String(s.dev),String(s.ino)].join(":");
 function inspect(file,missing=false){
@@ -73,10 +76,11 @@ export function openAggregate(file,seal,{clock=Date.now}={}){
       const now=clock();
       if(rows.length!==1||rows[0].generation!==pin.generation||!Number.isSafeInteger(now)||now<rows[0].last_seen)fail();
       const count=t=>db.prepare("SELECT count(*) AS n FROM "+t).get().n;
-      if(count("leases")>MAX_ACTIVE||count("admissions")>MAX_REQUESTS||count("egress")>MAX_EGRESS)fail();
       db.prepare("UPDATE meta SET last_seen=?").run(now);
       for(const t of ["admissions","egress"])db.prepare("DELETE FROM "+t+" WHERE at<=?").run(now-WINDOW);
       db.prepare("DELETE FROM leases WHERE at<=?").run(now-LEASE_TTL);
+      // Checked after the cleanup and far above the limits: rows written under other limits (another release) only mean "busy".
+      if(["leases","admissions","egress"].some(t=>count(t)>MAX_ROWS))fail();
       const result=fn(db,now,count);
       check();db.exec("COMMIT");began=false;check();
       return result;
@@ -84,8 +88,10 @@ export function openAggregate(file,seal,{clock=Date.now}={}){
     finally{db.close();}
   }
   return Object.freeze({
+    // An id, null when the requests of this minute are used up, false when only all places are taken right now.
     admit(){return tx((db,now,count)=>{
-      if(count("leases")>=MAX_ACTIVE||count("admissions")>=MAX_REQUESTS)return null;
+      if(count("admissions")>=MAX_REQUESTS)return null;
+      if(count("leases")>=MAX_ACTIVE)return false;
       const id=randomUUID();
       db.prepare("INSERT INTO leases VALUES(?,0,?)").run(id,now);
       db.prepare("INSERT INTO admissions VALUES(?,?)").run(id,now);return id;

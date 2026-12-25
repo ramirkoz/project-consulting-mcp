@@ -90,6 +90,7 @@ export const indexFullTextOutputSchema=z.object({
   refinement:refinementOutput.optional(),
   liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional()
 });
+const LIMITED='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
 const fail=(error,message)=>({isError:true,structuredContent:{error,message},content:[{type:'text',text:error+': '+message}]});
 const maxBytes=512*1024;
 export async function requestJson(fetchImpl,path,body){
@@ -182,7 +183,7 @@ export async function indexFullTextSearch(input,{fetchImpl=globalThis.fetch}={})
      tokens.length<1||tokens.length>12||Buffer.byteLength(JSON.stringify({...fields,liveChecks:true}))>512)return fail('INVALID_SEARCH_TERM','Use short public identifiers or generic keywords only.');
   try{
     const caps=await requestJson(fetchImpl,'/index-agent/v1/capabilities');
-    if(caps.error)return fail(caps.error,'Unable to check Index capabilities. No automatic retry.');
+    if(caps.error)return fail(caps.error,caps.error==='RATE_LIMITED'?LIMITED:'Unable to check Index capabilities. No automatic retry.');
     const c=capability.safeParse(caps.value);
     if(!c.success)return fail('INVALID_INDEX_RESPONSE','Index capabilities did not match the expected public contract.');
     if(!c.data.freeAgentFtsSearch.configured)return fail('FTS_SEARCH_DISABLED','Full-text search is not configured.');
@@ -202,7 +203,7 @@ export async function indexFullTextSearch(input,{fetchImpl=globalThis.fetch}={})
     const wantQuality=parsed.data.qualitySignals!==false&&offersQualitySignals(c.data.freeAgentQualitySignals)&&Buffer.byteLength(withQuality)<=512;
     const body=wantQuality?withQuality:JSON.stringify(withLive);
     const result=await requestJson(fetchImpl,endpoint,body);
-    if(result.error)return fail(result.error,'Index search unavailable. No automatic retry.');
+    if(result.error)return fail(result.error,result.error==='RATE_LIMITED'?LIMITED:'Index search unavailable. No automatic retry.');
     const checked=indexFullTextOutputSchema.safeParse(result.value);
     if(!checked.success)return fail('INVALID_INDEX_RESPONSE','Search response did not match the metadata contract.');
     const p=checked.data;

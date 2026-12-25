@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {searchIndex,indexCapabilities,validateSearch} from '../src/index-tools.mjs';
 import {exportGuide,PROVIDERS} from '../src/coster-guide.mjs';
+import {CAPABILITIES} from './capabilities-fixture.mjs';
 const reply=(body,status=200)=>({ok:status>=200&&status<300,status,json:async()=>body});
 test('search validation rejects bad inputs before network',async()=>{
   assert.match(validateSearch({query:'a'}),/2–56/);
@@ -22,7 +23,7 @@ test('search forwards bounded query to official API without browser headers',asy
   };
   const out=await searchIndex({query:'PostgreSQL',limit:3,offset:2},{fetchImpl});
   assert.equal(seen.length,1);
-  assert.equal(seen[0].url,'https://pc.zp.ua/api/v1/index/agent-purpose-search');
+  assert.equal(seen[0].url,'https://pc.zp.ua/index-agent/v1/agent-purpose-search');
   assert.equal(seen[0].options.method,'POST');
   assert.deepEqual(JSON.parse(seen[0].options.body),{search:'PostgreSQL',offset:2,limit:3});
   assert.equal(Object.keys(seen[0].options.headers).some(x=>/^(?:origin|sec-fetch-)/i.test(x)),false);
@@ -45,15 +46,31 @@ test('network errors retry once, never indefinitely',async()=>{
   let count=0;
   const result=await indexCapabilities({fetchImpl:async()=>{
     count++;if(count===1)throw Error('temporary TCP');
-    return reply({ok:true,product:'Project Consulting Index',public:true,readOnly:true});
+    return reply(CAPABILITIES);
   }});
   assert.equal(count,2);
-  assert.equal(result.structuredContent.readOnly,true);
+  assert.equal(result.structuredContent.free,true);
 });
-test('capabilities stay metadata, not task verification',async()=>{
-  const result=await indexCapabilities({fetchImpl:async()=>reply({ok:true,product:'Project Consulting Index',features:['search'],uptimeVerified:false})});
-  assert.deepEqual(result.structuredContent,{ok:true,product:'Project Consulting Index',features:['search'],uptimeVerified:false});
-  assert.match(result.content[0].text,/not verified task success or safety proof/);
+test('capabilities: what works, how fresh the data is, shared limits; internals and disabled features stay out',async()=>{
+  const seen=[];
+  const r=await indexCapabilities({fetchImpl:async url=>{seen.push(url);return reply(CAPABILITIES);}}),p=r.structuredContent,t=r.content[0].text;
+  assert.deepEqual(seen,['https://pc.zp.ua/index-agent/v1/capabilities']);
+  assert.deepEqual(p.sharedRequestLimits,{windowSeconds:600,search:2400,purposeSearch:300});
+  assert.deepEqual([p.liveChecks.updated,p.liveChecks.endpointsChecked,p.qualitySignals.checks.length,p.tools.index_search_mcp_servers.censusDate],['2026-12-25',10100,2,'2026-09-13']);
+  assert.deepEqual([p.safetyVerified,p.uptimeVerified,p.taskSuccessVerified],[false,false,false]);
+  assert.doesNotMatch(JSON.stringify(p)+t,/agentDatasetSales|licensedAggregate|demandSignals|privacyNotice/);
+  for(const part of ['index_full_text_search: available; up to 24 results','no public documentation to build it from: cursor','reads the nightly registry snapshot','10,100 public endpoints checked, 5,842 answered MCP initialize; updated 2026-12-25',
+    'per 10 minutes: 2,400 requests for full-text search','no proof of safety, uptime or task success'])assert.ok(t.includes(part),part+' in '+t);
+  // A part the Index does not report is "not available", never a guess; a foreign or failed answer is an error.
+  const bare=await indexCapabilities({fetchImpl:async()=>reply({ok:true,product:'Project Consulting Index Agent Sidecar',freeAgentLiveChecks:'yes',sharedRequestLimits:{windowSeconds:600}})});
+  assert.deepEqual([bare.structuredContent.tools.index_full_text_search.available,bare.structuredContent.liveChecks.available,bare.structuredContent.sharedRequestLimits],[false,false,null]);
+  assert.match(bare.content[0].text,/index_full_text_search: not available right now/);
+  for(const bad of [{ok:false,product:'Project Consulting Index'},{ok:true,product:'Another service'},{}])
+    assert.equal((await indexCapabilities({fetchImpl:async()=>reply(bad)})).structuredContent.error,'INVALID_INDEX_RESPONSE');
+});
+test('a used-up shared limit says what to do',async()=>{
+  const r=await searchIndex({query:'abc'},{fetchImpl:async()=>reply({},429)});
+  assert.match(r.content[0].text,/^RATE_LIMITED: The request limit shared by all users .* renews within ten minutes/);
 });
 test('Coster guide is static, six providers (Together AI and Fireworks AI included); no local audits',()=>{
   assert.deepEqual(PROVIDERS,['openai','openrouter','anthropic','gemini','together','fireworks']);

@@ -4,7 +4,55 @@ import {createServer} from "node:http";
 import {createOperationalHandler} from "./operational.mjs";
 import {inspectRaw,fromBoundedBytes} from "./raw-gate.mjs";
 import {reply,readBounded,RESPONSE_LIMIT} from "./guards.mjs";
-const reject=(status)=>reply(status,status===503?-32603:-32600,status===429?{"retry-after":"60"}:status===405?{allow:"POST"}:{});
+const reject=(status,retryAfter=60)=>reply(status,status===503?-32603:-32600,status===429?{"retry-after":String(retryAfter)}:status===405?{allow:"POST"}:{});
+export const MAX_WAITING=12, MAX_WAIT_MS=6000;
+// A short line in front of the shared places. Agents call several tools at once and a call holds its place for well under
+// a second, so a request that finds all places taken waits its turn instead of being refused. Refused at once: when the
+// requests of the minute are used up (waiting cannot help) and when the line itself is full.
+export function makeLine(gate,{maxWaiting=MAX_WAITING,maxWaitMs=MAX_WAIT_MS,pollMs=150}={}){
+  const line=[];let timer=null,broken=false;
+  const settle=(w,value)=>{
+    const i=line.indexOf(w);if(i<0)return;
+    line.splice(i,1);clearTimeout(w.timer);w.signal.removeEventListener("abort",w.abort);w.resolve(value);
+  };
+  const all=value=>{for(const w of [...line])settle(w,value);};
+  function serve(){
+    clearTimeout(timer);timer=null;
+    try{
+      broken=false;
+      while(line.length){
+        const id=gate.admit();
+        if(id===null)return all({status:429,retryAfter:60});
+        if(!id)break;
+        settle(line[0],{id});
+      }
+    }catch{broken=true;}
+    // Places can also be freed by another worker process or by an expired lease, and a busy gate file is free again in
+    // milliseconds: look again shortly.
+    if(line.length)timer=setTimeout(serve,pollMs);
+  }
+  return {
+    async enter(signal){
+      if(!line.length){
+        let id;
+        try{id=gate.admit();}catch{return {status:503};}
+        if(id)return {id};
+        if(id===null)return {status:429,retryAfter:60};
+      }
+      if(line.length>=maxWaiting)return {status:429,retryAfter:2};
+      return new Promise(resolve=>{
+        const w={resolve,signal};
+        w.abort=()=>settle(w,{status:499});w.timer=setTimeout(()=>settle(w,broken?{status:503}:{status:429,retryAfter:2}),maxWaitMs);
+        line.push(w);
+        if(signal.aborted)return w.abort();
+        signal.addEventListener("abort",w.abort,{once:true});
+        if(!timer)timer=setTimeout(serve,pollMs);
+      });
+    },
+    leave(id){try{gate.release(id);}catch{/* the lease expires by itself */}if(line.length)serve();},
+    waiting:()=>line.length
+  };
+}
 function readExact(req,length,signal,ms){
   return new Promise((resolve,reject)=>{
     let total=0,settled=false;const chunks=[];
@@ -57,7 +105,8 @@ async function respond(res,response,signal,ms){
 }
 // Pre-body admission consumes the SAME global lease used by SDK. It stays held
 // until the response finishes; inner release only marks a safe SDK completion.
-export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000}={}){
+// After an aborted or unanswered call the Index may still be at work: its place is given back settleMs later.
+export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000,settleMs=3000,line=gate&&makeLine(gate)}={}){
   if(!gate||typeof gate.admit!=="function"||typeof gate.release!=="function"||typeof gate.reserveEgress!=="function"||
      typeof fetchImpl!=="function"||!Number.isInteger(bodyMs)||bodyMs<1||bodyMs>3000||
      !Number.isInteger(outputMs)||outputMs<1||outputMs>3000)throw new TypeError("explicit bounded dependencies required");
@@ -80,10 +129,10 @@ export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000}={})
       if(req.destroyed||res.destroyed||req.aborted)return;
       const checked=rawGate(req);
       if(checked.error){await send(checked.error);return;}
-      let id;
-      try{id=gate.admit();}catch{await send(reject(503));return;}
-      if(!id){await send(reject(429));return;}
-      state={id,claimed:false,safe:false,closed:false};
+      const place=await line.enter(signal);
+      if(!place.id){if(place.status!==499)await send(reject(place.status,place.retryAfter));return;}
+      state={id:place.id,claimed:false,safe:false,closed:false};
+      if(signal.aborted)return;
       let bytes;
       try{bytes=await readExact(req,checked.length,signal,bodyMs);}
       catch(status){if(!signal.aborted)await send(reject(status===408?408:status===413?413:400));return;}
@@ -101,10 +150,10 @@ export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000}={})
       if(state){
         state.closed=true;
         // Prior to SDK, no upstream has been dispatched; no lingering body read.
-        // After SDK entry release only on confirmed safe completion + finished output.
-        if(!entered||(state.safe&&finished&&!signal.aborted)){
-          try{gate.release(state.id);}catch{/* preserve uncertain lease */}
-        }
+        // After SDK entry the place is free at once only on confirmed safe completion + finished output.
+        const {id}=state;
+        if(!entered||(state.safe&&finished&&!signal.aborted))line.leave(id);
+        else setTimeout(()=>line.leave(id),settleMs).unref();
       }
       req.off("aborted",stop);req.off("error",stop);res.off("error",stop);res.off("close",close);
     }
@@ -113,13 +162,13 @@ export function createHttpAdapter({gate,fetchImpl,bodyMs=3000,outputMs=3000}={})
 // Tests use event/stream fixtures and never call listen.
 export function createRemoteHttpServer(options){
   const adapter=createHttpAdapter(options);
-  const server=createServer({maxHeaderSize:8192,headersTimeout:5000,requestTimeout:8000,
+  const server=createServer({maxHeaderSize:8192,headersTimeout:5000,requestTimeout:MAX_WAIT_MS+8000,
     keepAliveTimeout:1000,connectionsCheckingInterval:1000,insecureHTTPParser:false},(req,res)=>{
     void adapter(req,res).catch(()=>res.destroy());
   });
   server.maxHeadersCount=0; // do not silently truncate before raw duplicate/count rejection
   server.maxRequestsPerSocket=1;
-  server.maxConnections=16; // per process; the shared gate bounds concurrent work across processes
+  server.maxConnections=32; // per process: 8 at work, 12 waiting and room to refuse the rest politely
   server.on("checkContinue",(_req,res)=>{res.writeHead(417,{"connection":"close","content-length":"0"});res.end();});
   server.on("checkExpectation",(_req,res)=>{res.writeHead(417,{"connection":"close","content-length":"0"});res.end();});
   server.on("upgrade",(_req,socket)=>socket.destroy());
