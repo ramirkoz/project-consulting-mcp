@@ -1,6 +1,6 @@
 # P34.13 — private packaging preparation, not a release
 
-Index 0.1.13 is the accepted public stdio implementation (also served at the remote endpoint https://mcp.pc.zp.ua/mcp); Coster Local 0.0.11 is a distinct owner-selected file-audit package. No npm package version, Registry descriptor, deployment, workflow, external listing or published artifact is changed here.
+Index 0.1.14 is the accepted public stdio implementation (also served at the remote endpoint https://mcp.pc.zp.ua/mcp); Coster Local 0.0.11 is a distinct owner-selected file-audit package. No npm package version, Registry descriptor, deployment, workflow, external listing or published artifact is changed here.
 
 ## Index — MCP Bundle candidate
 

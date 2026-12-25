@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "project-consulting-index",
+  "displayName": "Project Consulting Index",
+  "version": "1.0.0",
+  "description": "Find, compare and set up MCP servers: search of the official MCP registry with dated live checks and published quality checks. Read-only, no account.",
+  "author": {
+    "name": "Project Consulting",
+    "url": "https://pc.zp.ua/"
+  },
+  "homepage": "https://pc.zp.ua/index/connect/",
+  "repository": "https://github.com/ramirkoz/project-consulting-mcp",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-server", "mcp-registry", "discovery", "connector"],
+  "icon": "./logo.png",
+  "documentationUrl": "https://pc.zp.ua/index/connect/",
+  "supportUrl": "https://github.com/ramirkoz/project-consulting-mcp/issues",
+  "privacyPolicyUrl": "https://pc.zp.ua/index/privacy/"
+}

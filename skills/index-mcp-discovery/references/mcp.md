@@ -1,6 +1,6 @@
-# Index MCP 0.1.13 tool contract
+# Index MCP 0.1.14 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.13`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.14`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/02673b67864fbd6eaacc988a38a79da58536d5a3/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.13`. The owner i
 | index_search_mcp_servers | `{"query":"browser automation","limit":5,"offset":0}` | Dated purpose search; not the separate full-text route. |
 | index_shortlist_mcp_servers | `{"query":"pdf text","limit":5,"offset":0,"filters":{"statuses":["active"],"excludeDeprecated":true}}` | Optional explicit publisher filters; available only when configured. |
 | index_compare_mcp_servers | `{"names":["io.github.example/a","io.github.example/b"]}` | Placeholder names here; use 2–4 unique exact real names from evidence. |
-| index_installation_metadata | `{"name":"io.github.ramirkoz/project-consulting"}` or `{"name":"io.github.ramirkoz/project-consulting","templates":true}` | Exact name; publisher metadata. Optional `templates: true` (since 0.1.7) adds per-client configuration templates with secrets as placeholders only; templates are publisher declarations, never run them automatically. |
+| index_installation_metadata | `{"name":"io.github.ramirkoz/project-consulting"}` or `{"name":"io.github.ramirkoz/project-consulting","client":"claude_code"}` | Exact name; publisher metadata. Optional `client` (since 0.1.14: `claude_code`, `claude_desktop`, `claude_connector`, `vscode`, `codex`, `gemini_cli`, `cline`, `zed` or `devin`) adds the configuration template of that one client, `templates: true` (since 0.1.7) adds all of them, with placeholders instead of secrets; templates are publisher declarations, never run them automatically. |
 | project_consulting_discover | `{}` | Static package directory of products; not a live service check. |
 | coster_export_guide | `{"provider":"fireworks"}` | Static export steps for openai, openrouter, anthropic, gemini, together or fireworks; never a local file audit. |
 
@@ -17,9 +17,9 @@ Full text: public identifiers or one to three generic keywords, not a long sente
 
 Search/shortlist: trimmed query 2–56 characters; letters, numbers, space, underscore, period, slash and hyphen. Limit integer 1–24; offset integer 0–70000. Optional shortlist filters: `sourceCodes` (RONINFORGE_STATE_OF_MCP, MCP_OFFICIAL_REGISTRY, GITHUB_PUBLIC_REPOSITORY), `statuses` (active, deprecated, candidate, unknown), `requireRepositoryUrl`, `requireEndpointUrl`, `excludeDeprecated` (true by default). Do not require an endpoint URL for stdio-only candidates. Exact name 2–160 ASCII characters from the released schema; exact comparison body max 640 bytes. Additional fields not accepted in exact comparison or installation lookup.
 
-Where available, read MCP structuredContent rather than reconstructing results from prose. Check `isError` first; never turn an error into an empty successful result. Exact comparison preserves input order and explicitly marks not-found names. Installation output is a publisher-declared projection; authMode and installCommand are not established. Fields may be absent; do not invent values.
+Where available, read MCP structuredContent. Since 0.1.14 the text part carries the same findings, for clients that pass only text to the model. Check `isError` first; never turn an error into an empty successful result. Exact comparison preserves input order and explicitly marks not-found names. Installation output is a publisher-declared projection; authMode and installCommand are not established. Fields may be absent; do not invent values.
 
-All network calls contain public identifiers or generic keywords only. Hosting may log request bodies, even rejected requests. Respect rate limits; no automated retry loops or bulk retrieval. No assertion that a client can install or execute the listed third-party tools.
+All network calls contain public identifiers or generic keywords only. The text of a search is not stored; security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)). Respect rate limits; no automated retry loops or bulk retrieval. No assertion that a client can install or execute the listed third-party tools.
 
 Since 0.1.8, `index_catalog_changes` returns recent Official MCP Registry changes observed by MCP Index (servers added in the last 1–7 daily logs with declared package registries, remote transports and a required-secret flag; optionally disappeared servers). Use it for "what is new" questions; it lists registry entries only and proves nothing about usage, safety or uptime.
 
