@@ -16,7 +16,7 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 [Portable Agent Skills and workflow examples](skills/README.md) for MCP server discovery and owner-selected local AI billing audit. Use the skill relevant to the task; review its instructions and configure the pinned interface independently. [Machine-readable inventory](skills/catalog.json). No package upgrade or new server required.
 
-[Claude Code plugin](plugins/project-consulting-index/README.md): the remote Index connector and a skill that knows which tool answers which question. Install it with `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`.
+[Claude Code plugin](plugins/project-consulting-index/README.md): the remote Index connector and a skill that knows which tool answers which question. Install it with `/plugin install project-consulting-index --marketplace ramirkoz/project-consulting-mcp`. The same folder follows the open [Agent Plugins](https://agent-plugins.org/) format, which VS Code, Cursor, GitHub Copilot, ChatGPT, Codex and other apps read.
 
 [Version-pinned agent integration recipes](docs/agent-recipes/README.md) include local stdio configuration, bounded server-side HTTP examples and the separate owner-selected Coster Local workflow.
 
