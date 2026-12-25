@@ -8,6 +8,7 @@ import {ENDPOINT,HOST,BODY_LIMIT,TOOLS,makeUpstream} from "../guards.mjs";
 import {toSearchTerm,registryUrl} from "../server.mjs";
 import {initializeFixture,openAggregate,LEASE_TTL,MAX_ACTIVE} from "../gate.mjs";
 import {createRemoteHttpServer} from "../http-adapter.mjs";
+import {QUALITY,QUALITY_META} from "../../tests/quality-fixture.mjs";
 
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json"}});
 const CAPS={product:"Project Consulting Index Agent Sidecar",freeAgentFtsSearch:{endpoint:"/index-agent/v1/agent-fts-search",method:"POST",configured:true,free:true,paymentRequired:false,selectionScope:"bounded_top_k",maxLimit:24,totalMatchesAvailable:false,browserTransportAllowed:false}};
@@ -78,7 +79,7 @@ test("search: ChatGPT shape, sanitized term, structuredContent equals the JSON t
   assert.deepEqual(JSON.parse(r.content[0].text),r.structuredContent);
   const sent=JSON.parse(f.seen[1].body);
   assert.equal(sent.limit,10);assert.ok(sent.search.split(/\s+/).length<=12);assert.ok(!/[?(),!]/.test(sent.search));
-  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.11 (remote)");
+  assert.equal(f.seen[1].headers["user-agent"],"project-consulting-mcp/0.1.12 (remote)");
 });
 test("search: a query with no usable words returns empty results without any upstream call",async()=>{
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
@@ -87,8 +88,18 @@ test("search: a query with no usable words returns empty results without any ups
   assert.equal(toSearchTerm("a b c d e f g h i j k l m n o"),"a b c d e f g h i j k l");
   assert.equal(toSearchTerm("io.github.owner/server"),"io.github.owner/server");
 });
+test("search asks for no extras because its results cannot carry them; the full-text tool does",async()=>{
+  const offered={...CAPS,freeAgentQualitySignals:{version:QUALITY_META.version,requestFlag:"qualitySignals"}};
+  const f=upstream({"/index-agent/v1/capabilities":offered,"/index-agent/v1/agent-fts-search":o=>{const q=JSON.parse(o.body).qualitySignals===true;const b=FTS([{...item(NAME,"Example DB"),...(q?{quality:QUALITY.summary}:{})}],JSON.parse(o.body).limit);return json(q?{...b,qualitySignals:QUALITY_META}:b);}});
+  const h=createRemoteIndexHandler({fetchImpl:f});
+  assert.notEqual((await call(h,"search",{query:"postgres"})).isError,true);
+  assert.deepEqual(JSON.parse(f.seen.at(-1).body),{search:"postgres",limit:10});
+  const r=await call(h,"index_full_text_search",{search:"postgres"});
+  assert.notEqual(r.isError,true);assert.equal(JSON.parse(f.seen.at(-1).body).qualitySignals,true);
+  assert.deepEqual(r.structuredContent.items[0].quality,QUALITY.summary);
+});
 test("fetch: listing + installation metadata become one document with a source URL",async()=>{
-  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":o=>json(JSON.parse(o.body).liveChecks?{...INSTALL,liveChecks:LIVE}:INSTALL)});
+  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":o=>{const b=JSON.parse(o.body);return json({...INSTALL,...(b.liveChecks?{liveChecks:LIVE}:{}),...(b.qualitySignals?{qualitySignals:QUALITY}:{})});}});
   const h=createRemoteIndexHandler({fetchImpl:f});
   const r=await call(h,"fetch",{id:NAME});
   assert.notEqual(r.isError,true);
@@ -99,12 +110,16 @@ test("fetch: listing + installation metadata become one document with a source U
   assert.match(d.text,/untrusted/);
   assert.match(d.text,/Live check 2026-12-25 of https:\/\/db\.example\.com\/mcp: requires authorization\./);
   assert.match(d.text,/not uptime, security or task-success guarantees/);
+  assert.match(d.text,/Quality signals: 6 of 10 checks passed; warnings: the declared package version is marked deprecated, a public security advisory names/);
+  assert.match(d.text,/Package facts: npm @example\/db-mcp 1\.2\.3: license MIT; released 2026-12-01; advisories GHSA-aaaa-bbbb-cccc \(observed 2026-12-25\)\./);
+  assert.match(d.text,/not a safety, uptime or task-success guarantee\. Rules: https:\/\/pc\.zp\.ua\/index\/quality-signals\//);
+  assert.equal(d.metadata.qualityChecksPassed,6);assert.equal(d.metadata.qualityChecksEvaluated,10);
   assert.equal(d.metadata.status,"active");assert.equal(d.metadata.catalogRun,"20261224T023003Z (current)");
   assert.deepEqual(JSON.parse(r.content[0].text),d);
   assert.equal(f.seen.length,2);
 });
 test("fetch: unknown and invalid ids are explicit errors; invalid ids never reach upstream",async()=>{
-  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([],1)),"/index-agent/v1/agent-installation-metadata":{...INSTALL,name:"io.github.example/none",found:false,item:null,liveChecks:null}});
+  const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([],1)),"/index-agent/v1/agent-installation-metadata":{...INSTALL,name:"io.github.example/none",found:false,item:null,liveChecks:null,qualitySignals:null}});
   const h=createRemoteIndexHandler({fetchImpl:f});
   const miss=await call(h,"fetch",{id:"io.github.example/none"});
   assert.equal(miss.isError,true);assert.equal(miss.structuredContent.error,"NOT_FOUND");
@@ -244,6 +259,6 @@ test("usage class: real clients count as our MCP, our own checks stay internal, 
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"openai-mcp/1.0"}})));
   await result(await h(post("tools/call",{name:"search",arguments:{query:"database"}},{headers:{"user-agent":"project-consulting-health/1.0"}})));
   const uas=f.seen.map(s=>s.headers["user-agent"]);
-  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.11 (remote)","project-consulting-index-remote/0.1.11"]);
+  assert.deepEqual([...new Set(uas)],["project-consulting-mcp/0.1.12 (remote)","project-consulting-index-remote/0.1.12"]);
   assert.ok(!uas.some(u=>/openai|health/.test(u)));
 });

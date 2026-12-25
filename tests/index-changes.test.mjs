@@ -39,7 +39,7 @@ test('0.1.8 catalog changes: latest day by default, invalid names dropped, fixed
   for (const c of calls) {
     assert.equal(c.options.method, 'GET');
     assert.equal(c.options.redirect, 'error');
-    assert.equal(c.options.headers['User-Agent'], 'project-consulting-mcp/0.1.11');
+    assert.equal(c.options.headers['User-Agent'], 'project-consulting-mcp/0.1.12');
   }
 });
 

@@ -5,7 +5,7 @@ const remote='https://mcp.pc.zp.ua/mcp';
 const tools=['index_full_text_search','index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_capabilities','index_catalog_changes','index_similar_servers','coster_export_guide','project_consulting_discover'];
 export const productDiscoveryOutputSchema=z.strictObject({
   schemaVersion:z.literal(2),
-  packageVersion:z.literal('0.1.11'),
+  packageVersion:z.literal('0.1.12'),
   source:z.literal('package_static'),
   liveAvailabilityChecked:z.literal(false),
   website:z.literal(root),
@@ -29,7 +29,7 @@ export const productDiscoveryOutputSchema=z.strictObject({
 });
 export function discoverProducts(){
   const structuredContent={
-    schemaVersion:2,packageVersion:'0.1.11',source:'package_static',liveAvailabilityChecked:false,
+    schemaVersion:2,packageVersion:'0.1.12',source:'package_static',liveAvailabilityChecked:false,
     website:root,documentation:root+'developers/',productCatalog:root+'capabilities.json',
     llms:root+'llms.txt',indexRuntimeCapabilities:root+'api/v1/index/capabilities',
     indexOpenApi:root+'api/v1/index/openapi.json',

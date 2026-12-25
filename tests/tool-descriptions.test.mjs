@@ -28,6 +28,7 @@ test('descriptions say when to use each search tool and point to the right neigh
  for(const t of TOOLS)assert.ok(d[t].length<=900,t);
  for(const t of ['index_full_text_search','index_search_mcp_servers','index_shortlist_mcp_servers','index_compare_mcp_servers','index_installation_metadata','index_similar_servers','index_catalog_changes'])
   assert.match(d[t],/(not proof|NOT proof|no proof|No verified|no MCP execution|no installation|No installation|no usage)/i,t);
- assert.match(d.index_installation_metadata,/liveChecks: false omits them/);
- assert.match(read('remote/server.mjs'),/liveChecks:z\.boolean\(\)\.optional\(\)/);
+ for(const t of ['index_installation_metadata','index_full_text_search'])assert.match(d[t],/liveChecks: false or qualitySignals: false omits them/,t);
+ // One input contract for both servers.
+ for(const file of ['src/index.mjs','remote/server.mjs'])assert.match(read(file),/inputSchema:installationInputSchema/,file);
 });
