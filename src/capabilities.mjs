@@ -10,13 +10,15 @@ const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):nul
 const page=v=>typeof v==='string'&&v.startsWith('https://pc.zp.ua/')?v.slice(0,120):null;
 export function capabilitiesProjection(c){
  const fts=part(c?.freeAgentFtsSearch),install=part(c?.freeAgentInstallationMetadata),compare=part(c?.freeAgentExactCompare),purpose=part(c?.freeAgentPurposeSearch),
-  live=part(c?.freeAgentLiveChecks),quality=part(c?.freeAgentQualitySignals),limits=c?.sharedRequestLimits,templates=part(install.templates);
+  live=part(c?.freeAgentLiveChecks),quality=part(c?.freeAgentQualitySignals),limits=c?.sharedRequestLimits,templates=part(install.templates),paging=part(fts.paging),
+  nightly=purpose.searchType==='published_order_over_the_nightly_catalog',scope=part(fts.refinement).constraintScope;
  return {ok:c?.ok===true,product:String(c?.product??'').startsWith('Project Consulting Index')?'Project Consulting Index':null,source:SOURCE,free:true,
-  tools:{index_full_text_search:{available:fts.configured===true,maxResults:amount(fts.maxLimit),constraints:strings(part(fts.refinement).constraints,16),
+  tools:{index_full_text_search:{available:fts.configured===true,maxResults:amount(fts.maxLimit),totalCountAndPages:paging.available===true,maxOffset:paging.available===true?amount(paging.maxOffset):null,
+    constraints:strings(part(fts.refinement).constraints,16),constraintsOverWholeCatalog:scope==='whole_catalog',
     order:part(fts.order).enabled===true?{servers:amount(part(fts.order).servers),updated:day(part(fts.order).generatedAt),method:page(part(fts.order).method)}:null},
    index_installation_metadata:{available:install.enabled===true,templateClients:strings(templates.clients,32),clientsWithoutDocumentation:strings(templates.unknownClients,32)},
    index_compare_mcp_servers:{available:compare.enabled===true,nightlySnapshot:compare.registrySnapshot===true},
-   index_search_mcp_servers:{available:purpose.enabled===true,censusDate:day(purpose.sourceDate)},
+   index_search_mcp_servers:{available:purpose.enabled===true,catalogDate:nightly?day(purpose.sourceDate):null,censusDate:nightly?null:day(purpose.sourceDate)},
    index_shortlist_mcp_servers:{available:part(c?.freeAgentStructuredShortlist).enabled===true}},
   liveChecks:{available:live.enabled===true,updated:day(live.generatedAt),endpointsChecked:amount(live.endpointsChecked),endpointsAnswered:amount(live.endpointsResponded),method:page(live.method)},
   qualitySignals:{available:quality.packageFacts==='available',updated:day(quality.packageFactsGeneratedAt),checks:strings(quality.checks,64),
@@ -30,13 +32,14 @@ export function capabilitiesText(p){
  const t=p.tools,state=x=>x.available?'available':'not available right now';
  const l=p.liveChecks,q=p.qualitySignals,s=p.sharedRequestLimits;
  return ['Project Consulting Index, what works now (free, read-only, no sign-in):',
-  '- index_full_text_search: '+facts([state(t.index_full_text_search),t.index_full_text_search.maxResults?'up to '+t.index_full_text_search.maxResults+' results without a total count':null,
+  '- index_full_text_search: '+facts([state(t.index_full_text_search),t.index_full_text_search.maxResults?'up to '+t.index_full_text_search.maxResults+' results'+(t.index_full_text_search.totalCountAndPages?' a page, with a total count and further pages':' without a total count'):null,
    t.index_full_text_search.order?.method?'order by published rules'+(t.index_full_text_search.order.servers===null?'':' over '+num(t.index_full_text_search.order.servers)+' servers')+': '+t.index_full_text_search.order.method:null,
-   t.index_full_text_search.constraints.length?'constraints '+t.index_full_text_search.constraints.join(', '):null]),
+   t.index_full_text_search.constraints.length?'constraints '+t.index_full_text_search.constraints.join(', ')+(t.index_full_text_search.constraintsOverWholeCatalog?' over the whole catalog':''):null]),
   '- index_installation_metadata: '+facts([state(t.index_installation_metadata),t.index_installation_metadata.templateClients.length?'configuration for '+t.index_installation_metadata.templateClients.join(', '):null,
    t.index_installation_metadata.clientsWithoutDocumentation.length?'no public documentation to build it from: '+t.index_installation_metadata.clientsWithoutDocumentation.join(', '):null]),
   '- index_compare_mcp_servers: '+facts([state(t.index_compare_mcp_servers),t.index_compare_mcp_servers.nightlySnapshot?'reads the nightly registry snapshot':null]),
   '- index_search_mcp_servers and index_shortlist_mcp_servers: '+facts([state({available:t.index_search_mcp_servers.available&&t.index_shortlist_mcp_servers.available}),
+   t.index_search_mcp_servers.catalogDate?'the same nightly catalog in the same order, of '+t.index_search_mcp_servers.catalogDate:null,
    t.index_search_mcp_servers.censusDate?'dated catalog, census of '+t.index_search_mcp_servers.censusDate+' and registry updates':null]),
   '- Live checks: '+facts([state(l),l.endpointsChecked===null?null:num(l.endpointsChecked)+' public endpoints checked, '+num(l.endpointsAnswered??0)+' answered MCP initialize',l.updated?'updated '+l.updated:null,l.method]),
   '- Quality signals: '+facts([state(q),q.checks.length?q.checks.length+' published checks':null,q.packageVersions===null?null:num(q.packageVersions)+' package versions and '+num(q.repositories??0)+' repositories observed',q.updated?'updated '+q.updated:null,q.method]),

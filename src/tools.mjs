@@ -10,9 +10,17 @@ import {exportGuide,PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mj
 import {discoverProducts,productDiscoveryOutputSchema} from './product-discovery.mjs';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,costerExportGuideOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 
+// The published answer contracts are open for additions: a client that keeps the tool list from before an update must not refuse
+// an answer because of a field it does not know yet. Every answer is still checked against the closed contracts before it leaves.
+const opened=node=>Array.isArray(node)?node.map(opened):node===null||typeof node!=='object'?node:
+ Object.fromEntries(Object.entries(node).filter(([key,value])=>key!=='additionalProperties'||value!==false).map(([key,value])=>[key,opened(value)]));
+export function openForAdditions(schema){
+ const {version,vendor,validate,jsonSchema}=schema['~standard'];
+ return {'~standard':{version,vendor,validate,jsonSchema:{input:options=>opened(jsonSchema.input(options)),output:options=>opened(jsonSchema.output(options))}}};
+}
 const readonly=(title,openWorld)=>({title,readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:openWorld});
-export function registerReadOnlyTool(server,name,{title,openWorld,...config},run){
- return server.registerTool(name,{title,annotations:readonly(title,openWorld),...config},run);
+export function registerReadOnlyTool(server,name,{title,openWorld,outputSchema,...config},run){
+ return server.registerTool(name,{title,annotations:readonly(title,openWorld),...config,outputSchema:openForAdditions(outputSchema)},run);
 }
 const page={
  query:z.string().min(2).max(56).describe('Generic keywords: letters, digits, spaces and _ . / -'),

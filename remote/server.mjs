@@ -8,29 +8,18 @@ import {installationLines} from '../src/installation-text.mjs';
 import {registerIndexTools,registerReadOnlyTool} from '../src/tools.mjs';
 import {IDENTITY,INSTRUCTIONS} from '../src/server-identity.mjs';
 import {indexFullTextSearch,indexFullTextOutputSchema} from '../src/index-full-text.mjs';
+import {readSearch} from '../src/search-term.mjs';
 import {discoverProducts} from '../src/product-discovery.mjs';
 import {ENDPOINT,REMOTE_VERSION} from './guards.mjs';
 const NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
 export const registryUrl=name=>'https://registry.modelcontextprotocol.io/v0.1/servers?search='+encodeURIComponent(name);
 const failure=(error,message)=>({isError:true,structuredContent:{error,message},content:[{type:'text',text:error+': '+message}]});
 const both=value=>({structuredContent:value,content:[{type:'text',text:JSON.stringify(value)}]});
-// Natural-language input -> the FTS term contract: allowed characters, at most 12 word tokens and 160 characters.
-export function toSearchTerm(query){
-  const words=String(query??'').normalize('NFKC').replace(/[^\p{L}\p{N}_./: '\u2019\u02bc-]+/gu,' ').split(/\s+/).filter(Boolean);
-  const kept=[];let tokens=0;
-  for(const w of words){
-    const n=(w.match(/[\p{L}\p{N}]+/gu)??[]).length;
-    if(!n)continue;
-    if(tokens+n>12||[...kept,w].join(' ').length>160)break;
-    kept.push(w);tokens+=n;
-  }
-  return kept.join(' ');
-}
 const searchOutput=z.object({results:z.array(z.object({id:z.string(),title:z.string(),url:z.string()})).max(24)});
 const fetchOutput=z.object({id:z.string(),title:z.string(),text:z.string(),url:z.string(),
   metadata:z.record(z.string(),z.union([z.string(),z.number(),z.boolean(),z.null()])).nullable()});
 async function search({query},fetchImpl){
-  const term=toSearchTerm(query);
+  const {term}=readSearch(query);
   if(term.length<2)return both({results:[]});
   // Results carry only id, title and url, so the optional extras are not requested.
   const r=await indexFullTextSearch({search:term,limit:10,liveChecks:false,qualitySignals:false},{fetchImpl});
