@@ -39,7 +39,7 @@ test('no description gives orders to the model or names another tool',()=>{
 test('descriptions say what each search tool is for and how it differs; caveats stay',()=>{
  const d=TOOL_DESCRIPTIONS;
  assert.match(d.index_full_text_search,/^Finds MCP servers for a task or by name/);
- assert.match(d.index_search_mcp_servers,/not over the current Official MCP Registry snapshot/);
+ assert.match(d.index_search_mcp_servers,/^Plain keyword search with short answers: the same nightly catalog and order as the full-text search/);
  assert.match(d.index_shortlist_mcp_servers,/not for first discovery/);
  assert.match(d.index_compare_mcp_servers,/^Puts 2–4 MCP servers, given by their exact names, side by side/);
  assert.match(d.index_similar_servers,/^Alternatives to one MCP server, given by its exact name/);

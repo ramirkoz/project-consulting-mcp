@@ -67,13 +67,13 @@ test('similar servers and recent changes are listed in the text',async()=>{
 test('historical catalog: totals, descriptions and links',async()=>{
  const entry={name:'io.example/db',title:'Example DB',description:'Query databases.',verification:'REGISTRY_METADATA_ONLY'};
  assert.match(text(await searchIndex({query:'database',limit:1,offset:1},{fetchImpl:async()=>json({ok:true,proof:'metadata_only',taskSuccessVerified:false,totalMatches:7,items:[entry]})})),
-  /^7 matches in the dated catalog \(census of 2026-09-13 and registry updates\), 2\u20132 shown\..*\n1\. io\.example\/db \(Example DB\): Query databases\./);
+  /^7 servers match in the dated catalog \(census of 2026-09-13 and registry updates\), number 2 shown\..*\n1\. io\.example\/db \(Example DB\): Query databases\./);
  const list={ok:true,proof:'metadata_only',taskSuccessVerified:false,currentUptimeVerified:false,independentTaskVerification:false,paymentRequired:false,researchContributionRecorded:false,
   agentTransport:'structured_publisher_metadata_only',selectionScope:'full_local_metadata_before_ranking',rankingVersion:'index-catalog-ranking-v3-unchanged',totalMatches:7,eligibleCatalogRows:100,offset:0,limit:1,
   hasMore:true,nextOffset:1,filtersApplied:{sourceCodes:[],statuses:[],requireRepositoryUrl:false,requireEndpointUrl:false,excludeDeprecated:true},
   items:[{...entry,sourceCode:'MCP_OFFICIAL_REGISTRY',status:'active',endpointUrl:null,repositoryUrl:'https://github.com/example/db'}]};
  assert.match(text(await structuredIndexShortlist({query:'database',limit:1},{fetchImpl:async()=>json(list)})),
-  /^7 matches, more from offset 1\..*\n1\. io\.example\/db \(Example DB\): Query databases\. \[active publisher status; REGISTRY_METADATA_ONLY; repository https:\/\/github\.com\/example\/db\]/);
+  /^7 servers match in the dated catalog \(census of 2026-09-13 and registry updates\), number 1 shown, more from offset 1\..*\n1\. io\.example\/db \(Example DB\): Query databases\. \[active publisher status; REGISTRY_METADATA_ONLY; repository https:\/\/github\.com\/example\/db\]/);
 });
 test('comparison: every server with version, links and census evidence',async()=>{
  const none={installCommand:null,installationVerified:false,taskSuccessVerified:false,currentUptimeVerified:false},names=['io.example/db','io.example/none'];

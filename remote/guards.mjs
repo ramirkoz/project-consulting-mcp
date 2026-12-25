@@ -3,7 +3,8 @@
 import {VERSION} from "../src/version.mjs";
 export const HOST="mcp.pc.zp.ua", PATH="/mcp", ENDPOINT="https://"+HOST+PATH;
 export const REMOTE_VERSION=VERSION;
-export const BODY_LIMIT=16384, RESPONSE_LIMIT=512*1024, UPSTREAM_CALLS=8, UPSTREAM_TIMEOUT_MS=8000;
+// REQUEST_LIMIT is the largest question the Index API takes (full-text search, 1,024 bytes since its P45).
+export const BODY_LIMIT=16384, REQUEST_LIMIT=1024, RESPONSE_LIMIT=512*1024, UPSTREAM_CALLS=8, UPSTREAM_TIMEOUT_MS=8000;
 export const TOOLS=new Set(["search","fetch","index_full_text_search","index_search_mcp_servers","index_shortlist_mcp_servers",
   "index_compare_mcp_servers","index_installation_metadata","index_capabilities","index_catalog_changes","index_similar_servers",
   "coster_export_guide","project_consulting_discover"]);
@@ -104,7 +105,7 @@ export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeo
       if(u.origin!=="https://pc.zp.ua"||u.username||u.password||u.search||u.hash||routeMethod(u.pathname)!==method||
          String(url)!=="https://pc.zp.ua"+u.pathname)return unavailable();
       if(method==="GET"&&options.body!==undefined)return unavailable();
-      if(method==="POST"&&(typeof options.body!=="string"||Buffer.byteLength(options.body)>640))return unavailable();
+      if(method==="POST"&&(typeof options.body!=="string"||Buffer.byteLength(options.body)>REQUEST_LIMIT))return unavailable();
       const signal=AbortSignal.any([parent,AbortSignal.timeout(timeoutMs)]);
       const res=await abortable(fetchImpl(u.href,{
         method,redirect:"error",signal,headers:{accept:"application/json","user-agent":upstreamUserAgent(internal),

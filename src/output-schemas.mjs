@@ -36,11 +36,12 @@ export const indexCapabilitiesOutputSchema=z.object({
   source:z.literal('https://pc.zp.ua/index-agent/v1/capabilities'),
   free:z.literal(true),
   tools:z.object({
-    index_full_text_search:z.object({available,maxResults:amount.nullable(),constraints:z.array(z.string().max(40)).max(16),
+    index_full_text_search:z.object({available,maxResults:amount.nullable(),totalCountAndPages:z.boolean(),maxOffset:amount.nullable(),constraints:z.array(z.string().max(40)).max(16),
+      constraintsOverWholeCatalog:z.boolean().describe('false: the constraints choose from the best matches only.'),
       order:z.object({servers:amount.nullable(),updated:day.nullable(),method:z.string().max(120).nullable()}).nullable().describe('The published order of the results; null when the earlier search answers.')}),
     index_installation_metadata:z.object({available,templateClients:z.array(z.string().max(32)).max(32),clientsWithoutDocumentation:z.array(z.string().max(32)).max(32)}),
     index_compare_mcp_servers:z.object({available,nightlySnapshot:z.boolean()}),
-    index_search_mcp_servers:z.object({available,censusDate:day.nullable()}),
+    index_search_mcp_servers:z.object({available,catalogDate:day.nullable().describe('Date of the nightly catalog it reads; null while it reads the older dated one.'),censusDate:day.nullable()}),
     index_shortlist_mcp_servers:z.object({available})
   }),
   liveChecks:z.object({available,updated:day.nullable(),endpointsChecked:amount.nullable(),endpointsAnswered:amount.nullable(),method:z.string().max(120).nullable()}),

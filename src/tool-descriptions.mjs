@@ -9,14 +9,15 @@ export const TOOL_TITLES=Object.freeze({
  project_consulting_discover:'Documentation and tool list'
 });
 export const TOOL_DESCRIPTIONS=Object.freeze({
- index_full_text_search:'Finds MCP servers for a task or by name: a product, keywords, a short sentence or an exact identifier, searched in the current Official MCP Registry snapshot (about 100,000 entries). '+
-  'Returns the top matches of a bounded pool, without a total count, ordered by published rules. Each result carries a description, the Index\u2019s own dated live check of its public endpoint and quality signals: '+
-  'how many published checks passed, with warnings such as a deprecated version, a known advisory or an archived repository (liveChecks: false or qualitySignals: false omits them). '+
-  'explain: true adds which public fields matched; constraints filter by publisher-declared deployment, package type, required secret and status. '+
-  'Generic keywords and public names are enough; secrets, personal data and private prompts are not needed. Publisher metadata only: no proof of installation, safety, uptime or task success.',
- index_search_mcp_servers:'Purpose search over the dated historical Index catalog, not over the current Official MCP Registry snapshot; with offset paging and a total count. '+
+ index_full_text_search:'Finds MCP servers for a task or by name: a product, keywords, a short sentence or an exact identifier, searched in the nightly snapshot of the Official MCP Registry (about 100,000 servers). '+
+  'Returns pages of matches ordered by published rules, with a total count. Each result says how the server runs (remote endpoint, npm, PyPI, container image) and whether a secret is required, plus the Index\u2019s own dated live check '+
+  'and quality signals: published checks passed and warnings such as a known advisory or an archived repository (liveChecks: false or qualitySignals: false omits them). '+
+  'constraints choose from the whole catalog by deployment, package type, required secret and status; explain: true adds which fields matched. '+
+  'Public names and generic keywords are enough; secrets and personal data are not needed. Publisher metadata only: no proof of installation, safety, uptime or task success.',
+ index_search_mcp_servers:'Plain keyword search with short answers: the same nightly catalog and order as the full-text search, without its constraints, live checks and quality signals; with offset paging and a total count. '+
   'Listings are not proof of safety, uptime or task success.',
- index_shortlist_mcp_servers:'Narrows the dated historical Index catalog with explicit filters (source, status, public HTTPS link), for the case that a plain search returns too much; not for first discovery. '+
+ index_shortlist_mcp_servers:'Keyword search of the same nightly catalog that keeps only servers with a public repository link, a public endpoint link or a certain status, and returns those links; not for first discovery. '+
+  'Entries of the dated census of 2026-09-13 and GitHub candidates are included when named as a source. '+
   'Metadata only: no MCP execution, uptime, safety or task-success verification.',
  index_compare_mcp_servers:'Puts 2\u20134 MCP servers, given by their exact names, side by side: status, version and release date, declared packages and remote endpoints with the settings each one needs, '+
   'license, repository activity, quality checks and the Index\u2019s own live check, from the nightly registry snapshot, plus dated census evidence. No verified uptime, safety, installation, tool execution or task success.',

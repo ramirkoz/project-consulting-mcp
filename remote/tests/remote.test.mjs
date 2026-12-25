@@ -4,8 +4,8 @@ import {mkdtempSync,chmodSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createRemoteIndexHandler} from "../handler.mjs";
-import {ENDPOINT,HOST,BODY_LIMIT,TOOLS,makeUpstream} from "../guards.mjs";
-import {toSearchTerm,registryUrl} from "../server.mjs";
+import {ENDPOINT,HOST,BODY_LIMIT,REQUEST_LIMIT,TOOLS,makeUpstream} from "../guards.mjs";
+import {registryUrl} from "../server.mjs";
 import {initializeFixture,openAggregate,LEASE_TTL,MAX_ACTIVE} from "../gate.mjs";
 import {createRemoteHttpServer} from "../http-adapter.mjs";
 import {VERSION,USER_AGENT} from "../../src/version.mjs";
@@ -86,8 +86,6 @@ test("search: a query with no usable words returns empty results without any ups
   const f=upstream({});const h=createRemoteIndexHandler({fetchImpl:f});
   const r=await call(h,"search",{query:"?!"});
   assert.deepEqual(r.structuredContent,{results:[]});assert.equal(f.seen.length,0);
-  assert.equal(toSearchTerm("a b c d e f g h i j k l m n o"),"a b c d e f g h i j k l");
-  assert.equal(toSearchTerm("io.github.owner/server"),"io.github.owner/server");
 });
 test("search asks for no extras because its results cannot carry them; the full-text tool does",async()=>{
   const offered={...CAPS,freeAgentQualitySignals:{version:QUALITY_META.version,requestFlag:"qualitySignals"}};
@@ -178,6 +176,12 @@ test("upstream: fixed routes only, no redirects, bounded calls",async()=>{
   assert.equal((await f("https://pc.zp.ua/index/changes/2026-12-24.json")).status,200);
   assert.equal((await f("https://pc.zp.ua/index/changes/index.json")).status,503);
   assert.equal(calls.length,1);assert.equal(calls[0][1].redirect,"error");
+});
+test("upstream: a question as large as the Index API takes goes out, a larger one does not",async()=>{
+  const sent=[],f=makeUpstream(async(url,opts)=>{sent.push(Buffer.byteLength(opts.body));return json({});},new AbortController().signal);
+  const ask=size=>f("https://pc.zp.ua/index-agent/v1/agent-fts-search",{method:"POST",body:"x".repeat(size)});
+  assert.equal(REQUEST_LIMIT,1024);
+  assert.equal((await ask(REQUEST_LIMIT)).status,200);assert.equal((await ask(REQUEST_LIMIT+1)).status,503);assert.deepEqual(sent,[REQUEST_LIMIT]);
 });
 function gateFixture(clock){
   const d=mkdtempSync(join(tmpdir(),"remote-gate-"));chmodSync(d,0o700);

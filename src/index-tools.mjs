@@ -2,7 +2,7 @@
 import * as z from 'zod/v4';
 import {indexSearchOutputSchema,indexCapabilitiesOutputSchema,indexStructuredShortlistOutputSchema,indexExactCompareOutputSchema,indexInstallationOutputSchema} from './output-schemas.mjs';
 import {USER_AGENT} from './version.mjs';
-import {listingLine,numbered,facts,line,UNTRUSTED} from './result-text.mjs';
+import {listingLine,numbered,facts,line,shownText,waysText,UNTRUSTED} from './result-text.mjs';
 import {TEMPLATE_CLIENTS,installationLines,onlyClient,templateLines} from './installation-text.mjs';
 import {comparisonLines} from './comparison-text.mjs';
 import {capabilitiesProjection,capabilitiesText} from './capabilities.mjs';
@@ -69,6 +69,12 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
     return error('INVALID_INDEX_RESPONSE','Index returned an unexpected result shape.');
   return data;
 }
+// Since Index API P45 both older searches read the nightly catalog; without it they read the dated one, and the text says which.
+function matchesText(p,offset,count){
+ const nightly=p.searchScope==='whole_nightly_catalog'&&/^\d{4}-\d{2}-\d{2}$/.test(p.sourceDate),all=p.wholeCatalog?.totalMatches;
+ return shownText({totalMatches:nightly&&Number.isSafeInteger(all)?all:p.totalMatches,offset,count,nextOffset:p.nextOffset},
+  nightly?' in the nightly catalog of '+p.sourceDate:' in the dated catalog (census of 2026-09-13 and registry updates)');
+}
 export async function searchIndex(args={},options={}){
   const failure=validateSearch(args);
   if(failure)return error('INVALID_SEARCH_TERM',failure);
@@ -86,8 +92,8 @@ export async function searchIndex(args={},options={}){
     return error('INVALID_INDEX_RESPONSE','Index response did not match the public metadata-only contract.');
   const items=payload.items.slice(0,limit);
   return {structuredContent:payload,content:[{type:'text',text:
-    (items.length?payload.totalMatches+' matches in the dated catalog (census of 2026-09-13 and registry updates), '+(offset+1)+'\u2013'+(offset+items.length)+' shown. '+UNTRUSTED+'\n'+
-      numbered(items,x=>listingLine(x,180)):'No matching catalog entries.')+
+    (items.length?matchesText(payload,offset,items.length)+' '+UNTRUSTED+'\n'+
+      numbered(items,x=>{const ways=waysText(x);return listingLine(x,180)+(ways?' ['+ways+']':'');}):'No matching catalog entries.')+
     '\nMetadata only. Listings do not prove uptime, safety, or successful use. Check official records before installing.'}]};
 }
 export async function indexCapabilities(options={}){
@@ -152,11 +158,11 @@ export async function structuredIndexShortlist(args={},options={}){
      Object.keys(applied).some(key=>JSON.stringify(payload.filtersApplied[key])!==JSON.stringify(applied[key])))
     return error('INVALID_INDEX_RESPONSE','The Index did not return a valid filtered publisher-metadata contract.');
   const summary=numbered(payload.items,x=>listingLine(x,160)+' ['+facts([x.status==='unknown'?'unknown publisher status':x.status+' publisher status',x.verification,
-    x.repositoryUrl?'repository '+x.repositoryUrl:null,x.endpointUrl?'endpoint '+x.endpointUrl:null])+']');
+    waysText(x),x.repositoryUrl?'repository '+x.repositoryUrl:null,x.endpointUrl?'endpoint '+x.endpointUrl:null])+']');
   return {
     structuredContent:payload,
     content:[{type:'text',text:
-      (summary?payload.totalMatches+' matches'+(payload.hasMore?', more from offset '+payload.nextOffset:'')+'. '+UNTRUSTED+'\n'+summary:'No publisher metadata matches the requested filters.')+
+      (summary?matchesText(payload,offset,payload.items.length)+' '+UNTRUSTED+'\n'+summary:'No publisher metadata matches the requested filters.')+
       '\nMetadata only. Registry listing and HTTPS URLs do not verify tool safety, uptime, actual execution, or agent task success.'}]
   };
 }
