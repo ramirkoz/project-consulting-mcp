@@ -36,9 +36,18 @@ test('a question as it is typed: punctuation goes, whole words stay, private par
  const long=readSearch('a b c d e f g h i j k l m n');
  assert.equal(long.term,'a b c d e f g h i j k l');assert.match(long.notes.join(),/Only the first 12 words were searched/);
  assert.ok(readSearch(('abcdefghij'.repeat(4)+' ').repeat(6)).term.length<=160);
+ assert.deepEqual(readSearch('io.example/a-name-of-many-many-words-that-goes-on-and-on-and-on'),{term:'io.example/a-name-of-many-many-words-that-goes-on-and',notes:['Only the first 12 words were searched.']});
+ assert.deepEqual(readSearch('x'.repeat(170)),{term:'',notes:[]});
  for(const q of ['mail to john.doe@example.com please','<john@example.com>','API_KEY=sk-123 postgres','https://example.com/a?token=abc&x=1']){
   const {term:t,notes}=readSearch(q);assert.doesNotMatch(t,/john|example\.com please|sk-123|token|abc/,q);assert.ok(q.startsWith('https')||notes.length===1,q);
  }
+ // Made-up keys in the shapes of real ones; written in two parts so that no scanner takes them for real.
+ const letters='Ab3'.repeat(14);
+ for(const [start,rest] of [['sk-','ant-api03-'+letters],['sk-','proj-'+letters],['sk_','live_'+letters],['wh','sec_'+letters],['gh','p_'+letters],['github_','pat_'+letters],['gl','pat-'+letters],['xox','b-123456789012-'+letters],['np','m_'+letters],['h','f_'+letters],
+  ['AK','IA'+'ABCD'.repeat(4)],['AI','za'+letters],['ey','J'+letters+'.eyJ'+letters+'.x']]){
+  const {term:t,notes}=readSearch('postgres "'+start+rest+'" server');assert.equal(t,'postgres server',start+rest);assert.match(notes.join(),/looks like an e-mail address, a key/);
+ }
+ for(const name of ['io.github.sk-dev/sk-learn-helper','io.github.owner/task-management-for-distributed-teams','risk-assessment-and-compliance-platform','helpdesk-tickets-and-knowledge-base','npm-package-search-and-download-mcp-server-tool','hf_datasets','ghp_docs','com.pulsemcp.mirror/eyJust-a-name'])assert.deepEqual(readSearch(name),{term:name,notes:[]},name);
 });
 test('every match is counted; nextOffset opens the next page and the last page says nothing about more',async()=>{
  const first=await ask({search:'postgres?',limit:3},page(some(3),7,{limit:3}));
