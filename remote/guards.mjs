@@ -16,7 +16,7 @@ const NOTIFICATION=/^notifications\/[a-z][A-Za-z_/]{0,60}$/;
 const ROUTES=new Map([
   ["/index-agent/v1/capabilities","GET"],["/index-agent/v1/agent-fts-search","POST"],["/index-agent/v1/agent-purpose-search","POST"],
   ["/index-agent/v1/agent-structured-shortlist","POST"],["/index-agent/v1/agent-exact-compare","POST"],
-  ["/index-agent/v1/agent-installation-metadata","POST"],["/index/changes/index.json","GET"]
+  ["/index-agent/v1/agent-installation-metadata","POST"],["/index-agent/v1/agent-similar-servers","POST"],["/index/changes/index.json","GET"]
 ]);
 const CHANGE_DAY=/^\/index\/changes\/20\d\d-\d\d-\d\d\.json$/;
 const routeMethod=p=>ROUTES.get(p)??(CHANGE_DAY.test(p)?"GET":undefined);

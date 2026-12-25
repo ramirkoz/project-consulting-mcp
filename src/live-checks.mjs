@@ -50,5 +50,5 @@ export function searchLiveText(p){
  if(!p.liveChecks)return '';
  if(p.liveChecks.status!=='available')return ' Live checks are unavailable right now.';
  const seen=p.items.filter(i=>i.liveCheck),ok=seen.filter(i=>i.liveCheck.respondedToInitialize);
- return ' Live checks: '+seen.length+' of '+p.items.length+' results observed, '+ok.length+' answered MCP initialize.';
+ return ' Live checks: '+(seen.length?seen.length+' of '+p.items.length+' results observed, '+ok.length+' answered MCP initialize.':'none of these results observed yet.');
 }

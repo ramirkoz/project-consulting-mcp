@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as z from 'zod/v4';
 import {indexFullTextSearch,indexFullTextOutputSchema} from '../src/index-full-text.mjs';
 import {similarServers} from '../src/index-similar.mjs';
+import {alike,checkedAnswer,SOURCE} from './similar-fixture.mjs';
 import {capabilitiesProjection,capabilitiesText} from '../src/capabilities.mjs';
 import {indexCapabilitiesOutputSchema} from '../src/output-schemas.mjs';
 import {TOOL_DESCRIPTIONS} from '../src/tool-descriptions.mjs';
@@ -65,11 +66,11 @@ test('constraints: the text gives the full numbers of the pool, the older fields
   assert.ok(!('candidatePool' in x.structuredContent.refinement));assert.match(x.content[0].text,/over 24 candidates, 24 excluded/);assert.ok(x.structuredContent.order);
  }
 });
-test('similar servers read an ordered answer and keep their own result',async()=>{
- const source={...it('io.example/weather',why()),title:'Weather',description:'Weather forecast'};
- const fetchImpl=async(url,o)=>{const q=JSON.parse(o.body);return json(answer(q.search==='io.example/weather'?[source]:[source,{...it('io.other/weather',why()),title:'Weather',description:'forecast'}],{order,limit:q.limit}));};
- const r=await similarServers({name:'io.example/weather'},{fetchImpl});
- assert.notEqual(r.isError,true);assert.deepEqual(r.structuredContent.items.map(x=>x.name),['io.other/weather']);assert.ok(!('orderedBy' in r.structuredContent.items[0]));
+test('similar servers show the stars of the own repository and no fact that belongs to a search',async()=>{
+ const fetchImpl=async()=>json(checkedAnswer([alike('io.other/notes',{orderedBy:{ownRepositoryStars:1200,serversSharingRepository:1,fault:null}})]));
+ const r=await similarServers({name:SOURCE.name},{fetchImpl});
+ assert.notEqual(r.isError,true);assert.deepEqual(r.structuredContent.items[0].orderedBy,{ownRepositoryStars:1200,serversSharingRepository:1,fault:null});
+ assert.match(r.content[0].text,/own repository: 1,200 stars/);
 });
 test('capabilities say how the results are ordered; the declared output covers every new field',()=>{
  const reported={...caps,ok:true,freeAgentFtsSearch:{...caps.freeAgentFtsSearch,order:{version:order.version,method:METHOD,enabled:true,generatedAt:order.catalogGeneratedAt,servers:105223,paidPlaces:false,constraintPool:120}}};

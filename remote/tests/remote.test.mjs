@@ -10,6 +10,7 @@ import {initializeFixture,openAggregate,LEASE_TTL,MAX_ACTIVE} from "../gate.mjs"
 import {createRemoteHttpServer} from "../http-adapter.mjs";
 import {VERSION,USER_AGENT} from "../../src/version.mjs";
 import {QUALITY,QUALITY_META} from "../../tests/quality-fixture.mjs";
+import {SOURCE,alike,checkedAnswer} from "../../tests/similar-fixture.mjs";
 
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json"}});
 const CAPS={product:"Project Consulting Index Agent Sidecar",freeAgentFtsSearch:{endpoint:"/index-agent/v1/agent-fts-search",method:"POST",configured:true,free:true,paymentRequired:false,selectionScope:"bounded_top_k",maxLimit:24,totalMatchesAvailable:false,browserTransportAllowed:false}};
@@ -96,6 +97,12 @@ test("search asks for no extras because its results cannot carry them; the full-
   const r=await call(h,"index_full_text_search",{search:"postgres"});
   assert.notEqual(r.isError,true);assert.equal(JSON.parse(f.seen.at(-1).body).qualitySignals,true);
   assert.deepEqual(r.structuredContent.items[0].quality,QUALITY.summary);
+});
+test("similar servers: one question to the Index, its answer comes through whole",async()=>{
+  const answer=checkedAnswer([alike("a.b/c"),alike("a.b/d",{closeness:"related"})]),f=upstream({"/index-agent/v1/agent-similar-servers":()=>json(answer)});
+  const r=await call(createRemoteIndexHandler({fetchImpl:f}),"index_similar_servers",{name:SOURCE.name,limit:3});
+  assert.notEqual(r.isError,true);assert.deepEqual(r.structuredContent.items,answer.items);
+  assert.deepEqual(f.seen.map(s=>JSON.parse(s.body)),[{name:SOURCE.name,limit:3,liveChecks:true,qualitySignals:true}]);
 });
 test("fetch: listing + installation metadata become one document with a source URL",async()=>{
   const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":o=>{const b=JSON.parse(o.body);return json({...INSTALL,...(b.liveChecks?{liveChecks:LIVE}:{}),...(b.qualitySignals?{qualitySignals:QUALITY}:{})});}});

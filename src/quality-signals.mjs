@@ -93,7 +93,7 @@ export function repositoryFactLine(q){
 export function searchQualityText(p){
  if(!p.qualitySignals)return '';
  const seen=p.items.filter(i=>i.quality),warned=seen.filter(i=>i.quality.warnings.length);
- return ' Quality signals: '+(warned.length?warned.length+' of '+p.items.length+' results carry warnings':
+ return ' Quality signals: '+(!seen.length?'none for these results yet':warned.length?warned.length+' of '+p.items.length+' results carry warnings':
    'no warnings on the '+seen.length+' of '+p.items.length+' results that have signals')+'.'+
   (p.qualitySignals.packageFacts==='unavailable'?' Package facts are unavailable right now.':'');
 }
