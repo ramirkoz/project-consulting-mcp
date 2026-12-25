@@ -127,14 +127,14 @@ export function makeUpstream(fetchImpl,parent,{calls:budget=UPSTREAM_CALLS,timeo
     }catch{return unavailable();}
   };
 }
-// Process-level cache in front of the Index API. All public traffic reaches that API through the hosting proxy and
-// shares one rate bucket, so repeated reads must not spend it twice. GET routes (capabilities, change feed files)
-// live for 5 minutes, identical POST searches for 2 minutes; only complete 200 JSON answers are kept.
+// Process-level cache in front of the Index API. All traffic of this endpoint shares one rate bucket there, so repeated
+// reads must not spend it twice. GET routes (capabilities, change feed files) live for 5 minutes, identical POST searches
+// for 2 minutes; only complete 200 JSON answers are kept, and a copy is deleted when its time is over.
 export function makeCachedFetch(fetchImpl,{getTtlMs=300000,postTtlMs=120000,max=256,now=Date.now}={}){
   if(typeof fetchImpl!=="function")throw new TypeError("explicit upstream required");
   const store=new Map();
   const answer=bytes=>new Response(bytes,{status:200,headers:{"content-type":"application/json"}});
-  return async(url,options={})=>{
+  const cached=async(url,options={})=>{
     const method=options.method||"GET";
     if(method!=="GET"&&method!=="POST")return fetchImpl(url,options);
     const key=method+" "+url+(method==="POST"?" "+String(options.body??""):"");
@@ -146,7 +146,10 @@ export function makeCachedFetch(fetchImpl,{getTtlMs=300000,postTtlMs=120000,max=
     const signal=options.signal||new AbortController().signal;
     const bytes=await readBounded(res.body,RESPONSE_LIMIT,signal);
     if(store.size>=max)store.delete(store.keys().next().value);
-    store.set(key,{bytes,until:t+(method==="GET"?getTtlMs:postTtlMs)});
+    const ttl=method==="GET"?getTtlMs:postTtlMs,until=t+ttl;
+    store.set(key,{bytes,until});
+    setTimeout(()=>{if(store.get(key)?.until===until)store.delete(key);},ttl).unref();
     return answer(bytes);
   };
+  return Object.assign(cached,{copies:()=>store.size});
 }

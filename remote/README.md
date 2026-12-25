@@ -16,4 +16,6 @@ and `fetch` in the shape ChatGPT connectors expect. No sign-in, no sessions, no 
   never forwarded. What is received and kept: https://pc.zp.ua/index/privacy/
 
 Layout: `bootstrap.cjs` (Passenger startup file) loads `app.mjs`, which opens the shared admission gate and listens.
+`private-way.mjs` asks the Index API of the same hosting account through a Unix socket instead of the public address, and
+falls back to the public address by itself.
 The operator creates the gate state directory once; the app never creates or repairs it. Tests: `npm test`.
