@@ -11,7 +11,7 @@ metadata:
 
 # Audit AI API costs locally
 
-Coster Local is a separate free stdio MCP server and CLI. The owner chooses the billing files before the server starts. The tool does not accept paths or read additional files. Do not confuse it with the Index MCP 0.1.16 static export guide or with the separate browser Coster Full Report.
+Coster Local is a separate free stdio MCP server and CLI. The owner chooses the billing files before the server starts. The tool does not accept paths or read additional files. Do not confuse it with the Index MCP 0.1.17 static export guide or with the separate browser Coster Full Report.
 
 ## Procedure
 
