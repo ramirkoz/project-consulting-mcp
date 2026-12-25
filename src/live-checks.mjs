@@ -39,27 +39,16 @@ const PHRASE=Object.freeze({
  http_error:'returned an HTTP error',redirect_not_followed:'redirected elsewhere',invalid_response:'did not answer as an MCP server',
  response_too_large:'sent an oversized response',timeout:'timed out',dns_unresolved:'has a host name that did not resolve',
  address_not_public:'resolved to a non-public address',tls_error:'failed TLS verification',connection_failed:'refused or dropped the connection'});
-const best=items=>[...items].sort((a,b)=>Number(b.respondedToInitialize)-Number(a.respondedToInitialize)||
- (a.checkedAt<b.checkedAt?1:a.checkedAt>b.checkedAt?-1:0))[0];
-const CAVEAT=' Our own dated observation, not an uptime, security or task-success guarantee.';
 // One observation as plain text for documents: outcome, tool count and up to 12 sanitized tool names.
 export function liveItemText(o){
  const names=o.outcome==='tools_listed'&&o.toolNames.length?': '+o.toolNames.slice(0,12).join(', ')+(o.toolNames.length>12||o.toolNamesTruncated?', …':''):'';
  return PHRASE[o.outcome]+(o.outcome==='tools_listed'&&o.toolCount!==null?' ('+o.toolCount+')':'')+names;
 }
-
-export function installationLiveText(lc){
- if(lc===undefined||lc===null)return '';
- if(lc.status==='unavailable')return ' Live checks are unavailable right now.';
- if(lc.status==='not_observed')return ' No live check of a public remote endpoint for this server yet.';
- const b=best(lc.items);
- return ' Live check '+b.checkedAt.slice(0,10)+': the endpoint '+PHRASE[b.outcome]+
-  (b.outcome==='tools_listed'&&b.toolCount!==null?' ('+b.toolCount+')':'')+
-  (lc.items.length>1?'; '+lc.items.length+' endpoints observed':'')+'.'+CAVEAT;
-}
+// The same for one search result: no tool names there.
+export const resultLiveText=o=>'live check '+o.checkedAt.slice(0,10)+': '+liveItemText({...o,toolNames:[]});
 export function searchLiveText(p){
  if(!p.liveChecks)return '';
  if(p.liveChecks.status!=='available')return ' Live checks are unavailable right now.';
  const seen=p.items.filter(i=>i.liveCheck),ok=seen.filter(i=>i.liveCheck.respondedToInitialize);
- return ' Live checks: '+seen.length+' of '+p.items.length+' results observed, '+ok.length+' answered MCP initialize.'+CAVEAT;
+ return ' Live checks: '+seen.length+' of '+p.items.length+' results observed, '+ok.length+' answered MCP initialize.';
 }

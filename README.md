@@ -2,23 +2,13 @@
 
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
-**Current release: 0.1.13** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.13) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.13). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
+**Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept.
+
+**Current release: 0.1.14** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.14) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.14). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
 **Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses, shared limits (4 concurrent requests, 120 per minute for the whole endpoint). Send public identifiers and generic keywords only.
 
-**New in 0.1.13: the source repository.** Quality signals now also cover the GitHub repository a publisher declares: whether it is public, archived, pushed to in the last 180 days and owned by the publisher, with its license and current address. Installation metadata returns the facts in `qualitySignals.repository`; a server without a repository is not marked down for it. The listing now carries an icon.
-
-**New in 0.1.12: quality signals.** `index_installation_metadata` and `index_full_text_search` include, by default, published checks of the declared npm, PyPI and NuGet versions, the registry listing and the remote endpoint: the version exists and is the latest, release date, license, deprecation, public advisories, verified build provenance and reachability. Every check is `pass`, `note` or `warning` with a source and a date; checks without data are left out. Installation metadata returns every check with its facts; search results return the count and the checks that did not pass. No hidden weights, not a safety, uptime or task-success guarantee. Pass `qualitySignals: false` to omit them. The remote `fetch` document shows the same signals. Rules and sources: https://pc.zp.ua/index/quality-signals/
-
-**New in 0.1.11:** every tool description now starts with when to use it and how it differs from its neighbours (for example, start with `index_full_text_search`; use `index_similar_servers` or `index_installation_metadata` once you have one exact name). The remote endpoint uses the same descriptions, so it also describes live checks and accepts `liveChecks` on installation metadata.
-
-**New in 0.1.10: live checks.** `index_installation_metadata` and `index_full_text_search` include, by default, MCP Index's own dated observation of each public remote endpoint: whether it answered MCP `initialize` and which tool names it listed (`tools/list`). The check never calls tools or sends credentials, and it is not an uptime, security or task-success guarantee. Pass `liveChecks: false` to omit it. The remote `fetch` document shows the same observation. Method and limits: https://pc.zp.ua/index/live-checks/
-
-**New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only. `coster_export_guide` now also gives export steps for Together AI and Fireworks AI.
-
-**New in 0.1.8:** `index_catalog_changes` reads recent Official MCP Registry changes observed by MCP Index (added servers with declared package registries, remote transports and required-secret flag; optionally disappeared ones) for the last 1–7 daily logs, with filters. Listings only. Source: the public feed https://pc.zp.ua/index/changes/.
-
-**New in 0.1.7:** `index_full_text_search` accepts an optional `explain` flag and closed `constraints` (deployment, package types, no declared required secrets, active only). `index_installation_metadata` accepts optional `templates: true` and returns per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. The templates are publisher declarations: never run them automatically. Tool names are unchanged.
+**New in 0.1.14: complete answers in every client.** Some MCP clients show the model only the text of a result, so the text now carries the findings themselves: names, descriptions, warnings, packages, endpoints, required settings and dated checks. `index_installation_metadata` takes an optional `client` (for example `claude_code`, `vscode`, `codex`) and returns the configuration template for that one client in an answer less than half the size. Tool names, inputs and structured results of 0.1.13 keep working.
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
@@ -38,7 +28,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.13](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.13) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.14](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.14) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
@@ -56,13 +46,13 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Check [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities) for availability. Search accepts 2–160 characters, up to 12 tokens, and limit 1–24 (default 12), with a 512-byte JSON body maximum and no URL parameters. Results are bounded, ranked publisher metadata, not verified installation, security, uptime or task success. Check item status and refreshStatus. HTTP 429 means reduce request rate. Browser-origin requests are not supported.
 
-**Privacy:** public identifiers and generic keywords only. Hosting infrastructure may log request bodies, including rejected requests; retention and access are unknown. Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not itself an MCP endpoint; the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`. The local stdio tool `index_full_text_search` and the remote endpoint access the same service.
+**Privacy:** public identifiers and generic keywords only. The text of a search is not stored; the security filters of the hosting company may record a request they block. [What is received and kept](https://pc.zp.ua/index/privacy/). Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not itself an MCP endpoint; the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`. The local stdio tool `index_full_text_search` and the remote endpoint access the same service.
 
 ## Product discovery in 0.1.5
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.13
+## Tools in release 0.1.14
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
@@ -70,7 +60,7 @@ Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` f
 | `index_search_mcp_servers` | Purpose-based Index search | Existing read-only API |
 | `index_shortlist_mcp_servers` | Explicit publisher-metadata filtering | Existing Index Agent API |
 | `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side** | Live `/index-agent/v1/agent-exact-compare` HTTP API |
-| `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `templates: true` for per-client configuration templates; live checks of public remote endpoints and quality signals by default (`liveChecks: false`, `qualitySignals: false` to omit) | Live `/index-agent/v1/agent-installation-metadata` API |
+| `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `client` for one client’s configuration template or `templates: true` for all; live checks of public remote endpoints and quality signals by default (`liveChecks: false`, `qualitySignals: false` to omit) | Live `/index-agent/v1/agent-installation-metadata` API |
 | `index_capabilities` | Get supported Index features | Existing read-only API |
 | `index_similar_servers` | Alternatives to one exact MCP server, ranked by shared public listing terms | Live agent FTS API, one search per key term |
 | `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
@@ -96,18 +86,34 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.13
+npx -y @ramirkoz/project-consulting-mcp@0.1.14
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.13"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.14"]}}}
 ```
 
-Release 0.1.10 adds live checks to the 0.1.9 tools; its exact accepted source commit and npm integrity are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
+The exact source commit and npm integrity of the current release are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
 
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
+
+## Earlier releases
+
+**New in 0.1.13: the source repository.** Quality signals now also cover the GitHub repository a publisher declares: whether it is public, archived, pushed to in the last 180 days and owned by the publisher, with its license and current address. Installation metadata returns the facts in `qualitySignals.repository`; a server without a repository is not marked down for it. The listing now carries an icon.
+
+**New in 0.1.12: quality signals.** `index_installation_metadata` and `index_full_text_search` include, by default, published checks of the declared npm, PyPI and NuGet versions, the registry listing and the remote endpoint: the version exists and is the latest, release date, license, deprecation, public advisories, verified build provenance and reachability. Every check is `pass`, `note` or `warning` with a source and a date; checks without data are left out. Installation metadata returns every check with its facts; search results return the count and the checks that did not pass. No hidden weights, not a safety, uptime or task-success guarantee. Pass `qualitySignals: false` to omit them. The remote `fetch` document shows the same signals. Rules and sources: https://pc.zp.ua/index/quality-signals/
+
+**New in 0.1.11:** every tool description now starts with when to use it and how it differs from its neighbours (for example, start with `index_full_text_search`; use `index_similar_servers` or `index_installation_metadata` once you have one exact name). The remote endpoint uses the same descriptions, so it also describes live checks and accepts `liveChecks` on installation metadata.
+
+**New in 0.1.10: live checks.** `index_installation_metadata` and `index_full_text_search` include, by default, MCP Index's own dated observation of each public remote endpoint: whether it answered MCP `initialize` and which tool names it listed (`tools/list`). The check never calls tools or sends credentials, and it is not an uptime, security or task-success guarantee. Pass `liveChecks: false` to omit it. The remote `fetch` document shows the same observation. Method and limits: https://pc.zp.ua/index/live-checks/
+
+**New in 0.1.9:** `index_similar_servers` finds alternatives to one exact MCP server from the key terms of its own public listing (product name, title, description), ranked by shared terms. Metadata only. `coster_export_guide` now also gives export steps for Together AI and Fireworks AI.
+
+**New in 0.1.8:** `index_catalog_changes` reads recent Official MCP Registry changes observed by MCP Index (added servers with declared package registries, remote transports and required-secret flag; optionally disappeared ones) for the last 1–7 daily logs, with filters. Listings only. Source: the public feed https://pc.zp.ua/index/changes/.
+
+**New in 0.1.7:** `index_full_text_search` accepts an optional `explain` flag and closed `constraints` (deployment, package types, no declared required secrets, active only). `index_installation_metadata` accepts optional `templates: true` and returns per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. The templates are publisher declarations: never run them automatically. Tool names are unchanged.
 
 ## Separate Coster Local MCP 0.0.11
 

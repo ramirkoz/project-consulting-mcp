@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {installationMetadata} from '../src/index-tools.mjs';
 import {indexFullTextSearch} from '../src/index-full-text.mjs';
-import {installationQualitySchema,qualitySummaryText,installationQualityText,searchQualityText,packageFactLines,repositoryFactLine} from '../src/quality-signals.mjs';
+import {installationQualitySchema,qualitySummaryText,installationQualityText,searchQualityText,resultQualityText,packageFactLines,repositoryFactLine} from '../src/quality-signals.mjs';
 import {QUALITY,QUALITY_META} from './quality-fixture.mjs';
 const proof='publisher_declared_installation_metadata_only',name='io.github.example/db';
 const flags={installationVerified:false,currentUptimeVerified:false,taskSuccessVerified:false};
@@ -69,7 +69,7 @@ test('text says what is wrong, never the bare id of a failed check; a listing-on
  assert.match(installationQualityText(only),/1 of 1 checks passed\. Only the registry listing was checked/);
  assert.match(installationQualityText({...only,packageFacts:'unavailable'}),/Package facts are unavailable right now/);
  for(const t of [installationQualityText(QUALITY),installationQualityText(only)])assert.match(t,/not a safety, uptime or task-success guarantee/);
- assert.equal(installationQualityText(null),'');assert.equal(installationQualityText(undefined),'');
+ assert.match(installationQualityText(QUALITY),/Rules: https:\/\/pc\.zp\.ua\/index\/quality-signals\/$/);
  assert.deepEqual(packageFactLines(QUALITY),['npm @example/db-mcp 1.2.3: license MIT; released 2026-12-01; advisories GHSA-aaaa-bbbb-cccc (observed 2026-12-25)']);
  const line=over=>repositoryFactLine({repository:{...QUALITY.repository,...over}});
  assert.equal(line({}),'github.com/example/db: archived; last push 2026-01-10; license MIT; now at github.com/example/db-mcp (observed 2026-12-25)');
@@ -95,15 +95,17 @@ test('search: signals only when the exact contract is offered; warnings are name
  const on=await search({search:'weather'},caps(offered),good);
  assert.notEqual(on.r.isError,true);assert.deepEqual(on.calls[1],{search:'weather',limit:12,qualitySignals:true});
  assert.deepEqual(on.r.structuredContent.items.map(i=>i.quality?.passed??null),[3,9,null]);
- assert.match(on.r.content[0].text,/Quality signals: 1 of 3 results carry warnings: io\.example\/a \(the declared package version is marked deprecated\)\./);
+ assert.match(on.r.content[0].text,/Quality signals: 1 of 3 results carry warnings\./);
+ assert.match(on.r.content[0].text,/\n1\. io\.example\/a \(T\): D \[3 of 8 checks passed, warnings: the declared package version is marked deprecated\]\n2\. io\.example\/b \(T\): D \[9 of 9 checks passed\]\n3\. io\.example\/c \(T\): D\n/);
  const plain=base([it('io.example/a')]);
  for(const [args,extra] of [[{search:'weather',qualitySignals:false},offered],[{search:'weather'},{}],[{search:'weather'},{freeAgentQualitySignals:{version:'pcdf-p40-quality-signals-v2',requestFlag:'qualitySignals'}}]]){
   const x=await search(args,caps(extra),plain);
   assert.notEqual(x.r.isError,true);assert.deepEqual(x.calls[1],{search:'weather',limit:12});
  }
- assert.match(searchQualityText(base([it('io.example/b',{passed:9,evaluated:9,warnings:[],notes:[]}),it('io.example/c',null)],{qualitySignals:QUALITY_META})),/no warnings on the 1 of 2 results that have signals\. Published/);
+ assert.match(searchQualityText(base([it('io.example/b',{passed:9,evaluated:9,warnings:[],notes:[]}),it('io.example/c',null)],{qualitySignals:QUALITY_META})),/no warnings on the 1 of 2 results that have signals\.$/);
  // A clean result that rests on the listing alone must not look like a checked package.
- assert.match(searchQualityText(base([it('io.example/b',{passed:1,evaluated:1,warnings:[],notes:[]}),it('io.example/c',{passed:8,evaluated:8,warnings:[],notes:[]})],{qualitySignals:QUALITY_META})),/For 1 of them only the registry listing was checked\./);
+ assert.equal(resultQualityText({passed:1,evaluated:1,warnings:[],notes:[]}),'only the registry listing was checked');
+ assert.equal(resultQualityText({passed:0,evaluated:1,warnings:['listing_active'],notes:[]}),'0 of 1 checks passed, warnings: the registry listing is deprecated or deleted');
 });
 test('search: a newer version of an extra never breaks the search; stray or incomplete fields fail closed',async()=>{
  const newer=await search({search:'weather'},caps({freeAgentLiveChecks:{version:'pcdf-p38-live-checks-v2',requestFlag:'other'},freeAgentQualitySignals:'later'}),base([it('io.example/a')]));
