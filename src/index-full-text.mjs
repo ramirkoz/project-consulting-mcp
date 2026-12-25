@@ -2,7 +2,7 @@
 import * as z from 'zod/v4';
 import {searchLiveChecksSchema,liveCheckCompactSchema,liveChecksCapabilitySchema,searchLiveText,resultLiveText} from './live-checks.mjs';
 import {searchQualitySchema,qualitySummarySchema,offersQualitySignals,searchQualityText,resultQualityText} from './quality-signals.mjs';
-import {searchOrderSchema,orderedBySchema,candidatePoolSchema,withKnownOrder,orderText,orderedByParts} from './search-order.mjs';
+import {searchOrderSchema,orderedBySchema,candidatePoolSchema,withKnownOrder,orderText,unlistedText,orderedByParts} from './search-order.mjs';
 import {USER_AGENT} from './version.mjs';
 import {listingLine,numbered,facts,UNTRUSTED} from './result-text.mjs';
 const root='https://pc.zp.ua';
@@ -167,7 +167,7 @@ function resultLine(x){
 }
 function resultText(p,refinement){
   const near=refinement?.alternatives??[],extras=p.count?searchLiveText(p)+searchQualityText(p):'';
-  return ['Index full-text search: '+p.count+' metadata candidates; '+p.refreshStatus+'. Total matches unknown.'+(p.count?orderText(p):'')+refinementSummary(refinement)+extras+
+  return ['Index full-text search: '+p.count+' metadata candidates; '+p.refreshStatus+'. Total matches unknown.'+(p.count?orderText(p):'')+unlistedText(p)+refinementSummary(refinement)+extras+
       (extras?' Dated observations and published checks, not an uptime, safety or task-success guarantee.':'')+' '+UNTRUSTED,
     p.count?numbered(p.items,resultLine):'No matching entries. Try fewer or more general English words'+(refinement?.constraintsApplied?', or relax the constraints.':'.'),
     near.length?'Left out by the constraints: '+near.map(a=>a.name+' ('+EXCLUDED[a.exclusion]+')').join(', ')+'.':null,

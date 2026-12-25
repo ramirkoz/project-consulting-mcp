@@ -43,6 +43,14 @@ test('an Index without the facts, or with another shape of them, answers the sea
  const later=await run(answer([it('io.example/a',{...why({matched:['name','vendor_docs'],fault:'package_removed'}),newFact:1})],{order:{...order,version:'pcdf-p51-order-v2'}}));
  assert.equal(later.structuredContent.items[0].orderedBy.fault,'package_removed');assert.equal(later.structuredContent.order.version,'pcdf-p51-order-v2');
 });
+test('a word that stands in no listing is said, with results and without',async()=>{
+ const some=await run(answer(items(),{order:{...order,wordsInNoListing:1}}),{search:'acmecorp crm'});
+ assert.equal(some.structuredContent.order.wordsInNoListing,1);assert.match(some.content[0].text.split('\n')[0],/ 1 word of the search stands in no listing and played no part\./);
+ const none=await run(answer([],{order:{...order,wordsInNoListing:2}}),{search:'acmecorp wxyzflow'});
+ assert.match(none.content[0].text.split('\n')[0],/ 2 words of the search stand in no listing\./);assert.match(none.content[0].text,/No matching entries/);
+ assert.doesNotMatch((await run(answer(items(),{order:{...order,wordsInNoListing:0}}))).content[0].text,/in no listing/);
+ const odd=await run(answer(items(),{order:{...order,wordsInNoListing:'one'}}));assert.ok(!('order' in odd.structuredContent));assert.equal(odd.structuredContent.count,3);
+});
 test('constraints: the text gives the full numbers of the pool, the older fields stop at 24',async()=>{
  const zero={inactive:0,missingInstallationMetadata:0,noDeclaredInstallOption:0,deployment:0,packageType:0,requiredSecret:0};
  const refined=pool=>answer([{...it('io.example/a',why()),constraintMatch:{deployment:'local',registryType:'npm',transport:'stdio'}}],{order,limit:5,

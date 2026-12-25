@@ -42,6 +42,8 @@ The rules for long questions were changed afterwards, because whole sentences di
 | Share of the first five beside the point | **8%** | 21% | 13% |
 | Questions without any answer | 13 | 0 | 0 |
 
+Two rules came last. A word that stands in no listing is left out when other words remain; this changed the list of one product in the development half ("ibm wxflows") and none of the numbers. Questions about MCP servers themselves, such as "find MCP servers by task", are answered with servers that find, list or compare them; none of the questions here is of that kind.
+
 The blind half was then run again only to see that nothing broke: the tasks gave the same numbers, and of the products one name less stood in the first five (94%).
 
 On the half used for development, the published order puts the company's own server first for 85% of the names (52% before), and 81% of the first five answers do the task (69% before).

@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ramirkoz/project-consulting",
-  "title": "Project Consulting: Index",
-  "description": "Free MCP discovery, full-text search and billing export guides. Read-only publisher metadata.",
+  "title": "Project Consulting Index: find and compare MCP servers",
+  "description": "Find an MCP server for a task, compare candidates, see live checks and setup. Free, read-only.",
   "websiteUrl": "https://pc.zp.ua/developers/",
   "icons": [
     {

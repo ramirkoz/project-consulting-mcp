@@ -15,7 +15,7 @@ export const SERVER_CARD=Object.freeze({
   name:"io.github.ramirkoz/project-consulting",
   version:REMOTE_VERSION,
   title:IDENTITY.title,
-  description:"Free MCP discovery, full-text search and billing export guides. Read-only publisher metadata.",
+  description:"Find an MCP server for a task, compare candidates, see live checks and setup. Free, read-only.",
   websiteUrl:IDENTITY.websiteUrl,
   repository:{url:"https://github.com/ramirkoz/project-consulting-mcp",source:"github"},
   icons:IDENTITY.icons,
