@@ -4,8 +4,8 @@
 // validation for errors. Tests MUST exercise real 2.4.0 stdio client behavior.
 import * as z from 'zod/v4';
 import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
-import {installationLiveChecksSchema} from './live-checks.mjs';
-import {installationQualitySchema} from './quality-signals.mjs';
+import {installationLiveChecksSchema,liveCheckCompactSchema} from './live-checks.mjs';
+import {installationQualitySchema,qualitySummarySchema} from './quality-signals.mjs';
 
 export const indexSearchOutputSchema=z.object({
   ok:z.literal(true),
@@ -26,10 +26,27 @@ export const indexSearchOutputSchema=z.object({
   }).passthrough()).max(24)
 }).passthrough();
 
+// What works right now, how fresh the data is and which limits all users share: a projection of the Index Agent capabilities.
+const available=z.boolean();
+const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const amount=z.number().int().nonnegative();
 export const indexCapabilitiesOutputSchema=z.object({
   ok:z.literal(true),
-  product:z.literal('Project Consulting Index')
-}).passthrough();
+  product:z.literal('Project Consulting Index'),
+  source:z.literal('https://pc.zp.ua/index-agent/v1/capabilities'),
+  free:z.literal(true),
+  tools:z.object({
+    index_full_text_search:z.object({available,maxResults:amount.nullable(),constraints:z.array(z.string().max(40)).max(16)}),
+    index_installation_metadata:z.object({available,templateClients:z.array(z.string().max(32)).max(32),clientsWithoutDocumentation:z.array(z.string().max(32)).max(32)}),
+    index_compare_mcp_servers:z.object({available,nightlySnapshot:z.boolean()}),
+    index_search_mcp_servers:z.object({available,censusDate:day.nullable()}),
+    index_shortlist_mcp_servers:z.object({available})
+  }),
+  liveChecks:z.object({available,updated:day.nullable(),endpointsChecked:amount.nullable(),endpointsAnswered:amount.nullable(),method:z.string().max(120).nullable()}),
+  qualitySignals:z.object({available,updated:day.nullable(),checks:z.array(z.string().max(48)).max(64),packageVersions:amount.nullable(),repositories:amount.nullable(),method:z.string().max(120).nullable()}),
+  sharedRequestLimits:z.object({windowSeconds:amount,search:amount,purposeSearch:amount}).nullable().describe('Requests all users together may send in one window: search is full-text search, comparison and installation metadata; purposeSearch is purpose search and shortlist.'),
+  safetyVerified:z.literal(false),uptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false)
+});
 
 const provider=z.enum(EXPORT_GUIDE_PROVIDERS);
 export const costerExportGuideOutputSchema=z.object({
@@ -126,6 +143,18 @@ const unverifiedFields={
  taskSuccessVerified:z.literal(false),
  currentUptimeVerified:z.literal(false)
 };
+// Since Index API P42: what the nightly registry snapshot and the published checks know about the compared server.
+const settingNames=z.array(z.string().max(80)).max(16);
+const compareRoute={requiredSettings:settingNames,secretSettings:settingNames.describe('Settings the publisher marks as secret, required or not.')};
+const compareDetails=z.object({
+ retrievedAt:z.string().max(40).nullable(),publisherStatus:z.string().max(20).nullable(),
+ packageCount:z.number().int().nonnegative().nullable(),remoteCount:z.number().int().nonnegative().nullable(),
+ packages:z.array(z.object({registryType:z.string().max(16).nullable(),identifier:z.string().max(360).nullable(),version:z.string().max(80).nullable(),transport:z.string().max(40).nullable(),...compareRoute})).max(8),
+ remotes:z.array(z.object({type:z.string().max(40).nullable(),url:z.string().max(360).nullable(),...compareRoute})).max(8),
+ releasedAt:z.string().max(40).nullable(),licenses:z.array(z.string().max(100)).max(8),
+ repository:z.object({public:z.boolean().nullable(),archived:z.boolean().nullable(),pushedAt:z.string().max(40).nullable(),movedTo:z.string().max(200).nullable()}).nullable(),
+ quality:qualitySummarySchema.nullable(),liveCheck:liveCheckCompactSchema.nullable()
+});
 const foundCompareItem=z.object({
  name:exactMcpName,found:z.literal(true),
  sourceCode,verification:metadataVerification,publisherStatus:entryStatus,
@@ -134,6 +163,7 @@ const foundCompareItem=z.object({
  repositoryUrl:codeHostHttps.nullable(),endpointUrl:publicHttps.nullable(),
  endpointHttpReachableDeclared:z.boolean(),
  historicalEvidence:historicCensus.nullable(),
+ details:compareDetails.nullable().optional().describe('Declared packages, remote endpoints, settings, release, license, quality checks and live check. Null for a name outside the registry snapshot.'),
  securityCertificationVerified:z.literal(false),
  ...unverifiedFields
 }).strict();

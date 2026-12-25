@@ -7,11 +7,13 @@ and `fetch` in the shape ChatGPT connectors expect. No sign-in, no sessions, no 
 - Protocol: 2025-era clients (`initialize`) and 2026-07-28 clients.
 - Tools: `search`, `fetch`, `index_full_text_search`, `index_search_mcp_servers`, `index_shortlist_mcp_servers`,
   `index_compare_mcp_servers`, `index_installation_metadata`, `index_capabilities`, `index_catalog_changes`,
-  `coster_export_guide`, `project_consulting_discover`. All are read-only and titled.
-- Limits: 16 KiB request body, at most 4 concurrent requests and 120 requests per minute for the whole endpoint,
-  25 s per request. Results are dated publisher metadata, not proof of safety, uptime or task success.
+  `index_similar_servers`, `coster_export_guide`, `project_consulting_discover`. All are read-only and titled.
+- Limits for the whole endpoint: 600 requests per minute, 200 calls to the Index API per minute, 8 requests at the same
+  time. The next 12 wait in line for up to 6 s; more than that get HTTP 429 with `retry-after`. 16 KiB request body, 25 s
+  per request. The numbers are in `gate.mjs` and `http-adapter.mjs`, with the reasons for them.
+- Results are dated publisher metadata, not proof of safety, uptime or task success.
 - Privacy: send public identifiers and generic keywords only. Origin, Authorization and Cookie headers are ignored and
-  never forwarded. The hosting keeps standard web server access logs.
+  never forwarded. What is received and kept: https://pc.zp.ua/index/privacy/
 
 Layout: `bootstrap.cjs` (Passenger startup file) loads `app.mjs`, which opens the shared admission gate and listens.
 The operator creates the gate state directory once; the app never creates or repairs it. Tests: `npm test`.

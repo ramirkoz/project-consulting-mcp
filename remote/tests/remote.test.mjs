@@ -187,7 +187,7 @@ function gateFixture(clock){
 test("shared gate: bounded concurrency, and leases of dead requests are reclaimed after the TTL",{skip:process.platform==="win32"&&"POSIX file modes"},()=>{
   let now=1_000_000;const g=gateFixture(()=>now);
   const ids=[];for(let i=0;i<MAX_ACTIVE;i++){const id=g.admit();assert.ok(id);ids.push(id);}
-  assert.equal(g.admit(),null);
+  assert.equal(g.admit(),false);
   now+=LEASE_TTL+1;
   const fresh=g.admit();assert.ok(fresh);assert.equal(g.snapshot().active,1);
   assert.equal(g.release(fresh),true);

@@ -13,7 +13,7 @@ export const productDiscoveryOutputSchema=z.strictObject({
   documentation:z.literal(root+'developers/'),
   productCatalog:z.literal(root+'capabilities.json'),
   llms:z.literal(root+'llms.txt'),
-  indexRuntimeCapabilities:z.literal(root+'api/v1/index/capabilities'),
+  indexRuntimeCapabilities:z.literal(root+'index-agent/v1/capabilities'),
   indexOpenApi:z.literal(root+'api/v1/index/openapi.json'),
   products:z.tuple([
     z.strictObject({id:z.literal('coster'),url:z.literal(root+'coster/'),humanAccess:z.literal('free'),
@@ -32,7 +32,7 @@ export function discoverProducts(){
   const structuredContent={
     schemaVersion:2,packageVersion:VERSION,source:'package_static',liveAvailabilityChecked:false,
     website:root,documentation:root+'developers/',productCatalog:root+'capabilities.json',
-    llms:root+'llms.txt',indexRuntimeCapabilities:root+'api/v1/index/capabilities',
+    llms:root+'llms.txt',indexRuntimeCapabilities:root+'index-agent/v1/capabilities',
     indexOpenApi:root+'api/v1/index/openapi.json',
     products:[
       {id:'coster',url:root+'coster/',humanAccess:'free',freeAudit:'browser_local',
