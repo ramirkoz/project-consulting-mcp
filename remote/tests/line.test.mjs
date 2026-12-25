@@ -72,13 +72,16 @@ async function serve(t,options){
 const json=(o,status=200)=>new Response(JSON.stringify(o),{status,headers:{"content-type":"application/json"}});
 
 test("a burst of parallel calls is served in turn; only what exceeds the line is refused with a short delay",async t=>{
-  const g=fakeGate({places:3});let atOnce=0,most=0;
-  const call=await serve(t,{gate:g,fetchImpl:async()=>{most=Math.max(most,++atOnce);await wait(25);atOnce--;return json({ok:false,why:"slow"},404);}});
-  const all=await Promise.all(Array.from({length:3+MAX_WAITING+5},(_,i)=>call("index_installation_metadata",{name:"io.example/s"+i})));
-  const served=all.filter(r=>r.status===200),refused=all.filter(r=>r.status===429);
-  assert.equal(served.length,3+MAX_WAITING);assert.equal(refused.length,5);
+  const extra=5,g=fakeGate({places:3});let atOnce=0,most=0,refusals=0,open;
+  // The Index answers only after the surplus was refused, so the result does not depend on the speed of the machine.
+  const opened=new Promise(r=>open=r);
+  const call=await serve(t,{gate:g,fetchImpl:async()=>{most=Math.max(most,++atOnce);await opened;atOnce--;return json({ok:false},404);}});
+  const all=await Promise.all(Array.from({length:3+MAX_WAITING+extra},(_,i)=>call("index_installation_metadata",{name:"io.example/s"+i})
+    .then(r=>{if(r.status===429&&++refusals===extra)open();return r;})));
+  const refused=all.filter(r=>r.status===429);
+  assert.equal(all.filter(r=>r.status===200).length,3+MAX_WAITING);assert.equal(refused.length,extra);
   assert.ok(refused.every(r=>r.retry==="2"&&/all users share it/.test(r.body.error.message)));
-  assert.ok(most<=3);assert.equal(g.active.size,0);
+  assert.equal(most,3);assert.equal(g.active.size,0);
 });
 test("an answer with an error status reaches the caller as a tool error and frees the place at once",async t=>{
   const g=fakeGate({places:1});let status=429;
@@ -97,8 +100,9 @@ test("after an aborted call its place comes back a little later, not after the l
     const req=http.request({host:"127.0.0.1",port:server.address().port,path:"/mcp",method:"POST",setHost:false,agent:false,headers:{host:HOST,"content-type":"application/json","content-length":Buffer.byteLength(data)}});
     req.on("error",()=>{});req.end(data);
     while(!g.active.size)await wait(2);
-    await wait(20);req.destroy();await wait(25);assert.equal(g.active.size,1,"the Index may still be at work");
-    await wait(90);assert.equal(g.active.size,0);
+    await wait(20);const since=performance.now();req.destroy();
+    while(g.active.size&&performance.now()-since<3000)await wait(2);
+    assert.equal(g.active.size,0);assert.ok(performance.now()-since>=55,"the Index may still be at work");
   }finally{await new Promise(r=>server.close(r));}
 });
 test("the capabilities tool works through the endpoint",async t=>{
