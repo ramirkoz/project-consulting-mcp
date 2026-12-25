@@ -1,4 +1,4 @@
-// 0.1.11: one source of truth for tool descriptions; each says when to use the tool and keeps its caveat.
+// One source of truth for tool descriptions; each says what the tool is for, keeps its caveat and gives no orders (0.1.16).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,15 +28,23 @@ test('every input field explains itself',()=>{
 test('descriptions stay factual, without advertising words',()=>{
  for(const [name,text] of Object.entries(TOOL_DESCRIPTIONS))assert.doesNotMatch(text,/\b(?:free|best|leading|powerful|our products|always|prefer|must)\b/i,name);
 });
-test('descriptions say when to use each search tool and point to the right neighbour; caveats stay',()=>{
+test('no description gives orders to the model or names another tool',()=>{
+ const remote=[...read('remote/server.mjs').matchAll(/registerReadOnlyTool\(server,'(\w+)',[\s\S]*?description:'([^']+)'/g)].map(m=>[m[1],m[2]]);
+ assert.deepEqual(remote.map(x=>x[0]),['search','fetch']);
+ for(const [name,text] of [...Object.entries(TOOL_DESCRIPTIONS),...remote]){
+  assert.doesNotMatch(text,/\b(?:you|your|start here|use|call|run this|never|ignore|instead of calling|do not|don.t)\b/i,name);
+  for(const other of [...TOOLS,'fetch'])if(other!==name)assert.doesNotMatch(text,new RegExp('\\b'+other+'\\b'),name+' names '+other);
+ }
+});
+test('descriptions say what each search tool is for and how it differs; caveats stay',()=>{
  const d=TOOL_DESCRIPTIONS;
- assert.match(d.index_full_text_search,/^Start here to find MCP servers/);
- assert.match(d.index_search_mcp_servers,/current Official MCP Registry entries are in index_full_text_search/);
+ assert.match(d.index_full_text_search,/^Finds MCP servers for a task or by name/);
+ assert.match(d.index_search_mcp_servers,/not over the current Official MCP Registry snapshot/);
  assert.match(d.index_shortlist_mcp_servers,/not for first discovery/);
- assert.match(d.index_compare_mcp_servers,/^Use when you already have 2–4 exact/);
- assert.match(d.index_similar_servers,/^Use when you have one exact MCP server name and want alternatives/);
- assert.match(d.index_installation_metadata,/^Use when you have one exact MCP server name and need how to install/);
- assert.match(d.index_catalog_changes,/not for task search/);
+ assert.match(d.index_compare_mcp_servers,/^Puts 2–4 MCP servers, given by their exact names, side by side/);
+ assert.match(d.index_similar_servers,/^Alternatives to one MCP server, given by its exact name/);
+ assert.match(d.index_installation_metadata,/^How to install or connect one MCP server, given by its exact name/);
+ assert.match(d.index_catalog_changes,/not a task search/);
  assert.match(d.coster_export_guide,/unrelated to MCP server search/);
  assert.match(d.project_consulting_discover,/not an MCP server search/);
  for(const t of TOOLS)assert.ok(d[t].length<=900,t);

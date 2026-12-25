@@ -74,12 +74,12 @@ export function createRemoteServer(fetchImpl){
   if(typeof fetchImpl!=='function')throw new TypeError('bounded upstream injection required');
   const server=new McpServer({...IDENTITY,version:REMOTE_VERSION},{instructions:INSTRUCTIONS});
   registerReadOnlyTool(server,'search',{title:'Search MCP servers',openWorld:true,
-    description:'Search the Project Consulting Index catalog of public MCP servers by keywords or a short description of the task (for example "postgres database" or "browser automation"). Returns up to 10 results with an id (the exact server name), a title and a source URL. Use fetch with an id for details. Metadata only; never send secrets or private data.',
+    description:'Searches the Project Consulting Index catalog of public MCP servers by keywords or a short description of the task (for example "postgres database" or "browser automation"). Returns up to 10 results with an id (the exact server name), a title and a source URL. Public metadata only: no proof of safety, uptime or task success. Secrets and private data are not needed.',
     inputSchema:z.object({query:z.string().min(1).max(400).describe('Keywords or a short task description.')}),
     outputSchema:searchOutput
   },args=>search(args,fetchImpl));
   registerReadOnlyTool(server,'fetch',{title:'Get MCP server details',openWorld:true,
-    description:'Get dated publisher-declared details for one MCP server by its exact name (the id from search): status, description, declared packages, remote endpoints, required settings, live checks and quality signals. Returns id, title, text, url and metadata. Not proof of installation, authentication, safety, uptime or task success.',
+    description:'Dated publisher-declared details of one MCP server, given by its exact name, which is the id in search results: status, description, declared packages, remote endpoints, required settings, live checks and quality signals. Returns id, title, text, url and metadata. Not proof of installation, authentication, safety, uptime or task success.',
     inputSchema:z.object({id:z.string().min(2).max(160).describe('Exact MCP server name, such as io.github.owner/server.')}),
     outputSchema:fetchOutput
   },args=>fetchServer(args,fetchImpl));
