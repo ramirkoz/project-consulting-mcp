@@ -21,14 +21,16 @@ The Index tools read a daily copy of the official MCP registry and add their own
 ## Search
 
 1. Reduce the task to the product or the capability: "postgres", "browser automation", "pdf text". Most listings are in English. Leave out secrets, personal data, file contents and anything private.
-2. Set `constraints` only for what the person asked: `deployment` local or remote, `packageTypes`, `noDeclaredRequiredSecrets`, `activeOnly`. If too little is left, say which constraint removed the rest and offer to relax it.
+2. Set `constraints` only for what the person asked: `deployment` local or remote, `packageTypes`, `noDeclaredRequiredSecrets`, `activeOnly`. They choose from the whole catalog. If too little is left, say which constraint removed the rest and offer to relax it.
 3. Nothing found: try once more with fewer or more general words, then say so. An empty result does not prove that no server exists.
+4. The answer says how many servers match. If none of the first ones fits, open the next page with `offset`; a more exact question usually helps more than a third page.
 
 ## Judge the candidates
 
 - Read the warnings first: a deprecated version, a public advisory, an archived repository, a listing marked deprecated. A name in `warnings` or `notes` is a check that did **not** pass.
 - The order follows [published rules](https://pc.zp.ua/index/ranking/) and is not a recommendation; `orderedBy` says why a result stands where it stands. Rank by how well the listing fits the task. If `order.wordsInNoListing` is above zero, a word of the search, often the product itself, stands in no listing: tell the user. Prefer a server with an active listing, a recent release and a public repository of the same publisher.
 - "Live check" means that the public address answered MCP `initialize` on that date. It says nothing about today or about quality. Servers that need a key in a header are not checked, and that is no fault of theirs.
+- "No required secret declared" is what the publisher states about a way to run, not proof that no account is needed.
 - Fewer checks means less public data, not a worse server.
 
 ## Answer

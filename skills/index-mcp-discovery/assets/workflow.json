@@ -21,7 +21,7 @@
       "chooseOne": [
         {
           "transport": "configured-local-mcp",
-          "when": "Index MCP 0.1.17 explicitly configured; full-text tool checks capability",
+          "when": "Index MCP 0.1.18 explicitly configured; full-text tool checks capability",
           "call": {
             "tool": "index_full_text_search",
             "exampleArguments": {
@@ -146,7 +146,7 @@
     "maxCandidates": 5,
     "baseCapabilityReads": 1,
     "sidecarCapabilityReads": 1,
-    "note": "Logical calls; FTS has internal capability check and legacy transport may retry a transport exception. No agent retry or pagination."
+    "note": "Logical calls; FTS has internal capability check and legacy transport may retry a transport exception. No agent retry; one further page only when the first holds no fitting candidate."
   },
   "dispositions": [
     "does_not_meet_requirement",

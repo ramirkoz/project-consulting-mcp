@@ -1,6 +1,6 @@
 # Practical agent scenarios: from evidence to action
 
-These source examples use published Index MCP 0.1.17 (local stdio, or the remote endpoint `https://mcp.pc.zp.ua/mcp`) and Coster Local 0.0.11. No actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
+These source examples use published Index MCP 0.1.18 (local stdio, or the remote endpoint `https://mcp.pc.zp.ua/mcp`) and Coster Local 0.0.11. No actual tool execution or client acceptance is implied. [Setup and request schemas](README.md).
 
 ## Scenario 1 — Find an integration for a task
 
@@ -18,7 +18,7 @@ A user asks for a read-only document extraction workflow. Identify must-haves (e
 {"query":"pdf text","limit":5,"offset":0,"filters":{"statuses":["active"],"excludeDeprecated":true}}
 ```
 
-- Or use `index_full_text_search` (separate bounded FTS snapshot, capability checked by the tool).
+- Or use `index_full_text_search` (the same nightly catalog in the same order, with ways to run, live checks and quality signals; the tool checks the capability itself).
 
 ```json
 {"search":"pdf text","limit":5}
