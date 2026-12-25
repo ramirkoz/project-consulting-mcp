@@ -9,14 +9,16 @@ Record locally: task, **must-have** requirements, preferences, prohibited data/a
 Choose exactly one discovery route:
 
 - Specific publisher/status/repository filters explicitly requested: structured shortlist. Do not require an endpoint merely to support stdio.
-- Task keywords in the dated purpose catalog: purpose search.
-- Broad relevance across the separate bounded FTS snapshot: full-text search.
+- Plain task keywords, short answers: `index_search_mcp_servers`.
+- A product, a task in words or closed constraints (local or remote, package type, no declared required secret): full-text search.
+
+All three read the same nightly catalog in the same [published order](https://pc.zp.ua/index/ranking/).
 
 Use the capability checks in the contracts. In the base response, inspect `freeAgentPurposeSearch.enabled` and `freeAgentStructuredShortlist.enabled` for the applicable route. For sidecar comparison and installation inspect `freeAgentExactCompare.enabled` and `freeAgentInstallationMetadata.enabled` in the authorized sidecar capability response; FTS checks `freeAgentFtsSearch.configured`. Do not assume that the base response contains all sidecar flags. If a needed flag cannot be read using an already permitted interface, omit that operation and record the limitation. Never switch transports automatically.
 
 ## 2. Make the shortlist decision
 
-Budget: at most one discovery call (limit 5), one exact comparison (2–4 distinct relevant exact names), and one installation metadata lookup for the leading candidate; at most one base and one sidecar capability read by the agent, as applicable. The FTS MCP implementation performs its own capability check; legacy transport internals may retry a transport exception. These are logical agent call bounds, not HTTP request counts. No agent retry, paging, extra searches or wider query without a new explicit decision. Stop on error/rate limiting. If more than four relevant candidates, compare the four most aligned with explicit must-haves; report why the remaining item was not compared. If fewer than two, skip exact compare.
+Budget: at most one discovery call (limit 5), one exact comparison (2–4 distinct relevant exact names), and one installation metadata lookup for the leading candidate; at most one base and one sidecar capability read by the agent, as applicable. The FTS MCP implementation performs its own capability check; legacy transport internals may retry a transport exception. These are logical agent call bounds, not HTTP request counts. No agent retry, extra searches or wider query without a new explicit decision; one further page is allowed when the first holds no fitting candidate. Stop on error/rate limiting. If more than four relevant candidates, compare the four most aligned with explicit must-haves; report why the remaining item was not compared. If fewer than two, skip exact compare.
 
 For each candidate, make an evidence ledger:
 
