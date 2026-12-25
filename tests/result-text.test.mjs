@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {line,listingLine} from '../src/result-text.mjs';
 import {indexFullTextSearch} from '../src/index-full-text.mjs';
 import {similarServers} from '../src/index-similar.mjs';
+import {alike,checkedAnswer,SOURCE} from './similar-fixture.mjs';
 import {catalogChanges} from '../src/index-changes.mjs';
 import {searchIndex,structuredIndexShortlist,compareIndexServers,installationMetadata} from '../src/index-tools.mjs';
 import {TEMPLATE_CLIENTS} from '../src/installation-text.mjs';
@@ -53,9 +54,8 @@ test('full-text search without results says what to try and nothing about checks
  assert.match(t,/0 metadata candidates/);assert.match(t,/No matching entries\. Try fewer or more general English words\.$/);assert.doesNotMatch(t,/Live checks|Quality signals/);
 });
 test('similar servers and recent changes are listed in the text',async()=>{
- const src=hit('io.github.acme/postgres-explorer',{title:'Postgres Explorer',description:'Query PostgreSQL schemas.'}),other=hit('io.github.b/pg',{title:'PG',description:'Postgres query helper'});
- const s=text(await similarServers({name:src.name},{fetchImpl:async(u,o)=>{const b=JSON.parse(o.body);const items=b.search===src.name?[src]:[other];return json(page(items,{limit:b.limit}));}}));
- assert.match(s,/\n1\. io\.github\.b\/pg \(PG\): Postgres query helper \[shared terms: postgres, query\]$/);
+ const s=text(await similarServers({name:SOURCE.name},{fetchImpl:async()=>json(checkedAnswer([alike('io.github.b/notes',{title:'Notes',description:'Notion helper'})]))}));
+ assert.match(s,/\n1\. io\.github\.b\/notes \(Notes\): Notion helper \[close; shared terms: notion, search; runs as npm; no required secret declared\]\n/);
  const day={date:'2026-12-25',catalogRows:105223,counts:{added:2,disappeared:1},added:[{name:'io.a/one',version:'1.0.0',registries:['npm'],remotes:[],requiredSecret:true},{name:'io.b/two',version:null,registries:[],remotes:['streamable-http'],requiredSecret:false}],
   disappeared:[{name:'io.c/three',lastVersion:'2.0.0'}]};
  const c=text(await catalogChanges({includeDisappeared:true},{fetchImpl:async u=>json(String(u).endsWith('index.json')?{days:[{date:day.date}]}:day)}));

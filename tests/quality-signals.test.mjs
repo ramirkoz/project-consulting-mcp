@@ -102,6 +102,7 @@ test('search: signals only when the exact contract is offered; warnings are name
   const x=await search(args,caps(extra),plain);
   assert.notEqual(x.r.isError,true);assert.deepEqual(x.calls[1],{search:'weather',limit:12});
  }
+ assert.equal(searchQualityText(base([it('io.example/c',null)],{qualitySignals:QUALITY_META})),' Quality signals: none for these results yet.');
  assert.match(searchQualityText(base([it('io.example/b',{passed:9,evaluated:9,warnings:[],notes:[]}),it('io.example/c',null)],{qualitySignals:QUALITY_META})),/no warnings on the 1 of 2 results that have signals\.$/);
  // A clean result that rests on the listing alone must not look like a checked package.
  assert.equal(resultQualityText({passed:1,evaluated:1,warnings:[],notes:[]}),'only the registry listing was checked');

@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Project Consulting Index — Agent Full-text Search",
-    "version": "1.1.0",
+    "title": "Project Consulting Index — Agent API: search and similar servers",
+    "version": "1.2.0",
     "description": "Free read-only publisher metadata discovery. Non-browser HTTP clients only. No private financial or personal information in search terms; server/provider logging is not guaranteed absent. Results are candidates, not verification of installation, uptime or task success."
   },
   "servers": [
@@ -15,7 +15,7 @@
     "/index-agent/v1/capabilities": {
       "get": {
         "operationId": "getIndexAgentCapabilities",
-        "summary": "Check whether free agent full-text search is configured",
+        "summary": "Check which free agent routes work now",
         "responses": {
           "200": {
             "description": "Current capabilities (subset)",
@@ -92,6 +92,46 @@
                               "type": "boolean"
                             }
                           }
+                        }
+                      }
+                    },
+                    "freeAgentSimilarServers": {
+                      "type": "object",
+                      "description": "Servers like a given one. Absent in answers of an earlier service.",
+                      "required": [
+                        "endpoint",
+                        "method",
+                        "enabled",
+                        "free",
+                        "paymentRequired",
+                        "version",
+                        "rule",
+                        "replacementVerified"
+                      ],
+                      "properties": {
+                        "endpoint": {
+                          "const": "/index-agent/v1/agent-similar-servers"
+                        },
+                        "method": {
+                          "const": "POST"
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "free": {
+                          "const": true
+                        },
+                        "paymentRequired": {
+                          "const": false
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "rule": {
+                          "const": "https://pc.zp.ua/index/ranking/#similar"
+                        },
+                        "replacementVerified": {
+                          "const": false
                         }
                       }
                     }
@@ -434,6 +474,474 @@
           },
           "400": {
             "description": "Invalid term, JSON or query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Browser transport not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "JSON only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited; stop rather than retry automatically",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Search disabled or unavailable, or code FTS_PAGING_UNAVAILABLE: offset is not accepted right now, the same request without it still answers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "code"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/index-agent/v1/agent-similar-servers": {
+      "post": {
+        "operationId": "findSimilarMcpServers",
+        "summary": "What else there is like one MCP server",
+        "description": "Give the exact name of one server. The answer names the active servers of the nightly catalog whose public listings have the most in common with its own, by the rules on https://pc.zp.ua/index/ranking/#similar. Likeness of texts only: nobody has tried whether one server can replace another. Send JSON only, at most 640 UTF-8 bytes. No query parameters, Origin or Sec-Fetch headers. Do not automatically retry.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$",
+                    "description": "Exact name, such as io.github.owner/server."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 24,
+                    "default": 12
+                  },
+                  "constraints": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "description": "Choose from the whole catalog by what publishers declare. packageTypes does not go together with deployment remote.",
+                    "properties": {
+                      "deployment": {
+                        "enum": [
+                          "local",
+                          "remote"
+                        ]
+                      },
+                      "packageTypes": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "npm",
+                            "pypi",
+                            "oci",
+                            "nuget",
+                            "mcpb"
+                          ]
+                        }
+                      },
+                      "noDeclaredRequiredSecrets": {
+                        "type": "boolean"
+                      },
+                      "activeOnly": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "links": {
+                    "type": "boolean",
+                    "description": "Add version, repositoryUrl and endpointUrl to each result."
+                  },
+                  "liveChecks": {
+                    "type": "boolean",
+                    "description": "Add the dated live check of the public endpoint: https://pc.zp.ua/index/live-checks/"
+                  },
+                  "qualitySignals": {
+                    "type": "boolean",
+                    "description": "Add how many published quality checks passed and which did not: https://pc.zp.ua/index/quality-signals/"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Servers with alike listings, or found: false; there can be fewer than limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "similarityVersion",
+                    "similarityBasis",
+                    "method",
+                    "name",
+                    "found",
+                    "source",
+                    "terms",
+                    "limit",
+                    "count",
+                    "items",
+                    "constraintsApplied",
+                    "sourceRunId",
+                    "catalogRows",
+                    "catalogGeneratedAt",
+                    "refreshStatus",
+                    "proof",
+                    "replacementVerified",
+                    "installationVerified",
+                    "currentUptimeVerified",
+                    "taskSuccessVerified",
+                    "paymentRequired",
+                    "researchContributionRecorded"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "similarityVersion": {
+                      "type": "string"
+                    },
+                    "similarityBasis": {
+                      "const": "shared_public_listing_terms"
+                    },
+                    "method": {
+                      "const": "https://pc.zp.ua/index/ranking/#similar"
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                    },
+                    "found": {
+                      "type": "boolean",
+                      "description": "false: no listing has this name; source is null and items is empty."
+                    },
+                    "source": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "required": [
+                        "name",
+                        "title",
+                        "status",
+                        "description"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "active",
+                            "deprecated",
+                            "deleted",
+                            "unknown"
+                          ]
+                        },
+                        "description": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "terms": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The most telling words of that listing."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 24
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 24
+                    },
+                    "items": {
+                      "type": "array",
+                      "maxItems": 24,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "title",
+                          "status",
+                          "description",
+                          "closeness",
+                          "sharedTerms",
+                          "samePublisher",
+                          "sameRepository",
+                          "orderedBy",
+                          "offers",
+                          "offersWithoutRequiredSecret"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "active",
+                              "deprecated",
+                              "deleted",
+                              "unknown"
+                            ]
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "closeness": {
+                            "enum": [
+                              "close",
+                              "related"
+                            ],
+                            "description": "close: the two listings have most of it in common; related: only a part, or a neighbouring task."
+                          },
+                          "sharedTerms": {
+                            "type": "array",
+                            "maxItems": 5,
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Telling words that stand in both listings."
+                          },
+                          "samePublisher": {
+                            "type": "boolean"
+                          },
+                          "sameRepository": {
+                            "type": "boolean"
+                          },
+                          "orderedBy": {
+                            "type": "object",
+                            "description": "Stars of the publisher’s own repository, servers sharing it and a checked fault, each null when unknown."
+                          },
+                          "offers": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "remote",
+                                "npm",
+                                "pypi",
+                                "oci",
+                                "mcpb",
+                                "nuget",
+                                "package"
+                              ]
+                            },
+                            "description": "Ways to run it that the publisher declares."
+                          },
+                          "offersWithoutRequiredSecret": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "remote",
+                                "npm",
+                                "pypi",
+                                "oci",
+                                "mcpb",
+                                "nuget",
+                                "package"
+                              ]
+                            },
+                            "description": "Those of them that declare no required secret."
+                          }
+                        }
+                      }
+                    },
+                    "constraintsApplied": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "serversFittingConstraints": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Only with constraints: servers of the whole catalog that fit them, alike or not."
+                    },
+                    "sourceRunId": {
+                      "type": "string",
+                      "pattern": "^\\d{8}T\\d{6}Z$"
+                    },
+                    "catalogRows": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 200000
+                    },
+                    "catalogGeneratedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "refreshStatus": {
+                      "enum": [
+                        "current",
+                        "last_known_good"
+                      ]
+                    },
+                    "proof": {
+                      "const": "publisher_declared_installation_metadata_only"
+                    },
+                    "replacementVerified": {
+                      "const": false
+                    },
+                    "installationVerified": {
+                      "const": false
+                    },
+                    "currentUptimeVerified": {
+                      "const": false
+                    },
+                    "taskSuccessVerified": {
+                      "const": false
+                    },
+                    "paymentRequired": {
+                      "const": false
+                    },
+                    "researchContributionRecorded": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name, JSON or query parameters",
             "content": {
               "application/json": {
                 "schema": {

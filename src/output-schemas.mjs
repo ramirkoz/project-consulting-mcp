@@ -42,11 +42,12 @@ export const indexCapabilitiesOutputSchema=z.object({
     index_installation_metadata:z.object({available,templateClients:z.array(z.string().max(32)).max(32),clientsWithoutDocumentation:z.array(z.string().max(32)).max(32)}),
     index_compare_mcp_servers:z.object({available,nightlySnapshot:z.boolean()}),
     index_search_mcp_servers:z.object({available,catalogDate:day.nullable().describe('Date of the nightly catalog it reads; null while it reads the older dated one.'),censusDate:day.nullable()}),
-    index_shortlist_mcp_servers:z.object({available})
+    index_shortlist_mcp_servers:z.object({available}),
+    index_similar_servers:z.object({available,method:z.string().max(120).nullable()})
   }),
   liveChecks:z.object({available,updated:day.nullable(),endpointsChecked:amount.nullable(),endpointsAnswered:amount.nullable(),method:z.string().max(120).nullable()}),
   qualitySignals:z.object({available,updated:day.nullable(),checks:z.array(z.string().max(48)).max(64),packageVersions:amount.nullable(),repositories:amount.nullable(),method:z.string().max(120).nullable()}),
-  sharedRequestLimits:z.object({windowSeconds:amount,search:amount,purposeSearch:amount}).nullable().describe('Requests all users together may send in one window: search is full-text search, comparison and installation metadata; purposeSearch is purpose search and shortlist.'),
+  sharedRequestLimits:z.object({windowSeconds:amount,search:amount,purposeSearch:amount}).nullable().describe('Requests all users together may send in one window: search is full-text search, comparison and installation metadata; purposeSearch is purpose search, shortlist and similar servers.'),
   safetyVerified:z.literal(false),uptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false)
 });
 

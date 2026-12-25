@@ -9,7 +9,7 @@ const amount=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;
 const page=v=>typeof v==='string'&&v.startsWith('https://pc.zp.ua/')?v.slice(0,120):null;
 export function capabilitiesProjection(c){
- const fts=part(c?.freeAgentFtsSearch),install=part(c?.freeAgentInstallationMetadata),compare=part(c?.freeAgentExactCompare),purpose=part(c?.freeAgentPurposeSearch),
+ const fts=part(c?.freeAgentFtsSearch),similar=part(c?.freeAgentSimilarServers),install=part(c?.freeAgentInstallationMetadata),compare=part(c?.freeAgentExactCompare),purpose=part(c?.freeAgentPurposeSearch),
   live=part(c?.freeAgentLiveChecks),quality=part(c?.freeAgentQualitySignals),limits=c?.sharedRequestLimits,templates=part(install.templates),paging=part(fts.paging),
   nightly=purpose.searchType==='published_order_over_the_nightly_catalog',scope=part(fts.refinement).constraintScope;
  return {ok:c?.ok===true,product:String(c?.product??'').startsWith('Project Consulting Index')?'Project Consulting Index':null,source:SOURCE,free:true,
@@ -19,7 +19,8 @@ export function capabilitiesProjection(c){
    index_installation_metadata:{available:install.enabled===true,templateClients:strings(templates.clients,32),clientsWithoutDocumentation:strings(templates.unknownClients,32)},
    index_compare_mcp_servers:{available:compare.enabled===true,nightlySnapshot:compare.registrySnapshot===true},
    index_search_mcp_servers:{available:purpose.enabled===true,catalogDate:nightly?day(purpose.sourceDate):null,censusDate:nightly?null:day(purpose.sourceDate)},
-   index_shortlist_mcp_servers:{available:part(c?.freeAgentStructuredShortlist).enabled===true}},
+   index_shortlist_mcp_servers:{available:part(c?.freeAgentStructuredShortlist).enabled===true},
+   index_similar_servers:{available:similar.enabled===true,method:page(similar.rule)}},
   liveChecks:{available:live.enabled===true,updated:day(live.generatedAt),endpointsChecked:amount(live.endpointsChecked),endpointsAnswered:amount(live.endpointsResponded),method:page(live.method)},
   qualitySignals:{available:quality.packageFacts==='available',updated:day(quality.packageFactsGeneratedAt),checks:strings(quality.checks,64),
    packageVersions:amount(quality.versionsObserved),repositories:amount(quality.repositoriesObserved),method:page(quality.method)},
@@ -41,8 +42,9 @@ export function capabilitiesText(p){
   '- index_search_mcp_servers and index_shortlist_mcp_servers: '+facts([state({available:t.index_search_mcp_servers.available&&t.index_shortlist_mcp_servers.available}),
    t.index_search_mcp_servers.catalogDate?'the same nightly catalog in the same order, of '+t.index_search_mcp_servers.catalogDate:null,
    t.index_search_mcp_servers.censusDate?'dated catalog, census of '+t.index_search_mcp_servers.censusDate+' and registry updates':null]),
+  '- index_similar_servers: '+facts([state(t.index_similar_servers),t.index_similar_servers.method?'by published rules: '+t.index_similar_servers.method:null]),
   '- Live checks: '+facts([state(l),l.endpointsChecked===null?null:num(l.endpointsChecked)+' public endpoints checked, '+num(l.endpointsAnswered??0)+' answered MCP initialize',l.updated?'updated '+l.updated:null,l.method]),
   '- Quality signals: '+facts([state(q),q.checks.length?q.checks.length+' published checks':null,q.packageVersions===null?null:num(q.packageVersions)+' package versions and '+num(q.repositories??0)+' repositories observed',q.updated?'updated '+q.updated:null,q.method]),
-  s?'- Limits shared by all users, per '+Math.round(s.windowSeconds/60)+' minutes: '+num(s.search)+' requests for full-text search, comparison and installation metadata, '+num(s.purposeSearch)+' for purpose search and shortlist.':null,
+  s?'- Limits shared by all users, per '+Math.round(s.windowSeconds/60)+' minutes: '+num(s.search)+' requests for full-text search, comparison and installation metadata, '+num(s.purposeSearch)+' for purpose search, shortlist and similar servers.':null,
   'Metadata and dated observations only: no proof of safety, uptime or task success.'].filter(Boolean).join('\n');
 }

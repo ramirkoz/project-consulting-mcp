@@ -29,8 +29,11 @@ export const TOOL_DESCRIPTIONS=Object.freeze({
  index_capabilities:'What works right now and how fresh it is: available tools, coverage and dates of live checks and quality signals, clients with configuration templates and the request limits shared by all users, as published by the Index API; not a server search.',
  index_catalog_changes:'What is new in or gone from the Official MCP Registry in the last days, not a task search: servers added in the last 1\u20137 daily logs (declared package registries, remote transports, whether a required secret is declared) and, optionally, servers that disappeared. '+
   'Filters added servers by registry, remote transport or required secret. Listings only: no usage, safety, uptime or task-success verification.',
- index_similar_servers:'Alternatives to one MCP server, given by its exact name: candidates whose public listings share the key terms of its own listing (product name, title, description), ranked by shared terms. '+
-  'Metadata only: no installation, uptime, safety or task-success verification.',
+ index_similar_servers:'Alternatives to one MCP server, given by its exact name: the active servers of the nightly catalog whose public listings have the most in common with its own, ordered by published rules. '+
+  'Each result names the shared terms and says whether the listings are close or only related, whether publisher or repository are the same, how the server runs and whether a secret is required, '+
+  'plus the Index\u2019s own dated live check and quality signals (liveChecks: false or qualitySignals: false omits them). '+
+  'constraints choose from the whole catalog by deployment, package type, required secret and status. '+
+  'Likeness of texts only: no proof that one server can replace another, and no installation, uptime, safety or task-success verification.',
  coster_export_guide:'Step-by-step instructions for exporting AI API usage and cost files from a provider\u2019s own console: OpenAI, OpenRouter, Anthropic, Google Gemini, Together AI or Fireworks AI. '+
   'Static text from the documentation of the Coster cost audit; unrelated to MCP server search. Reads no files and sends no data.',
  project_consulting_discover:'Documentation links, tool list and limits of this server and of the related Coster cost audit. '+

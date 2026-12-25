@@ -105,7 +105,7 @@ export const indexFullTextOutputSchema=z.object({
   refinement:refinementOutput.optional(),order:searchOrderSchema.optional(),
   liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional()
 });
-const LIMITED='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
+export const LIMITED='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
 const fail=(error,message)=>({isError:true,structuredContent:{error,message},content:[{type:'text',text:error+': '+message}]});
 const maxBytes=512*1024;
 export async function requestJson(fetchImpl,path,body){
@@ -151,16 +151,14 @@ function refinedResultMismatch(p,explain,constraints){
     (needsInstallation&&(!x.constraintMatch||(a.deployment!==null&&x.constraintMatch.deployment!==a.deployment)||
       (a.packageTypes.length>0&&!a.packageTypes.includes(x.constraintMatch.registryType)))));
 }
+// The conditions of an answer as short words: deployment=remote, noDeclaredRequiredSecrets.
+export const constraintNames=a=>[a.deployment?'deployment='+a.deployment:null,a.packageTypes.length?'packageTypes='+a.packageTypes.join('|'):null,
+  a.noDeclaredRequiredSecrets?'noDeclaredRequiredSecrets':null,a.activeOnly?'activeOnly':null].filter(Boolean);
 function refinementSummary(r){
   if(!r)return '';
   const parts=[];
   if(r.constraintsApplied){
-    const a=r.constraintsApplied,on=[];
-    if(a.deployment)on.push('deployment='+a.deployment);
-    if(a.packageTypes.length)on.push('packageTypes='+a.packageTypes.join('|'));
-    if(a.noDeclaredRequiredSecrets)on.push('noDeclaredRequiredSecrets');
-    if(a.activeOnly)on.push('activeOnly');
-    const pool=r.candidatePool,excluded=Object.values((pool??r).excluded??{}).reduce((s,n)=>s+n,0);
+    const on=constraintNames(r.constraintsApplied),pool=r.candidatePool,excluded=Object.values((pool??r).excluded??{}).reduce((s,n)=>s+n,0);
     parts.push('constraints '+on.join(', ')+(r.constraintScope==='whole_catalog'?' chosen from the whole catalog'+(r.serversFittingConstraints===undefined?'':', '+many(r.serversFittingConstraints)+' servers fit them'):
       ' over '+(pool?.considered??r.candidatesConsidered)+' candidates, '+excluded+' excluded'+(r.poolCapped?' (pool capped)':'')));
   }
