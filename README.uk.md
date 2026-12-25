@@ -4,11 +4,11 @@
 
 **Підключення:** [покрокова інструкція з прикладами запитів](https://pc.zp.ua/index/connect/#uk) для Claude, Claude Code, ChatGPT, VS Code, Codex і Gemini CLI · [приватність](https://pc.zp.ua/index/privacy/#uk): що ми отримуємо і зберігаємо · [умови використання](https://pc.zp.ua/index/terms/#uk).
 
-**Поточний реліз: 0.1.16** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.16) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.16). Локально доступні десять інструментів лише для читання; віддалений сервер додає `search` і `fetch`.
+**Поточний реліз: 0.1.17** (грудень 2026) у [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.17) та [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.17). Локально доступні десять інструментів лише для читання; віддалений сервер додає `search` і `fetch`.
 
 **Віддалений сервер (з версії 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, без входу, лише читання. Додайте цю адресу разом із `/mcp` як власний конектор у клієнті, що підтримує віддалені MCP-сервери (наприклад, власний конектор у Claude або власний MCP-сервер у планах ChatGPT Business і Enterprise). Там ті самі інструменти Index, а також `search` і `fetch`. Перевірено з власним конектором Claude 24 грудня 2026 року. Відповіді JSON без сесій; ліміти спільні для всіх користувачів ([поточні числа](https://pc.zp.ua/index/connect/#limits-uk)). Надсилайте лише публічні ідентифікатори та загальні ключові слова.
 
-**Нове в 0.1.16: простіші описи інструментів.** Кожен опис тепер лише каже, що інструмент робить, що повертає і чого результат не доводить. Жоден не вказує моделі, що робити, і не називає іншого інструмента. Назви інструментів, вхідні дані й відповіді не змінилися.
+**Нове в 0.1.17: чому результат стоїть саме на цьому місці.** Index впорядковує результати повнотекстового пошуку за [опублікованими правилами](https://pc.zp.ua/index/ranking/#uk), а `index_full_text_search` тепер передає факти, що стоять за кожним місцем: у яких публічних полях знайдено слова, які назви інструментів збіглися, чи названо в запиті видавця, скільки зірок має власний репозиторій видавця і яку ваду виявлено, якщо вона є. За умовами сервери вибираються вже зі 120 кандидатів, а не з 24. `index_capabilities` дає посилання на правила. [Як перевіряли порядок](https://github.com/ramirkoz/project-consulting-mcp/tree/main/benchmarks/index-order) (англійською): усі запитання й оцінки. Назви інструментів і вхідні дані не змінилися.
 
 [English](README.md) · [Українська](README.uk.md) · [Документація (UA)](https://pc.zp.ua/developers/uk/) · [Довідник Index для агентів](https://pc.zp.ua/index/uk/) · [Машинозчитувані можливості](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Безпека](SECURITY.md) · [Перевірка випусків](docs/RELEASE-VERIFICATION.md)
 
@@ -30,7 +30,7 @@
 
 | Завдання | Пакет | Середовище |
 | --- | --- | --- |
-| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.16](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.16) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
+| Пошук та порівняння MCP-серверів за публічними метаданими | [Index / Project Consulting MCP 0.1.17](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.17) | Node.js 20+, локальний stdio; окремі інструменти використовують HTTPS API Index |
 | Ті самі інструменти Index із віддаленого MCP-клієнта | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, без входу, лише читання |
 | Аудит вибраних локальних CSV або JSON звітів про витрати на AI | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, локальний stdio; реалізація аудиту не виконує мережевих запитів під час аудиту |
 
@@ -54,7 +54,7 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 
 Сьомий інструмент `project_consulting_discover` приймає `{}` та повертає типізований локальний каталог двох безкоштовних продуктів, їх документації, публічного каталогу можливостей і адреси актуальних можливостей Index. Не звертається до мережі, не читає файлів білінгу, не надає згоди та не підтверджує доступності чи безпеки. Шість попередніх інструментів і контракти API збережено. Нових залежностей немає.
 
-## Інструменти релізу 0.1.16
+## Інструменти релізу 0.1.17
 
 | Інструмент | Можливість |
 | --- | --- |
@@ -88,13 +88,13 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-fts-search \
 Команда локального stdio-запуску:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.16
+npx -y @ramirkoz/project-consulting-mcp@0.1.17
 ```
 
 Приклад конфігурації (формат залежить від MCP-клієнта):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.16"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.17"]}}}
 ```
 
 Точний коміт і цілісність npm-архіву поточного релізу записано в [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) після публікації.
@@ -102,6 +102,8 @@ npx -y @ramirkoz/project-consulting-mcp@0.1.16
 Coster Web Free Audit і Full Report безкоштовні; Full Report потребує явної згоди на ResearchBundle у браузері. **Пакет Index MCP** не надає такої згоди, не читає локальні фінансові файли, не обробляє ResearchBundle та не приймає платежі.
 
 ## Попередні релізи
+
+**Нове в 0.1.16: простіші описи інструментів.** Кожен опис тепер лише каже, що інструмент робить, що повертає і чого результат не доводить. Жоден не вказує моделі, що робити, і не називає іншого інструмента. Назви інструментів, вхідні дані й відповіді не змінилися.
 
 **Нове в 0.1.15: порівняння, за яким можна вирішувати.** `index_compare_mcp_servers` читає нічний знімок реєстру і показує поруч 2–4 сервери: оголошені пакети й віддалені адреси, потрібні кожному налаштування, дату випуску, ліцензію, активність репозиторію, перевірки якості та живу перевірку. `index_capabilities` у кількох рядках каже, що працює зараз, наскільки свіжі дані і які діють ліміти. На віддаленому сервері паралельні виклики трохи чекають на вільне місце, а не отримують відмову. Назви інструментів і вхідні дані не змінилися.
 

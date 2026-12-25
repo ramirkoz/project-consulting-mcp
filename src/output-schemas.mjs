@@ -36,7 +36,8 @@ export const indexCapabilitiesOutputSchema=z.object({
   source:z.literal('https://pc.zp.ua/index-agent/v1/capabilities'),
   free:z.literal(true),
   tools:z.object({
-    index_full_text_search:z.object({available,maxResults:amount.nullable(),constraints:z.array(z.string().max(40)).max(16)}),
+    index_full_text_search:z.object({available,maxResults:amount.nullable(),constraints:z.array(z.string().max(40)).max(16),
+      order:z.object({servers:amount.nullable(),updated:day.nullable(),method:z.string().max(120).nullable()}).nullable().describe('The published order of the results; null when the earlier search answers.')}),
     index_installation_metadata:z.object({available,templateClients:z.array(z.string().max(32)).max(32),clientsWithoutDocumentation:z.array(z.string().max(32)).max(32)}),
     index_compare_mcp_servers:z.object({available,nightlySnapshot:z.boolean()}),
     index_search_mcp_servers:z.object({available,censusDate:day.nullable()}),
