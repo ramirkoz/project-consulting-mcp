@@ -11,8 +11,9 @@ Choose exactly one discovery route:
 - Specific publisher/status/repository filters explicitly requested: structured shortlist. Do not require an endpoint merely to support stdio.
 - Plain task keywords, short answers: `index_search_mcp_servers`.
 - A product, a task in words or closed constraints (local or remote, package type, no declared required secret): full-text search.
+- Something like one exact server the user already named: `index_similar_servers`. It has [rules of its own](https://pc.zp.ua/index/ranking/#similar).
 
-All three read the same nightly catalog in the same [published order](https://pc.zp.ua/index/ranking/).
+All of them read the same nightly catalog, the first three in the same [published order](https://pc.zp.ua/index/ranking/).
 
 Use the capability checks in the contracts. In the base response, inspect `freeAgentPurposeSearch.enabled` and `freeAgentStructuredShortlist.enabled` for the applicable route. For sidecar comparison and installation inspect `freeAgentExactCompare.enabled` and `freeAgentInstallationMetadata.enabled` in the authorized sidecar capability response; FTS checks `freeAgentFtsSearch.configured`. Do not assume that the base response contains all sidecar flags. If a needed flag cannot be read using an already permitted interface, omit that operation and record the limitation. Never switch transports automatically.
 

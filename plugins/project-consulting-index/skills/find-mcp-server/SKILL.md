@@ -14,7 +14,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 | --- | --- | --- |
 | Which server fits a task or a product? | `index_full_text_search` | the product or the task in a few English words, `limit` 5 |
 | How do I add this server to my app? | `index_installation_metadata` | the exact name and `client`, for example `claude_code`, `vscode`, `codex` |
-| What else is there like this server? | `index_similar_servers` | the exact name |
+| What else is there like this server? | `index_similar_servers` | the exact name; `constraints` as in the search |
 | Which of these is the better candidate? | `index_compare_mcp_servers` | two to four exact names; shows packages, needed settings, release date, license, repository activity and checks side by side |
 | What is new in the registry? | `index_catalog_changes` | `days`, and filters such as `remote` or `requiredSecret: false` |
 
@@ -31,6 +31,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 - The order follows [published rules](https://pc.zp.ua/index/ranking/) and is not a recommendation; `orderedBy` says why a result stands where it stands. Rank by how well the listing fits the task. If `order.wordsInNoListing` is above zero, a word of the search, often the product itself, stands in no listing: tell the user. Prefer a server with an active listing, a recent release and a public repository of the same publisher.
 - "Live check" means that the public address answered MCP `initialize` on that date. It says nothing about today or about quality. Servers that need a key in a header are not checked, and that is no fault of theirs.
 - "No required secret declared" is what the publisher states about a way to run, not proof that no account is needed.
+- `closeness` compares what two publishers wrote: `close` listings are about the same things, `related` ones share a part. Neither proves that one server can replace the other. Say what they share and what still has to be checked. Fewer results than asked for mean that little is alike.
 - Fewer checks means less public data, not a worse server.
 
 ## Answer

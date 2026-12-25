@@ -2,16 +2,16 @@
 
 Use these examples to connect the published free interfaces from an explicitly configured trusted client. The two packages are independent. Nothing here installs another publisher's MCP, grants consent or changes production. Source examples are explanatory; choose and authorize any actual execution separately.
 
-## Configure Index MCP 0.1.18 in a local stdio client
+## Configure Index MCP 0.1.19 in a local stdio client
 
-For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.18) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.18).
+For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.19) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.19).
 
 ```json
 {
   "mcpServers": {
     "project-consulting": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.18"]
+      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.19"]
     }
   }
 }
@@ -40,7 +40,7 @@ The caller must review each returned name, title, description, status, source, r
 
 ## Discover MCP servers by task with purpose search
 
-When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.18 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` read the same nightly catalog as `index_full_text_search`, in the same [published order](https://pc.zp.ua/index/ranking/), with plain keywords and shorter answers.
+When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.19 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` read the same nightly catalog as `index_full_text_search`, in the same [published order](https://pc.zp.ua/index/ranking/), with plain keywords and shorter answers.
 
 Call `index_capabilities` with the empty arguments object to see what works now, how fresh the data is and which limits apply, before using either catalog search route:
 
@@ -70,6 +70,16 @@ Filters select declared metadata; they are not independently verified capabiliti
 
 For a task in words, `index_full_text_search` above is usually the better choice: it adds ways to run, live checks and quality signals. Select one route according to the task; do not make all of these example calls merely to populate a shortlist.
 
+### Find servers like one the user already has
+
+When the user names a server and asks for alternatives, do not search for its words: send its exact name to `index_similar_servers`.
+
+```json
+{"name":"io.github.github/github-mcp-server","limit":5,"constraints":{"deployment":"remote","noDeclaredRequiredSecrets":true}}
+```
+
+Since 0.1.19 its listing is compared with the whole nightly catalog by [published rules](https://pc.zp.ua/index/ranking/#similar). `closeness` of a result is `close` or `related`, `sharedTerms` names the telling words both listings share, and `samePublisher` and `sameRepository` mark relatives. Fewer results than asked for mean that little is alike. The texts of publishers were compared, not the servers: compare the leading candidates with the actual task before you call one of them a replacement.
+
 ### Compare exact candidate names and inspect installation metadata
 
 For an exact comparison of 2–4 distinct names returned by discovery, send those exact names to `index_compare_mcp_servers`. The example names below are the two publisher-owned identifiers, not a recommendation to use one in place of the other.
@@ -92,7 +102,7 @@ This reads publisher-declared package/transport information; it does not install
 
 ## Direct HTTPS FTS from a server-side Node.js client
 
-This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.18 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
+This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.19 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
 
 ```js
 const origin = "https://pc.zp.ua";
