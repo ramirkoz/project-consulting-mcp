@@ -6,7 +6,7 @@ Helps Claude find, compare and set up MCP servers. Ask in plain words, and Claud
 
 - "Find MCP servers for working with a PostgreSQL database. Show the best five and any warnings about them."
 - "How do I add `io.github.github/github-mcp-server` to Claude Code? Show the configuration, do not run it."
-- "What are the alternatives to `io.github.github/github-mcp-server`?"
+- "What are the alternatives to `io.github.github/github-mcp-server`? Compare the two best ones: packages, settings, license, last release."
 - "Which MCP servers were added to the official registry today that work remotely and need no secret?"
 
 ## Install in Claude Code
@@ -39,7 +39,7 @@ Claude sends the tool name and its arguments to `https://mcp.pc.zp.ua/mcp`: sear
 
 ## Limits
 
-All users share 120 requests per minute and 4 at the same time. The catalog is refreshed once a day, so it can be a day behind the registry.
+All users share the same [request limits](https://pc.zp.ua/index/connect/#limits); Claude may call several tools at once. The catalog is refreshed once a day, so it can be a day behind the registry.
 
 ## Help
 

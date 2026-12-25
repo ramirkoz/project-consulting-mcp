@@ -15,7 +15,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 | Which server fits a task or a product? | `index_full_text_search` | one to three English keywords, `limit` 5 |
 | How do I add this server to my app? | `index_installation_metadata` | the exact name and `client`, for example `claude_code`, `vscode`, `codex` |
 | What else is there like this server? | `index_similar_servers` | the exact name |
-| Which of these is the better candidate? | `index_compare_mcp_servers` | two to four exact names |
+| Which of these is the better candidate? | `index_compare_mcp_servers` | two to four exact names; shows packages, needed settings, release date, license, repository activity and checks side by side |
 | What is new in the registry? | `index_catalog_changes` | `days`, and filters such as `remote` or `requiredSecret: false` |
 
 ## Search
