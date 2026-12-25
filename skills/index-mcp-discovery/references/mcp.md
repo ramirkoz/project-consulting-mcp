@@ -1,6 +1,6 @@
-# Index MCP 0.1.11 tool contract
+# Index MCP 0.1.12 tool contract
 
-Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.11`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
+Local stdio: Node.js 20+, `@ramirkoz/project-consulting-mcp@0.1.12`. The owner installs/configures the pinned package. The same tools, plus `search` and `fetch`, are also served at `https://mcp.pc.zp.ua/mcp` (Streamable HTTP, no sign-in, shared limits of 4 concurrent and 120 requests per minute). Source: [published release source](https://github.com/ramirkoz/project-consulting-mcp/tree/471f4f1ae30f8b033f2bd59276675225005269b8/src) and [official documentation](https://pc.zp.ua/developers/en/#official-index-mcp).
 
 | Tool | Example input | Notes |
 | --- | --- | --- |
@@ -24,3 +24,5 @@ All network calls contain public identifiers or generic keywords only. Hosting m
 Since 0.1.8, `index_catalog_changes` returns recent Official MCP Registry changes observed by MCP Index (servers added in the last 1–7 daily logs with declared package registries, remote transports and a required-secret flag; optionally disappeared servers). Use it for "what is new" questions; it lists registry entries only and proves nothing about usage, safety or uptime.
 
 Since 0.1.10, `index_installation_metadata` and `index_full_text_search` request the Index’s own dated live checks by default (`liveChecks: false` omits them). An observation states the check date, a closed outcome (for example `tools_listed`, `auth_required`, `timeout`), the protocol version and up to 128 tool names. The check sends only `initialize` and `tools/list`, never calls tools or sends credentials, and is not an uptime, security or task-success guarantee. Method and limits: https://pc.zp.ua/index/live-checks/
+
+Since 0.1.12, the same two tools also request quality signals by default (`qualitySignals: false` omits them): published checks with a source and a date, each `pass`, `note` or `warning`. `warnings` and `notes` name the checks that did **not** pass, so `not_deprecated` there means the version is deprecated. Checks without data are left out, and a result that rests on the registry listing alone says so. Not a safety, uptime or task-success guarantee. Rules: https://pc.zp.ua/index/quality-signals/

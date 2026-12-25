@@ -1,13 +1,13 @@
 # Public release verification
 
-Recorded on 2026-12-24. These are the SHA-256 digests of the exact accepted npm archives whose public readback and corresponding MCP Registry entries were confirmed by the release operator. The checks below let a consumer independently compare the downloaded bytes. They do not establish a cryptographic build provenance attestation, a security audit, reproducibility, or current service availability.
+Recorded on 2026-12-25. These are the SHA-256 digests of the exact accepted npm archives whose public readback and corresponding MCP Registry entries were confirmed by the release operator. The checks below let a consumer independently compare the downloaded bytes. They do not establish a cryptographic build provenance attestation, a security audit, reproducibility, or current service availability.
 
 | Package | Accepted archive SHA-256 |
 | --- | --- |
-| [@ramirkoz/project-consulting-mcp@0.1.11](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.11) | `4b6285aa49d26dafdc319fdeb94fe212abfa37d62f1efd2fd38eb5d0493e3561` |
+| [@ramirkoz/project-consulting-mcp@0.1.12](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.12) | `5823c6575f792c2488a8c29707938e1bf61b95a2c6960325f77295016c903d0f` |
 | [@ramirkoz/coster-local@0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | `82e480655bf08cadfe61aa2a0674d0f4b7f7502ad96bfd24291e0b31970c695f` |
 
-Official MCP Registry records: [Index 0.1.11](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.11) and [Coster Local 0.0.11](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.11). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
+Official MCP Registry records: [Index 0.1.12](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.12) and [Coster Local 0.0.11](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.11). The [developer documentation](https://pc.zp.ua/developers/) describes the two distinct interfaces.
 
 ## Verify without installing or executing a package
 
@@ -18,12 +18,12 @@ set -euo pipefail
 umask 077
 work=$(mktemp -d)
 cd "$work"
-npm view @ramirkoz/project-consulting-mcp@0.1.11 dist.integrity \
+npm view @ramirkoz/project-consulting-mcp@0.1.12 dist.integrity \
   --registry=https://registry.npmjs.org/
 npm view @ramirkoz/coster-local@0.0.11 dist.integrity \
   --registry=https://registry.npmjs.org/
 
-index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.11 dist.tarball \
+index_url=$(npm view @ramirkoz/project-consulting-mcp@0.1.12 dist.tarball \
   --registry=https://registry.npmjs.org/)
 coster_url=$(npm view @ramirkoz/coster-local@0.0.11 dist.tarball \
   --registry=https://registry.npmjs.org/)
@@ -34,19 +34,15 @@ curl --fail --silent --show-error --proto '=https' --max-time 60 \
 curl --fail --silent --show-error --proto '=https' --max-time 60 \
   "$coster_url" -o coster-local.tgz
 printf '%s  %s\n' \
-  4b6285aa49d26dafdc319fdeb94fe212abfa37d62f1efd2fd38eb5d0493e3561 index.tgz \
+  5823c6575f792c2488a8c29707938e1bf61b95a2c6960325f77295016c903d0f index.tgz \
   82e480655bf08cadfe61aa2a0674d0f4b7f7502ad96bfd24291e0b31970c695f coster-local.tgz \
   | sha256sum -c -
 ```
 
 Expected: two OK lines. Stop if the verification fails. This example downloads files but does not extract or run the packages. It intentionally does not use npm publish, npm install, or a build workflow. The registry-provided dist.integrity is separately displayed for inspection; it is not the comparison SHA-256.
 
-For Index the public source release commit is documented in the [README](../README.md). The npm archive digest is an artifact identity check, not proof that a particular source tree was built by a trusted CI runner. For more about signed provenance, see [npm documentation](https://docs.npmjs.com/generating-provenance-statements/). Do not assume provenance is present based on this page. Report suspected mismatches using the [security policy](../SECURITY.md), without publishing sensitive data.
+For Index the public source release commit is documented in the [README](../README.md). The npm archive digest is an artifact identity check. Index 0.1.12 and later also carry npm's signed build provenance, which names the commit and the workflow: see [how Index releases are published](NPM-PROVENANCE-PREPARATION.md). Earlier versions and Coster Local have no provenance. Report suspected mismatches using the [security policy](../SECURITY.md), without publishing sensitive data.
 
 ## Українською
 
-Контрольні суми вище ідентифікують прийняті архіви двох публічних випусків. Команди завантажують архіви з офіційного npm Registry та порівнюють їхні SHA-256 без встановлення або запуску пакетів. У разі невідповідності припиніть перевірку та повідомте розробника відповідно до політики безпеки. Це не атестація походження збірки, не аудит безпеки і не підтвердження працездатності сторонніх сервісів.
-
-## Future provenance preparation
-
-See [the staged Index npm provenance protocol](NPM-PROVENANCE-PREPARATION.md) for an inert future-release design. It does not attest any already published version or authorize publishing; the original archive evidence above is unchanged.
+Контрольні суми вище ідентифікують прийняті архіви двох публічних випусків. Команди завантажують архіви з офіційного npm Registry та порівнюють їхні SHA-256 без встановлення або запуску пакетів. У разі невідповідності припиніть перевірку та повідомте розробника відповідно до політики безпеки. Для Index 0.1.12 і новіших версій npm також зберігає підписане підтвердження, з якого коміту і яким процесом зібрано пакет. Це не аудит безпеки і не підтвердження працездатності сторонніх сервісів.
