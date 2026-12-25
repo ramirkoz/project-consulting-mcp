@@ -17,6 +17,10 @@ Helps Claude find, compare and set up MCP servers. Ask in plain words, and Claud
 
 In other Claude apps, add the connector itself: [setup guide](https://pc.zp.ua/index/connect/).
 
+## Other apps
+
+This folder is also a plugin in the open [Agent Plugins](https://agent-plugins.org/) format: `plugin.json`, `mcp.json` and the same skill. Its site lists the [apps that read this format](https://agent-plugins.org/compatible-clients), among them VS Code, Cursor, GitHub Copilot, ChatGPT and Codex, with a link to the setup steps of each one.
+
 ## What is inside
 
 - **A connection to one remote MCP server**, `https://mcp.pc.zp.ua/mcp`, run by Project Consulting. No account, no sign-in, no key, no payment. All its tools only read.
