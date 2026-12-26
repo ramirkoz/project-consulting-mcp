@@ -16,18 +16,25 @@ const EMPTY=new Set(('a an the this that these those there here it its i me my m
  +'mcp server servers tool tools agent agents assistant assistants ai llm '
  +'який яка яке які якийсь якась яким якої якому що щоб хто де коли як чи і й та а але або на в у з із зі до від для про за по при під над між через це цей ця ці той те ті мені мене мій моя моє мої моїх нам нас наш наша наше наші наших ви вам вас ваш '
  +'він вона вони воно їх його її є бути був була було були може можуть можна міг могла могли треба потрібно потрібен потрібна потрібні хочу хочемо хоче хотів хотіла дай дайте допоможи допоможе допомогти покажи знайди знайти пошукай підкажи порадь порадьте '
+ +'допоможіть допомагає підкаже підкажіть порадить порекомендуй порекомендуйте рекомендуй шукаю шукаємо знаходить знаходив знаходити існує існують бачити чим чого чому кого кому сам сама самі всі все весь вся всю кожен кожна кожне кожну '
+ +'якийсь певний певна певну певне певні одразу відразу зараз якби якщо хоч би б ж без до після поки доки такий така таке такі цього цьому цієї цю цих того тому тієї ту тих мати маю має маємо мав мала інший інша інше інші '
  +'будь ласка щось хтось дуже ще вже також теж тільки лише сервер сервера серверу сервери серверів інструмент інструменти інструментів агент агента агенту агенти асистент асистента асистенту асистентові помічник помічника бот').split(' '));
+// "Every Monday" is a date; monday.com and a board in Monday are not.
+const DAYS=new Set('monday tuesday wednesday thursday friday saturday sunday'.split(' ')),WHEN=new Set('every each next last this until till by before after since from'.split(' '));
 const EDGE=/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,CAPITAL=/^\p{Lu}/u,NOT_A_NAME=new Set(['i','ai','mcp','llm']),SENTENCE_END=/[.!?:;\u2026]["')\]\u201d\u2019\u00bb]*$/u;
 // "I want to find a server that can read my emails from Gmail and create calendar events": read emails Gmail create calendar
 // events. A capital letter inside a sentence marks a name, so Home Assistant stays whole; in a headline it marks nothing. A word
-// that comes back says nothing new.
+// that comes back says nothing new. When more is left than is searched, names go first: Google Drive at the end of a question
+// says more about it than the words before.
 function telling(parts){
  const headline=parts.filter(p=>CAPITAL.test(p.text)).length*2>parts.length;
- const empty=parts.filter(p=>p.words.every(w=>EMPTY.has(w))&&(headline||p.first||!CAPITAL.test(p.text)||NOT_A_NAME.has(p.words[0])));
+ const empty=parts.filter((p,i)=>p.words.every(w=>EMPTY.has(w))&&(headline||p.first||!CAPITAL.test(p.text)||NOT_A_NAME.has(p.words[0]))||p.words.length===1&&DAYS.has(p.words[0])&&WHEN.has(parts[i-1]?.words.at(-1)));
  // A list of keywords, or another language: nothing to leave out.
  if(empty.length*5<parts.length)return null;
  const seen=new Set();
- return parts.filter(p=>{const same=p.words.join(' ');return !empty.includes(p)&&!seen.has(same)&&seen.add(same);}).map(p=>({...p,text:p.text.replace(EDGE,'')}));
+ const left=parts.filter(p=>{const same=p.words.join(' ');return !empty.includes(p)&&!seen.has(same)&&seen.add(same);}).map(p=>({...p,text:p.text.replace(EDGE,'')}));
+ const isName=p=>!headline&&!p.first&&CAPITAL.test(p.text)||/\p{L}/u.test(p.text)&&/\p{N}/u.test(p.text),names=left.filter(isName).slice(0,MAX_TELLING),others=left.filter(p=>!isName(p)).slice(0,MAX_TELLING-names.length);
+ return left.filter(p=>names.includes(p)||others.includes(p));
 }
 // The first whole parts that fit.
 function beginning(parts,most=Infinity){
