@@ -1,5 +1,9 @@
 # Project Consulting MCP — agent-native Index
 
+[![Codex answers a question about PostgreSQL servers with the tools of this server](https://pc.zp.ua/index/demo/index-demo-20261226-poster.png)](https://pc.zp.ua/index/demo/)
+
+[Eight real questions in Codex](https://pc.zp.ua/index/demo/), as a film and in writing.
+
 Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus static AI-billing export guidance. Index and Coster remain free.
 
 **Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept · [terms of use](https://pc.zp.ua/index/terms/).
