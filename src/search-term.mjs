@@ -1,6 +1,6 @@
 // What an agent or a person types, in the form the Index takes: other punctuation becomes a space, and a question of more than
 // twelve words is searched by its telling words. An e-mail address, an access key, a "name=value" pair and the query of a web
-// address find no server and may be private, so they never leave this process.
+// address find no server and may be private, so they are never sent. The search of the website uses this same file.
 const OTHER=/[^\p{L}\p{N}_./: '\u2019\u02bc-]+/gu,WORD=/[\p{L}\p{N}]+/gu;
 const PRIVATE=/=|[^\s@]@[^\s@]+\.\p{L}{2}/u;
 // The beginnings by which well-known services mark their keys, followed by as many characters as a real key has.
@@ -38,13 +38,13 @@ function beginning(parts,most=Infinity){
  }
  return {kept,words};
 }
-export function readSearch(typed){
- const given=String(typed??'').normalize('NFKC').split(/\s+/).map(part=>part.replace(ADDRESS,'$1')),open=given.filter(part=>!PRIVATE.test(part)&&!KEY.test(part));
- const notes=open.length<given.length?['A part that looks like an e-mail address, a key or a "name=value" pair was left out of the search.']:[];
+// term: what is searched; read: all of it, its telling words or its beginning; left: a private part stayed here.
+export function readQuestion(typed){
+ const given=String(typed??'').normalize('NFKC').split(/\s+/).map(part=>part.replace(ADDRESS,'$1')),open=given.filter(part=>!PRIVATE.test(part)&&!KEY.test(part)),left=open.length<given.length;
  const parts=open.flatMap((part,i)=>part.replace(OTHER,' ').split(' ').map((text,k)=>({text,words:text.toLowerCase().match(WORD)??[],first:k===0&&(i===0||SENTENCE_END.test(open[i-1]))}))).filter(p=>p.words.length);
  if(parts.reduce((n,p)=>n+p.words.length,0)>MAX_WORDS){
-  const {kept}=beginning(telling(parts)??[],MAX_TELLING);
-  if(kept.length){const term=kept.join(' ');return {term,notes:[...notes,'Of this long question only these words were searched: '+term+'.']};}
+  const {kept,words}=beginning(telling(parts)??[],MAX_TELLING);
+  if(kept.length)return {term:kept.join(' '),words,read:'telling',left};
  }
  let {kept,words}=beginning(parts);
  // One name of more words than the Index takes: its beginning still finds the server.
@@ -52,6 +52,11 @@ export function readSearch(typed){
   const found=[...parts[0].text.matchAll(WORD)].filter((m,i)=>i<MAX_WORDS&&m.index+m[0].length<=MAX_LENGTH),last=found.at(-1);
   if(last){kept=[parts[0].text.slice(0,last.index+last[0].length)];words=found.length;}
  }
- if(kept.length&&(kept.length<parts.length||kept[0]!==parts[0].text))notes.push('Only the first '+words+' words were searched.');
- return {term:kept.join(' '),notes};
+ return {term:kept.join(' '),words,read:kept.length&&(kept.length<parts.length||kept[0]!==parts[0].text)?'beginning':'all',left};
+}
+// The same with what an answer says about it.
+export function readSearch(typed){
+ const {term,words,read,left}=readQuestion(typed);
+ return {term,notes:[left?'A part that looks like an e-mail address, a key or a "name=value" pair was left out of the search.':null,
+  read==='telling'?'Of this long question only these words were searched: '+term+'.':read==='beginning'?'Only the first '+words+' words were searched.':null].filter(Boolean)};
 }
