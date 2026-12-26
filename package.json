@@ -1,6 +1,6 @@
 {
   "name": "@ramirkoz/project-consulting-mcp",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "description": "MCP server that finds and compares MCP servers: search of the official registry, live checks, setup details. Read-only, free.",
   "type": "module",
   "bin": {

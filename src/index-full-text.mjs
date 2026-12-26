@@ -18,9 +18,14 @@ const itemStatus=z.enum(['active','deprecated','deleted','unknown']);
 const count24=z.number().int().min(0).max(24);
 const count12=z.number().int().min(0).max(12);
 const label=z.string().min(1).max(48);
-const exclusion=z.enum(['inactive','missingInstallationMetadata','noDeclaredInstallOption','deployment','packageType','requiredSecret']);
+const exclusion=z.enum(['addedEarlier','inactive','missingInstallationMetadata','noDeclaredInstallOption','deployment','packageType','requiredSecret']);
 const ways=z.array(z.string().regex(/^[a-z0-9-]{1,16}$/)).max(8);
 export const MAX_OFFSET=10000;
+// Days are those of the Index's own change logs: when its nightly reading of the registry first saw a server.
+export const MAX_DAYS=30;
+export const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const days=z.number().int().min(1).max(MAX_DAYS);
+export const catalogRows=z.number().int().min(1).max(10_000_000);
 const refinementCapability=z.object({
   version:z.literal(REFINEMENT),explain:z.literal(true),constraints:z.array(z.string().max(40)).max(8),
   constraintsAvailable:z.boolean(),maxCandidatePool:z.number().int().min(1).max(24),proof,
@@ -44,17 +49,18 @@ export const indexFullTextConstraintsSchema=z.strictObject({
   deployment:deployment.optional().describe('local: an installable package; remote: a public endpoint.'),
   packageTypes:z.array(packageType).min(1).max(5).optional().describe('Local packages of these registries only.'),
   noDeclaredRequiredSecrets:z.boolean().optional().describe('true: the publisher declares no required secret.'),
-  activeOnly:z.boolean().optional().describe('true: leave out deprecated and deleted listings.')
+  activeOnly:z.boolean().optional().describe('true: leave out deprecated and deleted listings.'),
+  addedWithinDays:days.optional().describe('Only servers the Index first saw in the registry within so many last days (1–30); each result then has addedOn.')
 }).refine(c=>!c.packageTypes||new Set(c.packageTypes).size===c.packageTypes.length,{message:'Duplicate package type.'})
   .refine(c=>!(c.packageTypes&&c.deployment==='remote'),{message:'Registry packages are local installs; do not combine packageTypes with deployment=remote.'})
-  .refine(c=>c.deployment!==undefined||c.packageTypes!==undefined||c.noDeclaredRequiredSecrets===true||c.activeOnly===true,
+  .refine(c=>c.deployment!==undefined||c.packageTypes!==undefined||c.noDeclaredRequiredSecrets===true||c.activeOnly===true||c.addedWithinDays!==undefined,
     {message:'Supply at least one effective constraint.'});
 export const indexFullTextInputSchema=z.strictObject({
   search:z.string().min(2).max(400).describe('A product, a task in a few words or a short sentence, or an exact server name. Of more than 12 words only the telling ones are searched. Listings are mostly in English.'),
   limit:z.number().int().min(1).max(24).default(12).describe('Results per page.'),
   offset:z.number().int().min(0).max(MAX_OFFSET).default(0).describe('Results to skip; nextOffset of an answer opens the next page.'),
   explain:z.boolean().optional().describe('Return which public metadata fields matched known query concepts, plus refinement suggestions.'),
-  constraints:indexFullTextConstraintsSchema.optional().describe('Choose from the whole catalog by publisher-declared installation metadata.'),
+  constraints:indexFullTextConstraintsSchema.optional().describe('Choose from the whole catalog by publisher-declared installation metadata, status or age of the listing.'),
   liveChecks:z.boolean().optional().describe('Include the Index\'s own dated live-check observation per result when offered (default true). Not an uptime or safety guarantee.'),
   qualitySignals:z.boolean().optional().describe('Include per result how many published quality checks passed and which did not, when offered (default true). Not a safety guarantee.')
 });
@@ -62,9 +68,10 @@ const refinementOutput=z.object({
   version:z.literal(REFINEMENT),explain:z.boolean(),
   concepts:z.object({total:count12,known:z.array(label).max(12),unmatchedKnown:z.array(label).max(12),unmatchedUnknownCount:count12}),
   constraintsApplied:z.object({deployment:deployment.nullable(),packageTypes:z.array(packageType).max(5),
-    noDeclaredRequiredSecrets:z.boolean(),activeOnly:z.boolean()}).nullable(),
+    noDeclaredRequiredSecrets:z.boolean(),activeOnly:z.boolean(),addedWithinDays:days.optional()}).nullable(),
+  addedUntil:day.optional().describe('The day addedWithinDays counts back from: the newest change log.'),
   candidatesConsidered:count24,poolCapped:z.boolean(),
-  excluded:z.object({inactive:count24,missingInstallationMetadata:count24,noDeclaredInstallOption:count24,
+  excluded:z.object({addedEarlier:count24.optional(),inactive:count24,missingInstallationMetadata:count24,noDeclaredInstallOption:count24,
     deployment:count24,packageType:count24,requiredSecret:count24}).nullable(),
   candidatePool:candidatePoolSchema.optional().describe('The best matches without the constraints and why some of them do not fit; the older fields next to it stop at 24.'),
   constraintScope:z.enum(['whole_catalog','candidate_pool']).optional().describe('Where the constraints choose from.'),
@@ -72,7 +79,7 @@ const refinementOutput=z.object({
   alternatives:z.array(z.object({name:itemName,status:itemStatus,title:z.string().max(150),exclusion})).max(3),
   suggestions:z.array(z.discriminatedUnion('kind',[
     z.object({kind:z.literal('remove_or_replace_unmatched_concepts'),unmatchedKnown:z.array(label).max(12),unmatchedUnknownCount:count12}),
-    z.object({kind:z.literal('relax_constraint'),constraint:z.enum(['deployment','packageTypes','noDeclaredRequiredSecrets','activeOnly']),excluded:count24}),
+    z.object({kind:z.literal('relax_constraint'),constraint:z.enum(['deployment','packageTypes','noDeclaredRequiredSecrets','activeOnly','addedWithinDays']),excluded:count24}),
     z.object({kind:z.literal('narrow_query'),reason:z.literal('candidate_pool_capped')}),
     z.object({kind:z.literal('add_constraint'),available:z.object({deployment:z.array(deployment).max(2),
       packageTypes:z.array(z.string().regex(/^[a-z0-9-]{1,16}$/)).max(8)})})
@@ -84,7 +91,7 @@ export const indexFullTextOutputSchema=z.object({
   totalMatches:z.number().int().min(0).nullable().describe('Servers that match the search and the constraints; null while they cannot be counted.'),
   offset:z.number().int().min(0).max(MAX_OFFSET).optional(),hasMore:z.boolean().optional(),nextOffset:z.number().int().min(1).max(MAX_OFFSET).nullable().optional(),
   limit:z.number().int().min(1).max(24),count:z.number().int().min(0).max(24),
-  sourceRunId:z.string().regex(/^\d{8}T\d{6}Z$/),catalogRows:z.number().int().min(1).max(200000),
+  sourceRunId:z.string().regex(/^\d{8}T\d{6}Z$/),catalogRows,catalogServers:catalogRows.optional().describe('Size of the catalog where catalogRows stops short of it.'),
   refreshStatus:z.enum(['current','last_known_good']),proof,
   installationVerified:z.literal(false),currentUptimeVerified:z.literal(false),
   taskSuccessVerified:z.literal(false),paymentRequired:z.literal(false),researchContributionRecorded:z.literal(false),
@@ -95,6 +102,7 @@ export const indexFullTextOutputSchema=z.object({
     title:z.string(),description:z.string(),descriptionSource:z.string().nullable(),
     offers:ways.optional().describe('Ways to run it that the publisher declares: remote (a public endpoint), npm, pypi, oci, mcpb, nuget or another package.'),
     offersWithoutRequiredSecret:ways.optional().describe('Those of them that declare no required secret.'),
+    addedOn:day.nullable().optional().describe('Day the Index first saw this server; only with addedWithinDays.'),
     reason:z.enum(['exact_id','lexical_bm25','translated_bm25','substring_bm25','corrected_query']),proof,
     evidence:z.object({fields:z.array(z.enum(['name','title','description'])).max(3),
       conceptsMatched:count12,conceptsTotal:count12}).optional(),
@@ -137,11 +145,20 @@ export async function requestJson(fetchImpl,path,body){
   try{return {value:JSON.parse(Buffer.concat(chunks,size).toString('utf8'))};}
   catch{return {error:'INVALID_INDEX_RESPONSE'};}
 }
+// Is every day of an answer one of the last days that were asked for?
+export function daysMismatch(items,asked,applied,until){
+  if((applied??null)!==(asked??null))return true;
+  if(asked===undefined)return false;
+  if(until===undefined)return true;
+  const from=new Date(Date.parse(until)-(asked-1)*86400000).toISOString().slice(0,10);
+  return items.some(x=>!x.addedOn||x.addedOn<from||x.addedOn>until);
+}
 // Server-side constraint semantics, rechecked locally so overstated filtering is rejected.
 function refinedResultMismatch(p,explain,constraints){
   const r=p.refinement;
   if(!r||r.explain!==(explain===true))return true;
   if(explain===true&&p.items.some(x=>!x.evidence||x.evidence.conceptsTotal!==r.concepts.total))return true;
+  if(daysMismatch(p.items,constraints?.addedWithinDays,r.constraintsApplied?.addedWithinDays,r.addedUntil))return true;
   if(!constraints)return r.constraintsApplied!==null||p.items.some(x=>x.constraintMatch!==undefined);
   const a=r.constraintsApplied;
   if(!a||a.deployment!==(constraints.deployment??null)||a.activeOnly!==(constraints.activeOnly===true)||
@@ -154,7 +171,7 @@ function refinedResultMismatch(p,explain,constraints){
 }
 // The conditions of an answer as short words: deployment=remote, noDeclaredRequiredSecrets.
 export const constraintNames=a=>[a.deployment?'deployment='+a.deployment:null,a.packageTypes.length?'packageTypes='+a.packageTypes.join('|'):null,
-  a.noDeclaredRequiredSecrets?'noDeclaredRequiredSecrets':null,a.activeOnly?'activeOnly':null].filter(Boolean);
+  a.noDeclaredRequiredSecrets?'noDeclaredRequiredSecrets':null,a.activeOnly?'activeOnly':null,a.addedWithinDays?'addedWithinDays='+a.addedWithinDays:null].filter(Boolean);
 function refinementSummary(r){
   if(!r)return '';
   const parts=[];
@@ -162,16 +179,17 @@ function refinementSummary(r){
     const on=constraintNames(r.constraintsApplied),pool=r.candidatePool,excluded=Object.values((pool??r).excluded??{}).reduce((s,n)=>s+n,0);
     parts.push('constraints '+on.join(', ')+(r.constraintScope==='whole_catalog'?' chosen from the whole catalog'+(r.serversFittingConstraints===undefined?'':', '+many(r.serversFittingConstraints)+' servers fit them'):
       ' over '+(pool?.considered??r.candidatesConsidered)+' candidates, '+excluded+' excluded'+(r.poolCapped?' (pool capped)':'')));
+    if(r.addedUntil)parts.push('days counted back from '+r.addedUntil);
   }
   if(r.explain)parts.push('known concepts '+r.concepts.known.length+'/'+r.concepts.total);
   if(r.suggestions.length)parts.push('suggestions: '+r.suggestions.map(s=>s.kind+(s.constraint?':'+s.constraint:'')).join(', '));
   return ' Refinement: '+parts.join('; ')+'.';
 }
-const EXCLUDED=Object.freeze({inactive:'not active',missingInstallationMetadata:'no installation metadata',noDeclaredInstallOption:'no install option declared',
+const EXCLUDED=Object.freeze({addedEarlier:'first seen earlier',inactive:'not active',missingInstallationMetadata:'no installation metadata',noDeclaredInstallOption:'no install option declared',
   deployment:'other deployment',packageType:'other package type',requiredSecret:'needs a secret'});
 function resultLine(x){
   const m=x.constraintMatch,e=x.evidence;
-  const known=facts([x.status==='active'?null:'listing status: '+x.status,x.reason==='corrected_query'?'matched a corrected spelling':null,...orderedByParts(x.orderedBy),
+  const known=facts([x.status==='active'?null:'listing status: '+x.status,x.addedOn?'first seen '+x.addedOn:null,x.reason==='corrected_query'?'matched a corrected spelling':null,...orderedByParts(x.orderedBy),
     e?e.conceptsMatched+' of '+e.conceptsTotal+' query concepts'+(e.fields.length?' in '+e.fields.join(', '):''):null,
     waysText(x)??(m?[m.deployment,m.registryType,m.transport?'via '+m.transport:null].filter(Boolean).join(' '):null),
     x.liveCheck?resultLiveText(x.liveCheck):null,x.quality?resultQualityText(x.quality):null]);

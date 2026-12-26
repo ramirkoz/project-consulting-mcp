@@ -25,7 +25,8 @@ export function capabilitiesProjection(c){
   liveChecks:{available:live.enabled===true,updated:day(live.generatedAt),endpointsChecked:amount(live.endpointsChecked),endpointsAnswered:amount(live.endpointsResponded),method:page(live.method)},
   qualitySignals:{available:quality.packageFacts==='available',updated:day(quality.packageFactsGeneratedAt),checks:strings(quality.checks,64),
    packageVersions:amount(quality.versionsObserved),repositories:amount(quality.repositoriesObserved),method:page(quality.method)},
-  pages:{servers:pageOf(part(c?.freeAgentServerPages).address,'<name>/','{name}/'),topics:pageOf(part(c?.freeAgentTopicPages).address,'<topic>/','')},
+  pages:{servers:pageOf(part(c?.freeAgentServerPages).address,'<name>/','{name}/'),topics:pageOf(part(c?.freeAgentTopicPages).address,'<topic>/',''),
+   newByTopic:pageOf(part(c?.freeAgentTopicPages).feed,'<topic>/feed.xml','{topic}/feed.xml')},
   sharedRequestLimits:isObject(limits)&&[limits.windowSeconds,limits.indexedRoutes,limits.rankedRoutes].every(v=>amount(v)!==null)?
    {windowSeconds:limits.windowSeconds,search:limits.indexedRoutes,purposeSearch:limits.rankedRoutes}:null,
   safetyVerified:false,uptimeVerified:false,taskSuccessVerified:false};
@@ -47,7 +48,7 @@ export function capabilitiesText(p){
   '- index_similar_servers: '+facts([state(t.index_similar_servers),t.index_similar_servers.method?'by published rules: '+t.index_similar_servers.method:null]),
   '- Live checks: '+facts([state(l),l.endpointsChecked===null?null:num(l.endpointsChecked)+' public endpoints checked, '+num(l.endpointsAnswered??0)+' answered MCP initialize',l.updated?'updated '+l.updated:null,l.method]),
   '- Quality signals: '+facts([state(q),q.checks.length?q.checks.length+' published checks':null,q.packageVersions===null?null:num(q.packageVersions)+' package versions and '+num(q.repositories??0)+' repositories observed',q.updated?'updated '+q.updated:null,q.method]),
-  p.pages.servers||p.pages.topics?'- Pages of the website with the same facts (data.json after an address gives them to programs): '+facts([p.pages.servers?'one server '+p.pages.servers:null,p.pages.topics?'servers by topic '+p.pages.topics:null]):null,
+  p.pages.servers||p.pages.topics?'- Pages of the website with the same facts (data.json after an address gives them to programs): '+facts([p.pages.servers?'one server '+p.pages.servers:null,p.pages.topics?'servers by topic '+p.pages.topics:null,p.pages.newByTopic?'Atom feed of the new servers of a topic '+p.pages.newByTopic:null]):null,
   s?'- Limits shared by all users, per '+Math.round(s.windowSeconds/60)+' minutes: '+num(s.search)+' requests for full-text search, comparison and installation metadata, '+num(s.purposeSearch)+' for purpose search, shortlist and similar servers.':null,
   'Metadata and dated observations only: no proof of safety, uptime or task success.'].filter(Boolean).join('\n');
 }

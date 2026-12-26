@@ -49,7 +49,8 @@ export const indexCapabilitiesOutputSchema=z.object({
   }),
   liveChecks:z.object({available,updated:day.nullable(),endpointsChecked:amount.nullable(),endpointsAnswered:amount.nullable(),method:z.string().max(120).nullable()}),
   qualitySignals:z.object({available,updated:day.nullable(),checks:z.array(z.string().max(48)).max(64),packageVersions:amount.nullable(),repositories:amount.nullable(),method:z.string().max(120).nullable()}),
-  pages:z.object({servers:z.string().max(120).nullable().describe('Address of the page of one server for people; {name} is its exact name.'),topics:z.string().max(120).nullable().describe('Overview of the pages by topic.')})
+  pages:z.object({servers:z.string().max(120).nullable().describe('Address of the page of one server for people; {name} is its exact name.'),topics:z.string().max(120).nullable().describe('Overview of the pages by topic.'),
+    newByTopic:z.string().max(120).nullable().describe('Atom feed of the servers of one topic that the Index first saw in the last 30 days; {topic} is the last part of the address of its page.')})
     .describe('Pages of the website with the same facts; data.json after an address gives them to programs. null: not offered right now.'),
   sharedRequestLimits:z.object({windowSeconds:amount,search:amount,purposeSearch:amount}).nullable().describe('Requests all users together may send in one window: search is full-text search, comparison and installation metadata; purposeSearch is purpose search, shortlist and similar servers.'),
   safetyVerified:z.literal(false),uptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false)

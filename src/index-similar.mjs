@@ -3,7 +3,7 @@
 // Likeness of public texts only: no proof that one server can replace another, no installation, uptime, safety or
 // task-success verification.
 import * as z from 'zod/v4';
-import {requestJson,indexFullTextConstraintsSchema,constraintNames,LIMITED} from './index-full-text.mjs';
+import {requestJson,indexFullTextConstraintsSchema,constraintNames,daysMismatch,catalogRows,day,LIMITED} from './index-full-text.mjs';
 import {searchLiveChecksSchema,liveCheckCompactSchema,searchLiveText,resultLiveText} from './live-checks.mjs';
 import {searchQualitySchema,qualitySummarySchema,searchQualityText,resultQualityText} from './quality-signals.mjs';
 import {listingLine,numbered,facts,many,waysText,UNTRUSTED} from './result-text.mjs';
@@ -20,7 +20,7 @@ const time=z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/);
 export const indexSimilarInputSchema=z.strictObject({
   name:name.describe('Exact MCP server name, such as io.github.owner/server.'),
   limit:z.number().int().min(1).max(MAX).default(8).describe('Most results to return. There are fewer when few listings are alike.'),
-  constraints:indexFullTextConstraintsSchema.optional().describe('Choose from the whole catalog by publisher-declared installation metadata.'),
+  constraints:indexFullTextConstraintsSchema.optional().describe('Choose from the whole catalog by publisher-declared installation metadata, status or age of the listing.'),
   liveChecks:z.boolean().optional().describe('Include the Index\'s own dated live-check observation per result when offered (default true). Not an uptime or safety guarantee.'),
   qualitySignals:z.boolean().optional().describe('Include per result how many published quality checks passed and which did not, when offered (default true). Not a safety guarantee.')
 });
@@ -31,6 +31,7 @@ const item=z.object({
   samePublisher:z.boolean(),sameRepository:z.boolean(),
   offers:ways.describe('Ways to run it that the publisher declares: remote (a public endpoint), npm, pypi, oci, mcpb, nuget or another package.'),
   offersWithoutRequiredSecret:ways.describe('Those of them that declare no required secret.'),
+  addedOn:day.nullable().optional().describe('Day the Index first saw this server; only with addedWithinDays.'),
   orderedBy:orderedBySchema.pick({ownRepositoryStars:true,serversSharingRepository:true,fault:true}),
   liveCheck:liveCheckCompactSchema.nullable().optional(),quality:qualitySummarySchema.nullable().optional()
 });
@@ -42,9 +43,10 @@ export const indexSimilarOutputSchema=z.object({
   similarityBasis:z.literal('shared_public_listing_terms'),similarityVersion:z.string().regex(/^[a-z0-9][a-z0-9-]{2,47}$/),
   method:z.string().regex(/^https:\/\/pc\.zp\.ua\/[a-z0-9/_#-]{1,100}$/).describe('Page with every rule of the comparison and its weight.'),
   constraintsApplied:z.object({deployment:z.enum(['local','remote']).nullable(),packageTypes:z.array(z.string().regex(/^[a-z0-9-]{1,16}$/)).max(5),
-    noDeclaredRequiredSecrets:z.boolean(),activeOnly:z.boolean()}).nullable(),
+    noDeclaredRequiredSecrets:z.boolean(),activeOnly:z.boolean(),addedWithinDays:z.number().int().min(1).max(30).optional()}).nullable(),
+  addedUntil:day.optional().describe('The day addedWithinDays counts back from: the newest change log.'),
   serversFittingConstraints:z.number().int().min(0).optional().describe('Servers of the whole catalog that fit the constraints, alike or not.'),
-  catalogRows:z.number().int().min(1).max(200000),catalogGeneratedAt:time,refreshStatus:z.enum(['current','last_known_good']),
+  catalogRows,catalogServers:catalogRows.optional().describe('Size of the catalog where catalogRows stops short of it.'),catalogGeneratedAt:time,refreshStatus:z.enum(['current','last_known_good']),
   liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional(),serverPages:serverPagesSchema,
   proof:z.literal('publisher_declared_installation_metadata_only'),
   replacementVerified:z.literal(false),installationVerified:z.literal(false),taskSuccessVerified:z.literal(false)
@@ -74,14 +76,14 @@ const sameConditions=(a,c={})=>(a?.deployment??null)===(c.deployment??null)&&(a?
   (a?.noDeclaredRequiredSecrets===true)===(c.noDeclaredRequiredSecrets===true)&&(a?.packageTypes??[]).join()===[...(c.packageTypes??[])].sort().join();
 function resultLine(x){
   return listingLine(x)+' ['+facts([x.closeness==='close'?'close':'related',x.sharedTerms.length?'shared terms: '+x.sharedTerms.join(', '):null,x.status==='active'?null:'listing status: '+x.status,
-    x.samePublisher?'same publisher':null,x.sameRepository?'same repository':null,...orderedByParts({...x.orderedBy,publisherNameAsked:false,matchedTools:[]}),waysText(x),
+    x.addedOn?'first seen '+x.addedOn:null,x.samePublisher?'same publisher':null,x.sameRepository?'same repository':null,...orderedByParts({...x.orderedBy,publisherNameAsked:false,matchedTools:[]}),waysText(x),
     x.liveCheck?resultLiveText(x.liveCheck):null,x.quality?resultQualityText(x.quality):null])+']';
 }
 function resultText(p){
   const n=p.count,extras=n?searchLiveText(p)+searchQualityText(p):'',conditions=p.constraintsApplied?constraintNames(p.constraintsApplied).join(', '):'';
   const head='Servers like '+p.source.name+': '+(n?n+(n===1?' server whose public listing has':' servers whose public listings have')+' the most in common with its own':'no other active server has a public listing that is alike enough')+
     (p.terms.length?' ('+p.terms.join(', ')+')':'')+'.'+(p.source.status==='active'?'':' Listing status of '+p.source.name+': '+p.source.status+'.')+
-    (conditions?' Constraints '+conditions+' chosen from the whole catalog'+(p.serversFittingConstraints===undefined?'':', '+many(p.serversFittingConstraints)+' servers fit them')+'.':'')+
+    (conditions?' Constraints '+conditions+' chosen from the whole catalog'+(p.serversFittingConstraints===undefined?'':', '+many(p.serversFittingConstraints)+' servers fit them')+(p.addedUntil?', days counted back from '+p.addedUntil:'')+'.':'')+
     (p.refreshStatus==='current'?'':' From the last good catalog, not from tonight\u2019s.');
   return [head+(n?' Ordered by published rules, no paid places: '+p.method:'')+extras+(extras?' Dated observations and published checks, not an uptime, safety or task-success guarantee.':'')+
       ' Likeness of texts does not prove that one server can replace another. '+UNTRUSTED,
@@ -103,7 +105,7 @@ export async function similarServers(args,{fetchImpl=globalThis.fetch}={}){
     const checked=indexSimilarOutputSchema.safeParse(withKnownExtras(r.value,wanted));
     if(!checked.success)return fail('INVALID_INDEX_RESPONSE','The answer did not match the metadata contract.');
     const p={...checked.data,serverPages:SERVER_PAGES},names=new Set(p.items.map(x=>x.name));
-    if(p.source.name!==asked||p.count!==p.items.length||p.count>limit||names.size!==p.count||names.has(asked)||!sameConditions(p.constraintsApplied,constraints)||
+    if(p.source.name!==asked||p.count!==p.items.length||p.count>limit||names.size!==p.count||names.has(asked)||!sameConditions(p.constraintsApplied,constraints)||daysMismatch(p.items,constraints?.addedWithinDays,p.constraintsApplied?.addedWithinDays,p.addedUntil)||
       constraints&&!p.items.every(x=>fits(x,constraints)))return fail('INVALID_INDEX_RESPONSE','The answer did not match the request.');
     return {structuredContent:p,content:[{type:'text',text:resultText(p)}]};
   }catch{return fail('INDEX_UNAVAILABLE','Index request failed. No automatic retry.');}
