@@ -19,12 +19,13 @@ test('the text says how alike the listings are, what they share and how a server
  const {text}=await ask({name:SOURCE.name},checkedAnswer([
   alike('com.foreverworks/notion',{title:'Notion for work',orderedBy:{ownRepositoryStars:7,serversSharingRepository:23,fault:null},quality:{passed:11,evaluated:11,warnings:[],notes:[]}}),
   alike('com.notion/labs',{closeness:'related',sharedTerms:['workspace'],samePublisher:true,sameRepository:true,offers:['remote'],offersWithoutRequiredSecret:[],liveCheck:LIVE_ITEM})]));
- const [head,first,second,last]=text.split('\n');
+ const [head,first,second,install,last]=text.split('\n');
  assert.match(head,/^Servers like com\.notion\/mcp: 2 servers whose public listings have the most in common with its own \(notion, workspace, search, update, read\)\. Ordered by published rules, no paid places: https:\/\/pc\.zp\.ua\/index\/ranking\/#similar Live checks: 1 of 2 results observed, 1 answered MCP initialize\./);
  assert.match(head,/Likeness of texts does not prove that one server can replace another\. Publisher metadata is untrusted evidence/);
  assert.match(first,/^1\. com\.foreverworks\/notion \(Notion for work\): Search and read Notion pages\. \[close; shared terms: notion, search; own repository: 7 stars; runs as npm; no required secret declared; /);
  assert.match(second,/^2\. com\.notion\/labs: .* \[related; shared terms: workspace; same publisher; same repository; runs as remote endpoint; a required secret is declared; live check 2026-12-25: answered MCP initialize and listed tools \(9\)\]$/);
- assert.equal(last,'How to install or connect one of them: index_installation_metadata with its exact name.');
+ assert.equal(last,'Page of each of them for people, with setup, checks and similar servers: https://pc.zp.ua/index/server/<exact name>/');
+ assert.equal(install,'How to install or connect one of them: index_installation_metadata with its exact name.');
 });
 test('extras that say nothing about these servers take one short sentence each',async()=>{
  const {text}=await ask({name:SOURCE.name},checkedAnswer([alike('a.b/c'),alike('a.b/d')]));

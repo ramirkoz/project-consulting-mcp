@@ -22,5 +22,5 @@ export function comparisonLines(x){
  return [main,...(d?[
   list('Packages',d.packages,d.packageCount,p=>facts([words([p.registryType,p.identifier,p.version,p.transport?'via '+p.transport:null]),...settings(p)])),
   list('Remote endpoints',d.remotes,d.remoteCount,r=>facts([words([r.type,r.url??'URL template declared']),...settings(r)])),
-  facts([d.quality?'Quality checks: '+qualitySummaryText(d.quality):null,d.liveCheck?resultLiveText(d.liveCheck):null])]:[]),census(x.historicalEvidence)].filter(Boolean);
+  facts([d.quality?'Quality checks: '+qualitySummaryText(d.quality):null,d.liveCheck?resultLiveText(d.liveCheck):null])]:[]),census(x.historicalEvidence),x.page?'Page: '+x.page:null].filter(Boolean);
 }

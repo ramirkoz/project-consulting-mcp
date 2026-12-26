@@ -129,7 +129,10 @@ const details={
 test('details of the nightly snapshot: checked, kept in the result and readable as text',async()=>{
  const answer={...envelope([{...found,publisherStatus:'unknown',details:{...details,publisherStatus:'deleted'}},{...found,name:b,details:null}]),registrySnapshot:{appliedTo:1,newestRetrievedAt:'2026-12-25T02:45:12.401Z'}};
  const r=await compareIndexServers(valid,{fetchImpl:async()=>reply(answer)}),t=r.content[0].text;
- assert.deepEqual(r.structuredContent,answer);
+ // Only the server of the nightly snapshot has a page.
+ const page='https://pc.zp.ua/index/server/'+found.name+'/';
+ assert.deepEqual(r.structuredContent,{...answer,items:[{...answer.items[0],page},answer.items[1]]});
+ assert.deepEqual(t.match(/Page: \S+/g),['Page: '+page]);
  for(const part of [
   'deleted publisher status; version 1.2.3 released 2026-12-20; license MIT; repository https://github.com/example/pdf-reader (archived), last push 2026-05-01, now at https://github.com/example/pdf',
   'Packages: npm @example/pdf 1.2.3 via stdio; requires PDF_TOKEN (secret), PDF_DIR; accepts secret PDF_KEY | oci ghcr.io/example/pdf:1.2.3 via stdio | and 4 more',

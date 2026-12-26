@@ -33,8 +33,8 @@ test('a question as it is typed: punctuation goes, whole words stay, private par
   ['@modelcontextprotocol/server-postgres','modelcontextprotocol/server-postgres'],['@scope/pkg@1.2.3','scope/pkg 1.2.3'],['io.github.owner/server','io.github.owner/server'],
   ['https://github.com/owner/repo?tab=readme#top','https://github.com/owner/repo'],['a\u0000b\nc','a b c'],['??',''],[null,'']])assert.equal(term(typed),clean,String(typed));
  assert.deepEqual(readSearch('weather today'),{term:'weather today',notes:[]});
- const long=readSearch('a b c d e f g h i j k l m n');
- assert.equal(long.term,'a b c d e f g h i j k l');assert.match(long.notes.join(),/Only the first 12 words were searched/);
+ const list='github issues pull requests review branches commits actions workflows releases labels milestones',long=readSearch(list+' projects wiki');
+ assert.equal(long.term,list);assert.match(long.notes.join(),/Only the first 12 words were searched/);
  assert.ok(readSearch(('abcdefghij'.repeat(4)+' ').repeat(6)).term.length<=160);
  assert.deepEqual(readSearch('io.example/a-name-of-many-many-words-that-goes-on-and-on-and-on'),{term:'io.example/a-name-of-many-many-words-that-goes-on-and',notes:['Only the first 12 words were searched.']});
  assert.deepEqual(readSearch('x'.repeat(170)),{term:'',notes:[]});
@@ -61,9 +61,10 @@ test('every match is counted; nextOffset opens the next page and the last page s
  assert.match(beyond.text,/7 servers match\. .*\nNo results from this offset on; smaller offsets have them\.$/);
  assert.match((await ask({search:'zzz'},page([],0))).text,/0 servers match\. .*\nNo matching entries\. Try fewer or more general English words\.$/);
  assert.match((await ask({search:'postgres'},page(some(1),1,{refreshStatus:'last_known_good'}))).text,/1 server matches, number 1 shown\. From the last good catalog, not from tonight’s\./);
- assert.match((await ask({search:'a b c d e f g h i j k l m'},page(some(1),1))).text,/shown\. Only the first 12 words were searched\./);
+ assert.match((await ask({search:'github issues pull requests review branches commits actions workflows releases labels milestones wiki'},page(some(1),1))).text,/shown\. Only the first 12 words were searched\./);
  const sentence=await ask({search:('find a server that reads long documents and translates them '.repeat(6)).trim()},page(some(1),1));
- assert.deepEqual(sentence.sent[0].search,'find a server that reads long documents and translates them find a');
+ assert.deepEqual(sentence.sent[0].search,'reads long documents translates');
+ assert.match(sentence.text,/shown\. Of this long question only these words were searched: reads long documents translates\./);
 });
 test('an Index without pages is asked as before and its first results stay without a total',async()=>{
  for(const offered of [null,{...PAGING,available:false},{available:'yes'}]){

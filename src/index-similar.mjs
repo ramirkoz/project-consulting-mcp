@@ -8,6 +8,7 @@ import {searchLiveChecksSchema,liveCheckCompactSchema,searchLiveText,resultLiveT
 import {searchQualitySchema,qualitySummarySchema,searchQualityText,resultQualityText} from './quality-signals.mjs';
 import {listingLine,numbered,facts,many,waysText,UNTRUSTED} from './result-text.mjs';
 import {orderedBySchema,orderedByParts} from './search-order.mjs';
+import {SERVER_PAGES,PAGES_LINE,serverPagesSchema} from './server-pages.mjs';
 const ENDPOINT='/index-agent/v1/agent-similar-servers';
 const MAX=24;
 const name=z.string().regex(/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/);
@@ -44,7 +45,7 @@ export const indexSimilarOutputSchema=z.object({
     noDeclaredRequiredSecrets:z.boolean(),activeOnly:z.boolean()}).nullable(),
   serversFittingConstraints:z.number().int().min(0).optional().describe('Servers of the whole catalog that fit the constraints, alike or not.'),
   catalogRows:z.number().int().min(1).max(200000),catalogGeneratedAt:time,refreshStatus:z.enum(['current','last_known_good']),
-  liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional(),
+  liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional(),serverPages:serverPagesSchema,
   proof:z.literal('publisher_declared_installation_metadata_only'),
   replacementVerified:z.literal(false),installationVerified:z.literal(false),taskSuccessVerified:z.literal(false)
 });
@@ -85,7 +86,7 @@ function resultText(p){
   return [head+(n?' Ordered by published rules, no paid places: '+p.method:'')+extras+(extras?' Dated observations and published checks, not an uptime, safety or task-success guarantee.':'')+
       ' Likeness of texts does not prove that one server can replace another. '+UNTRUSTED,
     n?numbered(p.items,resultLine):(conditions?'Relax the constraints, or search':'Search')+' for the task itself instead.',
-    n?'How to install or connect one of them: index_installation_metadata with its exact name.':null].filter(Boolean).join('\n');
+    n?'How to install or connect one of them: index_installation_metadata with its exact name.':null,n?PAGES_LINE:null].filter(Boolean).join('\n');
 }
 export async function similarServers(args,{fetchImpl=globalThis.fetch}={}){
   const parsed=indexSimilarInputSchema.safeParse(args??{});
@@ -101,7 +102,7 @@ export async function similarServers(args,{fetchImpl=globalThis.fetch}={}){
     if(!known.data.found)return fail('NOT_FOUND','No MCP server with this exact name is in the Index catalog.');
     const checked=indexSimilarOutputSchema.safeParse(withKnownExtras(r.value,wanted));
     if(!checked.success)return fail('INVALID_INDEX_RESPONSE','The answer did not match the metadata contract.');
-    const p=checked.data,names=new Set(p.items.map(x=>x.name));
+    const p={...checked.data,serverPages:SERVER_PAGES},names=new Set(p.items.map(x=>x.name));
     if(p.source.name!==asked||p.count!==p.items.length||p.count>limit||names.size!==p.count||names.has(asked)||!sameConditions(p.constraintsApplied,constraints)||
       constraints&&!p.items.every(x=>fits(x,constraints)))return fail('INVALID_INDEX_RESPONSE','The answer did not match the request.');
     return {structuredContent:p,content:[{type:'text',text:resultText(p)}]};

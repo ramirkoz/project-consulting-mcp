@@ -6,6 +6,7 @@ import {searchOrderSchema,orderedBySchema,candidatePoolSchema,withKnownOrder,ord
 import {USER_AGENT} from './version.mjs';
 import {listingLine,numbered,facts,many,shownText,waysText,UNTRUSTED} from './result-text.mjs';
 import {readSearch} from './search-term.mjs';
+import {SERVER_PAGES,PAGES_LINE,serverPagesSchema,offersServerPages} from './server-pages.mjs';
 const root='https://pc.zp.ua';
 const endpoint='/index-agent/v1/agent-fts-search';
 const proof=z.literal('publisher_declared_installation_metadata_only');
@@ -34,7 +35,7 @@ const capability=z.object({
     refinement:refinementCapability.optional(),paging:z.unknown().optional()
   }),
   // Optional extras are matched separately: a newer version of an extra must never break the search itself. Pages are one too.
-  freeAgentLiveChecks:z.unknown().optional(),freeAgentQualitySignals:z.unknown().optional()
+  freeAgentLiveChecks:z.unknown().optional(),freeAgentQualitySignals:z.unknown().optional(),freeAgentServerPages:z.unknown().optional()
 });
 // Since Index API P45 every match can be counted and paged through, while its nightly catalog is there.
 const pagingSchema=z.object({available:z.boolean(),maxOffset:z.number().int().min(24).max(100000)});
@@ -49,7 +50,7 @@ export const indexFullTextConstraintsSchema=z.strictObject({
   .refine(c=>c.deployment!==undefined||c.packageTypes!==undefined||c.noDeclaredRequiredSecrets===true||c.activeOnly===true,
     {message:'Supply at least one effective constraint.'});
 export const indexFullTextInputSchema=z.strictObject({
-  search:z.string().min(2).max(400).describe('A product, a task in a few words or a short sentence, or an exact server name. The first 12 words are searched. Listings are mostly in English.'),
+  search:z.string().min(2).max(400).describe('A product, a task in a few words or a short sentence, or an exact server name. Of more than 12 words only the telling ones are searched. Listings are mostly in English.'),
   limit:z.number().int().min(1).max(24).default(12).describe('Results per page.'),
   offset:z.number().int().min(0).max(MAX_OFFSET).default(0).describe('Results to skip; nextOffset of an answer opens the next page.'),
   explain:z.boolean().optional().describe('Return which public metadata fields matched known query concepts, plus refinement suggestions.'),
@@ -103,7 +104,7 @@ export const indexFullTextOutputSchema=z.object({
     orderedBy:orderedBySchema.optional().describe('Facts behind the place of this result. Not a recommendation.')
   })).max(24),
   refinement:refinementOutput.optional(),order:searchOrderSchema.optional(),
-  liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional()
+  liveChecks:searchLiveChecksSchema.optional(),qualitySignals:searchQualitySchema.optional(),serverPages:serverPagesSchema
 });
 export const LIMITED='The request limit shared by all users of the Index is used up. It renews within ten minutes; repeated retries do not help.';
 const fail=(error,message)=>({isError:true,structuredContent:{error,message},content:[{type:'text',text:error+': '+message}]});
@@ -189,7 +190,8 @@ function resultText(p,refinement,notes=[]){
       (extras?' Dated observations and published checks, not an uptime, safety or task-success guarantee.':'')+' '+UNTRUSTED,
     p.count?numbered(p.items,resultLine):nothingText(p,refinement),
     near.length?'Left out by the constraints: '+near.map(a=>a.name+' ('+EXCLUDED[a.exclusion]+')').join(', ')+'.':null,
-    p.count?'How to install or connect one of them: index_installation_metadata with its exact name.':null].filter(Boolean).join('\n');
+    p.count?'How to install or connect one of them: index_installation_metadata with its exact name.':null,
+    p.count&&p.serverPages?PAGES_LINE:null].filter(Boolean).join('\n');
 }
 export async function indexFullTextSearch(input,{fetchImpl=globalThis.fetch}={}){
   const parsed=indexFullTextInputSchema.safeParse(input);
@@ -240,6 +242,8 @@ export async function indexFullTextSearch(input,{fetchImpl=globalThis.fetch}={})
       return fail('INVALID_INDEX_RESPONSE','Live-check fields did not match the request.');
     if(wantQuality?!p.qualitySignals||p.items.some(x=>x.quality===undefined):p.qualitySignals!==undefined||p.items.some(x=>x.quality!==undefined))
       return fail('INVALID_INDEX_RESPONSE','Quality-signal fields did not match the request.');
+    delete p.serverPages;
+    if(p.order&&offersServerPages(c.data))p.serverPages=SERVER_PAGES;
     return {structuredContent:p,content:[{type:'text',text:resultText(p,refine?p.refinement:null,notes)}]};
   }catch{return fail('FTS_SEARCH_UNAVAILABLE','Index request failed. No automatic retry.');}
 }

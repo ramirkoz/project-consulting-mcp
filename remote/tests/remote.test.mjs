@@ -104,6 +104,19 @@ test("similar servers: one question to the Index, its answer comes through whole
   assert.notEqual(r.isError,true);assert.deepEqual(r.structuredContent.items,answer.items);
   assert.deepEqual(f.seen.map(s=>JSON.parse(s.body)),[{name:SOURCE.name,limit:3,liveChecks:true,qualitySignals:true}]);
 });
+test("search and fetch point to the page of the server while the nightly catalog answers and the Index offers pages",async()=>{
+  const order={version:"pcdf-p44-order-v1",method:"https://pc.zp.ua/index/ranking/",catalogGeneratedAt:"2026-12-25T18:31:24.000Z"};
+  const row={...item(NAME,"Example DB"),orderedBy:{matched:["name"],matchedTools:[],publisherNameAsked:false,ownRepositoryStars:null,serversSharingRepository:null,fault:null}};
+  const page="https://pc.zp.ua/index/server/io.github.example/db/",offered={...CAPS,freeAgentServerPages:{address:"https://pc.zp.ua/index/server/<name>/"}};
+  const f=upstream({"/index-agent/v1/capabilities":offered,"/index-agent/v1/agent-fts-search":o=>json({...FTS([row],JSON.parse(o.body).limit),order}),"/index-agent/v1/agent-installation-metadata":o=>json(JSON.parse(o.body).name===NAME?{...INSTALL,liveChecks:LIVE,qualitySignals:QUALITY}:{ok:false},JSON.parse(o.body).name===NAME?200:400)});
+  const h=createRemoteIndexHandler({fetchImpl:f});
+  assert.equal((await call(h,"search",{query:"example database"})).structuredContent.results[0].url,page);
+  const r=await call(h,"fetch",{id:NAME});
+  assert.equal(r.structuredContent.url,page);assert.ok(r.structuredContent.text.includes("\nRegistry entry: "+registryUrl(NAME)+"\n"));
+  // The url of a result is as good as its id, with every ending a page can have.
+  for(const id of [page,page.slice(0,-1),page+"uk/",page+"data.json"]){const again=await call(h,"fetch",{id});assert.equal(again.structuredContent.id,NAME,id);assert.deepEqual(again.structuredContent,r.structuredContent);}
+  const bad=await call(h,"fetch",{id:"https://example.com/index/server/io.github.example/db/?x=1"});assert.equal(bad.isError,true);assert.equal(bad.structuredContent.error,"INVALID_ID");
+});
 test("fetch: listing + installation metadata become one document with a source URL",async()=>{
   const f=upstream({"/index-agent/v1/agent-fts-search":()=>json(FTS([{...item(NAME,"Example DB"),reason:"exact_id"}],1)),"/index-agent/v1/agent-installation-metadata":o=>{const b=JSON.parse(o.body);return json({...INSTALL,...(b.liveChecks?{liveChecks:LIVE}:{}),...(b.qualitySignals?{qualitySignals:QUALITY}:{})});}});
   const h=createRemoteIndexHandler({fetchImpl:f});
