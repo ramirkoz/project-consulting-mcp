@@ -1,6 +1,6 @@
 # Direct HTTP discovery for server-side agents
 
-Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API also serves the published MCP 0.1.19 `index_full_text_search` tool; it is plain HTTP, not an MCP endpoint (the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`). Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
+Fixed origin: `https://pc.zp.ua`. Free; no API key or payment. The direct full-text API also serves the published MCP 0.1.20 `index_full_text_search` tool; it is plain HTTP, not an MCP endpoint (the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`). Browser-origin calls are not supported. Do not forge or remove Origin to evade a browser restriction. Use an authorized server-side HTTP client; do not follow redirects to other origins.
 
 1. GET `/index-agent/v1/capabilities` and confirm `freeAgentFtsSearch.configured` is true before full-text search.
 2. POST `/index-agent/v1/agent-fts-search` with `Content-Type: application/json`, no URL query parameters, body <= 1024 UTF-8 bytes.
@@ -21,6 +21,12 @@ Only when the corresponding capability is enabled:
 - POST `/index-agent/v1/agent-exact-compare` with `{"names":["io.github.example/a","io.github.example/b"]}` (illustrative names only; replace with 2–4 distinct exact names from actual evidence), 640-byte maximum. Missing entries must be preserved. Optional `"details": true` adds for each server its declared packages and remote endpoints with the names of the settings they need, release date, license, repository activity, quality checks and live check.
 - POST `/index-agent/v1/agent-similar-servers` with `{"name":"io.github.github/github-mcp-server","limit":5}` (`freeAgentSimilarServers.enabled`), 640-byte maximum: the servers whose listing has the most in common with that of one exact server, from the whole nightly catalog by published rules (https://pc.zp.ua/index/ranking/#similar). Limit 1–24, default 12; `constraints` and `links` as above; `serversFittingConstraints` says how many servers fit the constraints. Each item has `closeness` (`close` or `related`), up to five `sharedTerms`, `samePublisher` and `sameRepository`. An unknown name gives `found: false`. Weak matches are left out, so there can be fewer items than asked for. Texts are compared: `replacementVerified` is always false.
 - POST `/index-agent/v1/agent-installation-metadata` with `{"name":"io.github.ramirkoz/project-consulting"}`. Declared package and remote connection data, not instructions or verification.
+
+Without a POST request and without capabilities, for a tool that can only open addresses:
+- GET `https://pc.zp.ua/index/server/<exact name>/data.json`: everything the Index knows about one server, with a configuration for each supported client, live checks, quality signals, topics and similar servers. 404: no such name in the registry snapshot.
+- GET `https://pc.zp.ua/index/topics/<topic>/data.json`, such as `postgresql` or `google-sheets`: how many active servers name the product or the task, how they run, and the first 40 in the published order ([rule](https://pc.zp.ua/index/ranking/#topics)). `https://pc.zp.ua/index/topics/data.json` names all topics.
+
+Both answer with an `ETag`; ask again with `If-None-Match` instead of loading the same facts twice. The addresses without `data.json` are pages for people.
 
 Read [live Agent capabilities](https://pc.zp.ua/index-agent/v1/capabilities), [base capabilities](https://pc.zp.ua/api/v1/index/capabilities), and [official API guide](https://pc.zp.ua/developers/en/#agent-fts). The base [OpenAPI document](https://pc.zp.ua/api/v1/index/openapi.json) describes the base API, not a guarantee that every sidecar operation is enabled.
 
