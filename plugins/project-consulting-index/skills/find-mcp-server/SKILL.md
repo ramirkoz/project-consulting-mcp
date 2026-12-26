@@ -16,12 +16,13 @@ The Index tools read a daily copy of the official MCP registry and add their own
 | How do I add this server to my app? | `index_installation_metadata` | the exact name and `client`, for example `claude_code`, `vscode`, `codex` |
 | What else is there like this server? | `index_similar_servers` | the exact name; `constraints` as in the search |
 | Which of these is the better candidate? | `index_compare_mcp_servers` | two to four exact names; shows packages, needed settings, release date, license, repository activity and checks side by side |
-| What is new in the registry? | `index_catalog_changes` | `days`, and filters such as `remote` or `requiredSecret: false` |
+| What is new for a task or a product? | `index_full_text_search` | the task or the product, and `constraints: {"addedWithinDays": 7}` (1 to 30) |
+| What is new in the registry as a whole? | `index_catalog_changes` | `days`, and filters such as `remote` or `requiredSecret: false` |
 
 ## Search
 
 1. Reduce the task to the product or the capability: "postgres", "browser automation", "pdf text". Most listings are in English. Leave out secrets, personal data, file contents and anything private.
-2. Set `constraints` only for what the person asked: `deployment` local or remote, `packageTypes`, `noDeclaredRequiredSecrets`, `activeOnly`. They choose from the whole catalog. If too little is left, say which constraint removed the rest and offer to relax it.
+2. Set `constraints` only for what the person asked: `deployment` local or remote, `packageTypes`, `noDeclaredRequiredSecrets`, `activeOnly`, `addedWithinDays`. They choose from the whole catalog. If too little is left, say which constraint removed the rest and offer to relax it.
 3. Nothing found: try once more with fewer or more general words, then say so. An empty result does not prove that no server exists.
 4. The answer says how many servers match. If none of the first ones fits, open the next page with `offset`; a more exact question usually helps more than a third page.
 
@@ -33,6 +34,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 - "No required secret declared" is what the publisher states about a way to run, not proof that no account is needed.
 - `closeness` compares what two publishers wrote: `close` listings are about the same things, `related` ones share a part. Neither proves that one server can replace the other. Say what they share and what still has to be checked. Fewer results than asked for mean that little is alike.
 - Fewer checks means less public data, not a worse server.
+- `addedOn` is the day on which the Index first saw the listing. A new server has little history: say so, and do not call it better for being new.
 
 ## Answer
 

@@ -2,16 +2,16 @@
 
 Use these examples to connect the published free interfaces from an explicitly configured trusted client. The two packages are independent. Nothing here installs another publisher's MCP, grants consent or changes production. Source examples are explanatory; choose and authorize any actual execution separately.
 
-## Configure Index MCP 0.1.20 in a local stdio client
+## Configure Index MCP 0.1.21 in a local stdio client
 
-For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.20) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.20).
+For a compatible stdio MCP client, use Node.js 20+ and pin the exact npm release. Obtain the package from the [published npm page](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.21) and compare the [official Registry descriptor](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.21).
 
 ```json
 {
   "mcpServers": {
     "project-consulting": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.20"]
+      "args": ["-y", "@ramirkoz/project-consulting-mcp@0.1.21"]
     }
   }
 }
@@ -36,11 +36,11 @@ Call the already configured Index MCP tool `index_full_text_search` with public 
 {"search":"postgres query","limit":5}
 ```
 
-The caller must review each returned name, title, description, status, source, refresh state and publisher evidence. Metadata is not proof of functional suitability, security, installation, uptime or task success. An answer is one page of up to 24 results. Since 0.1.18 `totalMatches` says how many servers of the catalog match, and `nextOffset` is the `offset` of the next page. Closed `constraints` (local or remote, package type, no declared required secret, active only) choose from the whole catalog. A number of matches says nothing about quality.
+The caller must review each returned name, title, description, status, source, refresh state and publisher evidence. Metadata is not proof of functional suitability, security, installation, uptime or task success. An answer is one page of up to 24 results. Since 0.1.18 `totalMatches` says how many servers of the catalog match, and `nextOffset` is the `offset` of the next page. Closed `constraints` (local or remote, package type, no declared required secret, active only, and since 0.1.21 first seen in the last days) choose from the whole catalog. A number of matches says nothing about quality.
 
 ## Discover MCP servers by task with purpose search
 
-When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.20 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` read the same nightly catalog as `index_full_text_search`, in the same [published order](https://pc.zp.ua/index/ranking/), with plain keywords and shorter answers.
+When an agent needs to find an MCP server for a capability such as browser automation, document search, or database queries, choose the discovery mode based on the task and the available Index interface. The published 0.1.21 tools `index_search_mcp_servers` and `index_shortlist_mcp_servers` read the same nightly catalog as `index_full_text_search`, in the same [published order](https://pc.zp.ua/index/ranking/), with plain keywords and shorter answers.
 
 Call `index_capabilities` with the empty arguments object to see what works now, how fresh the data is and which limits apply, before using either catalog search route:
 
@@ -80,6 +80,18 @@ When the user names a server and asks for alternatives, do not search for its wo
 
 Since 0.1.19 its listing is compared with the whole nightly catalog by [published rules](https://pc.zp.ua/index/ranking/#similar). `closeness` of a result is `close` or `related`, `sharedTerms` names the telling words both listings share, and `samePublisher` and `sameRepository` mark relatives. Fewer results than asked for mean that little is alike. The texts of publishers were compared, not the servers: compare the leading candidates with the actual task before you call one of them a replacement.
 
+### Ask what is new for a task
+
+“What new servers for invoices appeared this week?” is one call of `index_full_text_search` (since 0.1.21):
+
+```json
+{"search":"invoices","limit":5,"constraints":{"addedWithinDays":7}}
+```
+
+Every result then has `addedOn`, the day on which the nightly reading of the registry first saw it ([what counts as new](https://pc.zp.ua/index/ranking/#new)); it is not the publisher’s date. `index_similar_servers` takes the same constraint. To be told instead of asking, read the feed of a topic once a day, without a key: `https://pc.zp.ua/index/topics/postgresql/feed.xml` (Atom). https://pc.zp.ua/index/topics/data.json names all topics with the number of new servers in each.
+
+New does not mean good: check a new server like any other, and say that it has little history.
+
 ### Give the user a page to read
 
 Every server has a page for people: `https://pc.zp.ua/index/server/<exact name>/` (add `uk/` for Ukrainian). It shows what the publisher declares, a configuration for each supported client, the Index’s own checks with their dates and similar servers. Since 0.1.20 answers name it as `serverPages` or `page`; pass the address on instead of retelling everything.
@@ -115,7 +127,7 @@ This reads publisher-declared package/transport information; it does not install
 
 ## Direct HTTPS FTS from a server-side Node.js client
 
-This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.20 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
+This example uses one capability check and at most one search request. Do not run it in browser-origin JavaScript. Use a fixed HTTPS host, bounded time and response size; fail closed rather than retry. The HTTP route is plain HTTP, not the remote MCP endpoint; the 0.1.21 `index_full_text_search` tool uses the same released service. Only public keywords may be sent; the text of a search is not stored, but security filters of the hosting company may record a request they block ([privacy](https://pc.zp.ua/index/privacy/)).
 
 ```js
 const origin = "https://pc.zp.ua";

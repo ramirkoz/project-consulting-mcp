@@ -15,7 +15,7 @@
       "name": "project-consulting-index",
       "source": "./plugins/project-consulting-index",
       "description": "Find, compare and set up MCP servers: search of the official MCP registry with dated live checks and published quality checks. Read-only, no account.",
-      "version": "1.0.8"
+      "version": "1.0.9"
     }
   ]
 }
