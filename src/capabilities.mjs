@@ -8,6 +8,7 @@ const strings=(v,max)=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0
 const amount=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;
 const page=v=>typeof v==='string'&&v.startsWith('https://pc.zp.ua/')?v.slice(0,120):null;
+const pageOf=(v,mark,to)=>{const address=page(v);return address?.endsWith(mark)?address.slice(0,-mark.length)+to:null;};
 export function capabilitiesProjection(c){
  const fts=part(c?.freeAgentFtsSearch),similar=part(c?.freeAgentSimilarServers),install=part(c?.freeAgentInstallationMetadata),compare=part(c?.freeAgentExactCompare),purpose=part(c?.freeAgentPurposeSearch),
   live=part(c?.freeAgentLiveChecks),quality=part(c?.freeAgentQualitySignals),limits=c?.sharedRequestLimits,templates=part(install.templates),paging=part(fts.paging),
@@ -24,6 +25,7 @@ export function capabilitiesProjection(c){
   liveChecks:{available:live.enabled===true,updated:day(live.generatedAt),endpointsChecked:amount(live.endpointsChecked),endpointsAnswered:amount(live.endpointsResponded),method:page(live.method)},
   qualitySignals:{available:quality.packageFacts==='available',updated:day(quality.packageFactsGeneratedAt),checks:strings(quality.checks,64),
    packageVersions:amount(quality.versionsObserved),repositories:amount(quality.repositoriesObserved),method:page(quality.method)},
+  pages:{servers:pageOf(part(c?.freeAgentServerPages).address,'<name>/','{name}/'),topics:pageOf(part(c?.freeAgentTopicPages).address,'<topic>/','')},
   sharedRequestLimits:isObject(limits)&&[limits.windowSeconds,limits.indexedRoutes,limits.rankedRoutes].every(v=>amount(v)!==null)?
    {windowSeconds:limits.windowSeconds,search:limits.indexedRoutes,purposeSearch:limits.rankedRoutes}:null,
   safetyVerified:false,uptimeVerified:false,taskSuccessVerified:false};
@@ -45,6 +47,7 @@ export function capabilitiesText(p){
   '- index_similar_servers: '+facts([state(t.index_similar_servers),t.index_similar_servers.method?'by published rules: '+t.index_similar_servers.method:null]),
   '- Live checks: '+facts([state(l),l.endpointsChecked===null?null:num(l.endpointsChecked)+' public endpoints checked, '+num(l.endpointsAnswered??0)+' answered MCP initialize',l.updated?'updated '+l.updated:null,l.method]),
   '- Quality signals: '+facts([state(q),q.checks.length?q.checks.length+' published checks':null,q.packageVersions===null?null:num(q.packageVersions)+' package versions and '+num(q.repositories??0)+' repositories observed',q.updated?'updated '+q.updated:null,q.method]),
+  p.pages.servers||p.pages.topics?'- Pages of the website with the same facts (data.json after an address gives them to programs): '+facts([p.pages.servers?'one server '+p.pages.servers:null,p.pages.topics?'servers by topic '+p.pages.topics:null]):null,
   s?'- Limits shared by all users, per '+Math.round(s.windowSeconds/60)+' minutes: '+num(s.search)+' requests for full-text search, comparison and installation metadata, '+num(s.purposeSearch)+' for purpose search, shortlist and similar servers.':null,
   'Metadata and dated observations only: no proof of safety, uptime or task success.'].filter(Boolean).join('\n');
 }

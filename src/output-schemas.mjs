@@ -6,6 +6,7 @@ import * as z from 'zod/v4';
 import {PROVIDERS as EXPORT_GUIDE_PROVIDERS} from './coster-guide.mjs';
 import {installationLiveChecksSchema,liveCheckCompactSchema} from './live-checks.mjs';
 import {installationQualitySchema,qualitySummarySchema} from './quality-signals.mjs';
+import {serverPagesSchema,serverPageSchema} from './server-pages.mjs';
 
 export const indexSearchOutputSchema=z.object({
   ok:z.literal(true),
@@ -23,7 +24,8 @@ export const indexSearchOutputSchema=z.object({
       'REGISTRY_METADATA_ONLY',
       'GITHUB_REPOSITORY_METADATA_ONLY'
     ]).optional()
-  }).passthrough()).max(24)
+  }).passthrough()).max(24),
+  serverPages:serverPagesSchema
 }).passthrough();
 
 // What works right now, how fresh the data is and which limits all users share: a projection of the Index Agent capabilities.
@@ -47,6 +49,8 @@ export const indexCapabilitiesOutputSchema=z.object({
   }),
   liveChecks:z.object({available,updated:day.nullable(),endpointsChecked:amount.nullable(),endpointsAnswered:amount.nullable(),method:z.string().max(120).nullable()}),
   qualitySignals:z.object({available,updated:day.nullable(),checks:z.array(z.string().max(48)).max(64),packageVersions:amount.nullable(),repositories:amount.nullable(),method:z.string().max(120).nullable()}),
+  pages:z.object({servers:z.string().max(120).nullable().describe('Address of the page of one server for people; {name} is its exact name.'),topics:z.string().max(120).nullable().describe('Overview of the pages by topic.')})
+    .describe('Pages of the website with the same facts; data.json after an address gives them to programs. null: not offered right now.'),
   sharedRequestLimits:z.object({windowSeconds:amount,search:amount,purposeSearch:amount}).nullable().describe('Requests all users together may send in one window: search is full-text search, comparison and installation metadata; purposeSearch is purpose search, shortlist and similar servers.'),
   safetyVerified:z.literal(false),uptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false)
 });
@@ -167,6 +171,7 @@ const foundCompareItem=z.object({
  endpointHttpReachableDeclared:z.boolean(),
  historicalEvidence:historicCensus.nullable(),
  details:compareDetails.nullable().optional().describe('Declared packages, remote endpoints, settings, release, license, quality checks and live check. Null for a name outside the registry snapshot.'),
+ page:serverPageSchema,
  securityCertificationVerified:z.literal(false),
  ...unverifiedFields
 }).strict();
@@ -237,7 +242,8 @@ export const indexInstallationOutputSchema=z.strictObject({
  installationVerified:z.literal(false),currentUptimeVerified:z.literal(false),taskSuccessVerified:z.literal(false),found:z.boolean(),item:installationItem.nullable(),
  templates:installTemplatesSchema.nullable().optional(),
  liveChecks:installationLiveChecksSchema.nullable().optional(),
- qualitySignals:installationQualitySchema.nullable().optional()
+ qualitySignals:installationQualitySchema.nullable().optional(),
+ page:serverPageSchema
 }).refine(x=>x.found?(x.item!==null&&x.item.name===x.name):x.item===null)
   .refine(x=>x.templates===undefined||x.templates===null||x.found)
   .refine(x=>[x.liveChecks,x.qualitySignals].every(v=>v===undefined||(x.found?v!==null:v===null)));

@@ -24,7 +24,7 @@ test('P16e strict input, fixed origin and publisher projection',async()=>{
  assert.equal(calls,0);
  const result=await installationMetadata({name},{fetchImpl});
  assert.notEqual(result.isError,true);
- assert.deepEqual(result.structuredContent,withLive);
+ assert.deepEqual(result.structuredContent,{...withLive,page:'https://pc.zp.ua/index/server/'+name+'/'});
  assert.equal(calls,1);
 });
 test('P16e absent row and errors, no fabricated success or unsafe metadata',async()=>{

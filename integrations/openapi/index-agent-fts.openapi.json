@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Project Consulting Index — Agent API: search and similar servers",
-    "version": "1.2.0",
-    "description": "Free read-only publisher metadata discovery. Non-browser HTTP clients only. No private financial or personal information in search terms; server/provider logging is not guaranteed absent. Results are candidates, not verification of installation, uptime or task success."
+    "title": "Project Consulting Index — Agent API: search, similar servers, facts by server and by topic",
+    "version": "1.3.0",
+    "description": "Free read-only publisher metadata discovery. The POST routes answer non-browser HTTP clients only. No private financial or personal information in search terms; server/provider logging is not guaranteed absent. Results are candidates, not verification of installation, uptime or task success."
   },
   "servers": [
     {
@@ -132,6 +132,60 @@
                         },
                         "replacementVerified": {
                           "const": false
+                        }
+                      }
+                    },
+                    "freeAgentServerPages": {
+                      "type": "object",
+                      "description": "Pages of single servers. Absent in answers of an earlier service.",
+                      "required": [
+                        "address",
+                        "data",
+                        "method",
+                        "free"
+                      ],
+                      "properties": {
+                        "address": {
+                          "const": "https://pc.zp.ua/index/server/<name>/"
+                        },
+                        "data": {
+                          "const": "https://pc.zp.ua/index/server/<name>/data.json"
+                        },
+                        "method": {
+                          "const": "GET"
+                        },
+                        "free": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "freeAgentTopicPages": {
+                      "type": "object",
+                      "description": "Pages by topic. Absent in answers of an earlier service.",
+                      "required": [
+                        "address",
+                        "data",
+                        "method",
+                        "free"
+                      ],
+                      "properties": {
+                        "address": {
+                          "const": "https://pc.zp.ua/index/topics/<topic>/"
+                        },
+                        "data": {
+                          "const": "https://pc.zp.ua/index/topics/<topic>/data.json"
+                        },
+                        "method": {
+                          "const": "GET"
+                        },
+                        "free": {
+                          "const": true
+                        },
+                        "topics": {
+                          "const": "https://pc.zp.ua/index/topics/data.json"
+                        },
+                        "serversPerPage": {
+                          "type": "integer"
                         }
                       }
                     }
@@ -1071,6 +1125,513 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/index/server/{publisher}/{server}/data.json": {
+      "get": {
+        "operationId": "getMcpServerFacts",
+        "summary": "Everything the Index knows about one MCP server",
+        "description": "The facts of the page of one server: declared installation metadata, configuration templates for every supported client, the Index’s own live checks, quality signals, topics and similar servers. The name of a server has two parts, such as io.github.github/github-mcp-server. Publisher declarations and dated observations; nothing is installed or run.",
+        "parameters": [
+          {
+            "name": "publisher",
+            "in": "path",
+            "required": true,
+            "description": "The part before the slash.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          },
+          {
+            "name": "server",
+            "in": "path",
+            "required": true,
+            "description": "The part after the slash.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Facts of one server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "version",
+                    "page",
+                    "name",
+                    "status",
+                    "title",
+                    "description",
+                    "offers",
+                    "offersWithoutRequiredSecret",
+                    "repositoryUrl",
+                    "endpointUrl",
+                    "topics",
+                    "installation",
+                    "similar",
+                    "catalogGeneratedAt",
+                    "installationVerified",
+                    "currentUptimeVerified",
+                    "taskSuccessVerified",
+                    "paymentRequired"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "version": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "page": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "active",
+                        "deprecated",
+                        "deleted",
+                        "unknown"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "offers": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "remote",
+                          "npm",
+                          "pypi",
+                          "oci",
+                          "mcpb",
+                          "nuget",
+                          "package"
+                        ]
+                      },
+                      "description": "Ways to run it that the publisher declares."
+                    },
+                    "offersWithoutRequiredSecret": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "remote",
+                          "npm",
+                          "pypi",
+                          "oci",
+                          "mcpb",
+                          "nuget",
+                          "package"
+                        ]
+                      },
+                      "description": "Those of them that declare no required secret."
+                    },
+                    "repositoryUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "endpointUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Topics whose pages name this server."
+                    },
+                    "installation": {
+                      "type": "object",
+                      "description": "As from /index-agent/v1/agent-installation-metadata with templates, live checks and quality signals."
+                    },
+                    "similar": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Up to eight servers with alike listings, by published rules."
+                    },
+                    "catalogGeneratedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "installationVerified": {
+                      "const": false
+                    },
+                    "currentUptimeVerified": {
+                      "const": false
+                    },
+                    "taskSuccessVerified": {
+                      "const": false
+                    },
+                    "paymentRequired": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "301": {
+            "description": "The same facts under the exact spelling of the name"
+          },
+          "404": {
+            "description": "No such name"
+          },
+          "429": {
+            "description": "The limit shared by all users is used up; Retry-After says when to come back"
+          },
+          "503": {
+            "description": "No catalog right now; Retry-After says when to come back"
+          }
+        }
+      }
+    },
+    "/index/topics/data.json": {
+      "get": {
+        "operationId": "listMcpTopics",
+        "summary": "All topics that have a page",
+        "description": "Products and tasks, such as PostgreSQL, Google Sheets or invoices, in groups, with their names in English and Ukrainian.",
+        "responses": {
+          "200": {
+            "description": "List of topics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "count",
+                    "groups",
+                    "topics"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "name",
+                          "nameUk"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nameUk": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "topic",
+                          "name",
+                          "nameUk",
+                          "group"
+                        ],
+                        "properties": {
+                          "topic": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "nameUk": {
+                            "type": "string"
+                          },
+                          "group": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The limit shared by all users is used up; Retry-After says when to come back"
+          },
+          "503": {
+            "description": "No catalog right now; Retry-After says when to come back"
+          }
+        }
+      }
+    },
+    "/index/topics/{topic}/data.json": {
+      "get": {
+        "operationId": "getMcpServersOfTopic",
+        "summary": "The active MCP servers of one topic",
+        "description": "Servers that name the product or the task in their own name, title or description, by the rule on https://pc.zp.ua/index/ranking/#topics, in the published order of the search. No paid places.",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "description": "A topic of /index/topics/data.json, such as postgresql. Other common names lead there.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Servers of one topic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "topic",
+                    "name",
+                    "page",
+                    "rule",
+                    "servers",
+                    "shown",
+                    "items",
+                    "related",
+                    "catalogGeneratedAt",
+                    "installationVerified",
+                    "currentUptimeVerified",
+                    "taskSuccessVerified",
+                    "paymentRequired"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "rule": {
+                      "type": "object",
+                      "description": "Which words of a listing count and which lead elsewhere."
+                    },
+                    "servers": {
+                      "type": "object",
+                      "required": [
+                        "total",
+                        "runOnYourComputer",
+                        "remote",
+                        "withoutDeclaredRequiredKey",
+                        "answeredLatestLiveCheck"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "runOnYourComputer": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "remote": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "withoutDeclaredRequiredKey": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "answeredLatestLiveCheck": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "shown": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 40
+                    },
+                    "items": {
+                      "type": "array",
+                      "maxItems": 40,
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "name",
+                          "status",
+                          "title",
+                          "description",
+                          "offers",
+                          "offersWithoutRequiredSecret",
+                          "page"
+                        ],
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                          },
+                          "status": {
+                            "enum": [
+                              "active",
+                              "deprecated",
+                              "deleted",
+                              "unknown"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "offers": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "remote",
+                                "npm",
+                                "pypi",
+                                "oci",
+                                "mcpb",
+                                "nuget",
+                                "package"
+                              ]
+                            },
+                            "description": "Ways to run it that the publisher declares."
+                          },
+                          "offersWithoutRequiredSecret": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "remote",
+                                "npm",
+                                "pypi",
+                                "oci",
+                                "mcpb",
+                                "nuget",
+                                "package"
+                              ]
+                            },
+                            "description": "Those of them that declare no required secret."
+                          },
+                          "version": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "repositoryUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "endpointUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "stars": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "liveCheck": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "page": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      }
+                    },
+                    "related": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "catalogGeneratedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "installationVerified": {
+                      "const": false
+                    },
+                    "currentUptimeVerified": {
+                      "const": false
+                    },
+                    "taskSuccessVerified": {
+                      "const": false
+                    },
+                    "paymentRequired": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "301": {
+            "description": "The same facts under the exact spelling of the name"
+          },
+          "404": {
+            "description": "No such name"
+          },
+          "429": {
+            "description": "The limit shared by all users is used up; Retry-After says when to come back"
+          },
+          "503": {
+            "description": "No catalog right now; Retry-After says when to come back"
           }
         }
       }

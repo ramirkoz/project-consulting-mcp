@@ -4,11 +4,11 @@ Free, read-only MCP tools for MCP-server discovery and metadata comparison, plus
 
 **Set it up:** [step-by-step guide with example questions](https://pc.zp.ua/index/connect/) for Claude, Claude Code, ChatGPT, VS Code, Codex and Gemini CLI · [privacy](https://pc.zp.ua/index/privacy/): what is received and kept · [terms of use](https://pc.zp.ua/index/terms/).
 
-**Current release: 0.1.19** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.19) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.19). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
+**Current release: 0.1.20** (December 2026) on [npm](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.20) and the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fproject-consulting/versions/0.1.20). Ten read-only tools are available locally; the remote endpoint adds `search` and `fetch`.
 
 **Remote endpoint (since 0.1.9):** `https://mcp.pc.zp.ua/mcp` — MCP Streamable HTTP, no sign-in, read-only. Add it as a custom connector in a client that supports remote MCP servers (for example a Claude custom connector, or a custom MCP server in ChatGPT Business and Enterprise plans), including the `/mcp` path. It serves the same Index tools plus `search` and `fetch`. Checked with a Claude custom connector on 24 December 2026. Stateless JSON responses; the limits are shared by all users ([current numbers](https://pc.zp.ua/index/connect/#limits)). Send public identifiers and generic keywords only.
 
-**New in 0.1.19: what else there is like this server.** `index_similar_servers` now compares the listing of one server with the other listings of the whole nightly catalog, by [published rules](https://pc.zp.ua/index/ranking/#similar), instead of searching for its single words. Each result says whether the two listings are close or only related, which telling words they share, whether publisher or repository are the same, how the server runs and whether it needs a declared secret, with the live check and quality signals next to it. `constraints` such as “remote, no required secret” choose from the whole catalog, and `limit` goes up to 24. When little is alike, fewer results come back instead of weak ones. One request answers a question that took up to six before. In a [check with 54 servers](https://github.com/ramirkoz/project-consulting-mcp/tree/main/benchmarks/similar-servers) an average answer held 5.2 useful results of eight, before 3.4. The comparison is about texts: nobody has tried whether one server can replace another. Tool names and older inputs are unchanged.
+**New in 0.1.20: a page for every server, and long questions.** Answers now name the page of each server on the website, `https://pc.zp.ua/index/server/<exact name>/`: what its publisher declares, configuration for every client, the Index’s own checks and similar servers, for people to read and to pass on. On the remote endpoint `search` and `fetch` return this page as the address of the source, and `fetch` takes it in place of the name. `index_capabilities` also links [the pages by topic](https://pc.zp.ua/index/topics/), such as PostgreSQL, Google Sheets or invoices. A question of more than twelve words is no longer cut after the twelfth: “I want to find an MCP server that can read my emails from Gmail and create calendar events from them” is searched as “read emails Gmail create calendar events”, and the answer says which words were searched. Shorter questions, lists of keywords and other languages are read as before. Tool names and older inputs are unchanged.
 
 [English](README.md) · [Українська](README.uk.md) · [Developer documentation (EN)](https://pc.zp.ua/developers/en/) · [Index agent guide](https://pc.zp.ua/index/en/) · [Machine-readable capabilities](https://pc.zp.ua/capabilities.json) · [llms.txt](https://pc.zp.ua/llms.txt) · [Security](SECURITY.md) · [Release verification](docs/RELEASE-VERIFICATION.md)
 
@@ -32,7 +32,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 
 | Task | Package | Runtime |
 | --- | --- | --- |
-| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.19](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.19) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
+| Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.20](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.20) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
 | Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
@@ -58,7 +58,14 @@ curl --request POST https://pc.zp.ua/index-agent/v1/agent-similar-servers \
   --data '{"name":"io.github.github/github-mcp-server","limit":5}'
 ```
 
-It takes the same `limit` and `constraints`; the body maximum is 640 bytes. `found: false` means that the name is in no listing. [The rules](https://pc.zp.ua/index/ranking/#similar) compare public texts only. Both routes are described in [OpenAPI 3.1](integrations/openapi/index-agent-fts.openapi.json).
+It takes the same `limit` and `constraints`; the body maximum is 640 bytes. `found: false` means that the name is in no listing. [The rules](https://pc.zp.ua/index/ranking/#similar) compare public texts only. Everything the Index knows about one server, or the servers of one topic, needs no search at all:
+
+```bash
+curl https://pc.zp.ua/index/server/io.github.github/github-mcp-server/data.json
+curl https://pc.zp.ua/index/topics/postgresql/data.json
+```
+
+The same addresses without `data.json` are pages for people; [the list of topics](https://pc.zp.ua/index/topics/data.json) is JSON too. All of these routes are described in [OpenAPI 3.1](integrations/openapi/index-agent-fts.openapi.json).
 
 **Privacy:** public identifiers and generic keywords only. The text of a search is not stored; the security filters of the hosting company may record a request they block. [What is received and kept](https://pc.zp.ua/index/privacy/). Never submit secrets, personal data, customer information or private prompts. This direct HTTP route is not itself an MCP endpoint; the remote MCP endpoint is `https://mcp.pc.zp.ua/mcp`. The local stdio tool `index_full_text_search` and the remote endpoint access the same service.
 
@@ -66,7 +73,7 @@ It takes the same `limit` and `constraints`; the body maximum is 640 bytes. `fou
 
 Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` for a typed, package-local directory of the two free products, official documentation, public capabilities catalog, and live Index capabilities URL. It makes no network requests, reads no billing files, grants no consent, and is not a live availability check. Existing six tool names and API contracts remain unchanged. No new dependencies.
 
-## Tools in release 0.1.19
+## Tools in release 0.1.20
 
 | Tool | Operation | Basis |
 | --- | --- | --- |
@@ -75,7 +82,7 @@ Adds the seventh read-only tool, `project_consulting_discover`. Call with `{}` f
 | `index_shortlist_mcp_servers` | Keyword search that keeps only servers with a public repository link, an endpoint link or a certain status, and returns the links | Existing Index Agent API |
 | `index_compare_mcp_servers` | **Compare 2–4 exact MCP names side by side**: packages, remote endpoints, needed settings, release, license, repository, quality checks and live check | Live `/index-agent/v1/agent-exact-compare` HTTP API |
 | `index_installation_metadata` | Dated publisher package and remote declarations by exact name; optional `client` for one client’s configuration template or `templates: true` for all; live checks of public remote endpoints and quality signals by default (`liveChecks: false`, `qualitySignals: false` to omit) | Live `/index-agent/v1/agent-installation-metadata` API |
-| `index_capabilities` | What works now, how fresh the data is, shared limits | Live `/index-agent/v1/capabilities` API |
+| `index_capabilities` | What works now, how fresh the data is, shared limits, addresses of the pages by server and by topic | Live `/index-agent/v1/capabilities` API |
 | `index_similar_servers` | Alternatives to one exact MCP server: the active servers whose public listings have the most in common with its own, close or only related, with the shared terms; optional `limit` (1–24, default 8), closed `constraints`, `liveChecks` and `qualitySignals` (default on) | Live `/index-agent/v1/agent-similar-servers` API over the nightly catalog, by [published rules](https://pc.zp.ua/index/ranking/#similar) |
 | `index_catalog_changes` | Recent Official MCP Registry changes observed by MCP Index: added servers (package registries, remote transports, required secret) and optionally disappeared ones, last 1–7 days | Static feed https://pc.zp.ua/index/changes/ |
 | `coster_export_guide` | Static billing-export instructions: OpenAI, OpenRouter, Anthropic, Gemini, Together AI, Fireworks AI | No uploaded-file access |
@@ -100,13 +107,13 @@ MCP uses **local stdio** (Node.js 20+) with the pinned `@modelcontextprotocol/se
 Configure a local MCP client using this stdio command:
 
 ```bash
-npx -y @ramirkoz/project-consulting-mcp@0.1.19
+npx -y @ramirkoz/project-consulting-mcp@0.1.20
 ```
 
 Example MCP client configuration (clients may use different configuration formats):
 
 ```json
-{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.19"]}}}
+{"mcpServers":{"project-consulting":{"command":"npx","args":["-y","@ramirkoz/project-consulting-mcp@0.1.20"]}}}
 ```
 
 The exact source commit and npm integrity of the current release are recorded in [docs/RELEASE-VERIFICATION.md](docs/RELEASE-VERIFICATION.md) after publication.
@@ -114,6 +121,8 @@ The exact source commit and npm integrity of the current release are recorded in
 Coster Web Free Audit and Full Report are free; Full Report requires explicit ResearchBundle consent in the browser application. **The Index MCP package** cannot grant that consent, audit local billing files, process ResearchBundles or take payments.
 
 ## Earlier releases
+
+**New in 0.1.19: what else there is like this server.** `index_similar_servers` now compares the listing of one server with the other listings of the whole nightly catalog, by [published rules](https://pc.zp.ua/index/ranking/#similar), instead of searching for its single words. Each result says whether the two listings are close or only related, which telling words they share, whether publisher or repository are the same, how the server runs and whether it needs a declared secret, with the live check and quality signals next to it. `constraints` such as “remote, no required secret” choose from the whole catalog, and `limit` goes up to 24. When little is alike, fewer results come back instead of weak ones. One request answers a question that took up to six before. In a [check with 54 servers](https://github.com/ramirkoz/project-consulting-mcp/tree/main/benchmarks/similar-servers) an average answer held 5.2 useful results of eight, before 3.4. The comparison is about texts: nobody has tried whether one server can replace another. Tool names and older inputs are unchanged.
 
 **New in 0.1.18: every match, page by page.** `index_full_text_search` now says how many servers match and opens further pages: `nextOffset` of an answer is the `offset` of the next one. Constraints choose from the whole catalog instead of its best candidates, and the answer says how many servers fit them. Each result says how the server runs (remote endpoint, npm, PyPI, container image and so on) and whether its publisher declares a required secret. A question can be typed as it is: other punctuation is ignored, only the first 12 words are searched, and a part that looks like an access key, an e-mail address or a “name=value” pair never leaves the package. `index_search_mcp_servers` and `index_shortlist_mcp_servers` read the same nightly catalog in the same order. Published answer contracts are open for additions, so a client that keeps an older tool list accepts new fields. Tool names are unchanged; `offset` is the only new input.
 

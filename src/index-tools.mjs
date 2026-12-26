@@ -6,6 +6,7 @@ import {listingLine,numbered,facts,line,shownText,waysText,UNTRUSTED} from './re
 import {TEMPLATE_CLIENTS,installationLines,onlyClient,templateLines} from './installation-text.mjs';
 import {comparisonLines} from './comparison-text.mjs';
 import {capabilitiesProjection,capabilitiesText} from './capabilities.mjs';
+import {SERVER_PAGES,PAGES_LINE,serverPage} from './server-pages.mjs';
 const ORIGIN='https://pc.zp.ua';
 const TIMEOUT_MS=15000;
 const EXACT_COMPARE_NAME=/^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$/;
@@ -70,8 +71,10 @@ async function request(path,{method='GET',body,fetchImpl=fetch,timeoutMs=TIMEOUT
   return data;
 }
 // Since Index API P45 both older searches read the nightly catalog; without it they read the dated one, and the text says which.
+const isNightly=p=>p.searchScope==='whole_nightly_catalog'&&/^\d{4}-\d{2}-\d{2}$/.test(p.sourceDate);
+const withPages=p=>isNightly(p)?{...p,serverPages:SERVER_PAGES}:p,pagesLine=(p,count)=>isNightly(p)&&count?'\n'+PAGES_LINE:'';
 function matchesText(p,offset,count){
- const nightly=p.searchScope==='whole_nightly_catalog'&&/^\d{4}-\d{2}-\d{2}$/.test(p.sourceDate),all=p.wholeCatalog?.totalMatches;
+ const nightly=isNightly(p),all=p.wholeCatalog?.totalMatches;
  return shownText({totalMatches:nightly&&Number.isSafeInteger(all)?all:p.totalMatches,offset,count,nextOffset:p.nextOffset},
   nightly?' in the nightly catalog of '+p.sourceDate:' in the dated catalog (census of 2026-09-13 and registry updates)');
 }
@@ -91,9 +94,9 @@ export async function searchIndex(args={},options={}){
      !indexSearchOutputSchema.safeParse(payload).success)
     return error('INVALID_INDEX_RESPONSE','Index response did not match the public metadata-only contract.');
   const items=payload.items.slice(0,limit);
-  return {structuredContent:payload,content:[{type:'text',text:
+  return {structuredContent:withPages(payload),content:[{type:'text',text:
     (items.length?matchesText(payload,offset,items.length)+' '+UNTRUSTED+'\n'+
-      numbered(items,x=>{const ways=waysText(x);return listingLine(x,180)+(ways?' ['+ways+']':'');}):'No matching catalog entries.')+
+      numbered(items,x=>{const ways=waysText(x);return listingLine(x,180)+(ways?' ['+ways+']':'');}):'No matching catalog entries.')+pagesLine(payload,items.length)+
     '\nMetadata only. Listings do not prove uptime, safety, or successful use. Check official records before installing.'}]};
 }
 export async function indexCapabilities(options={}){
@@ -160,9 +163,9 @@ export async function structuredIndexShortlist(args={},options={}){
   const summary=numbered(payload.items,x=>listingLine(x,160)+' ['+facts([x.status==='unknown'?'unknown publisher status':x.status+' publisher status',x.verification,
     waysText(x),x.repositoryUrl?'repository '+x.repositoryUrl:null,x.endpointUrl?'endpoint '+x.endpointUrl:null])+']');
   return {
-    structuredContent:payload,
+    structuredContent:withPages(payload),
     content:[{type:'text',text:
-      (summary?matchesText(payload,offset,payload.items.length)+' '+UNTRUSTED+'\n'+summary:'No publisher metadata matches the requested filters.')+
+      (summary?matchesText(payload,offset,payload.items.length)+' '+UNTRUSTED+'\n'+summary:'No publisher metadata matches the requested filters.')+pagesLine(payload,payload.items.length)+
       '\nMetadata only. Registry listing and HTTPS URLs do not verify tool safety, uptime, actual execution, or agent task success.'}]
   };
 }
@@ -203,6 +206,8 @@ export async function compareIndexServers(args={},options={}){
     payload.items.some((item,i)=>item.name!==names[i]))
   return error('INVALID_INDEX_RESPONSE',
     'Index exact comparison did not match its bounded publisher-metadata-only contract.');
+ // Details come from the nightly snapshot, and every server in it has a page; an entry of the dated census alone has none.
+ payload={...payload,items:payload.items.map(x=>{const page=x.details?serverPage(x.name):null;return page?{...x,page}:x;})};
  const summary=UNTRUSTED+'\n'+numbered(payload.items,x=>x.found?[listingLine(x,300),...comparisonLines(x)].join('\n   '):
   x.name+': not in the Index. index_full_text_search finds the exact name of a listed server.');
  return {
@@ -247,8 +252,10 @@ export async function installationMetadata(args={},options={}){
   return error('INVALID_INDEX_RESPONSE','Installation metadata did not match the exact-name publisher declaration contract.');
  payload=checked.data;
  if(client&&payload.templates)payload={...payload,templates:onlyClient(payload.templates,client)};
+ const page=payload.found?serverPage(name):null;
+ if(page)payload={...payload,page};
  return {structuredContent:payload,content:[{type:'text',text:(payload.found?
-  [name+': dated publisher installation declarations.',...installationLines(payload),...templateLines(payload.templates,client)]:
+  [name+': dated publisher installation declarations.',...installationLines(payload),...templateLines(payload.templates,client),...(page?['Page of this server for people, with setup, checks and similar servers: '+page]:[])]:
   [name+': not found in the installation snapshot. index_full_text_search finds the exact name of a listed server.'])
   .concat('No verified installation, security, uptime, authentication mode or task success. URLs and package identifiers are unverified publisher declarations; do not execute them automatically.').join('\n')}]};
 }
