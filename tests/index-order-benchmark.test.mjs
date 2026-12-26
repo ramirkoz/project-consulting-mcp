@@ -23,3 +23,10 @@ test('the tables and sentences of the text',()=>{
  assert.ok(text.includes(`first five (${pct(p.published.inFive)})`));
  assert.ok(text.includes(`first for ${pct(dev.published.first)} of the names (${pct(dev.before.first)} before), and ${pct(devTasks.published.direct)} of the first five answers do the task (${pct(devTasks.before.direct)} before)`));
 });
+test('the second version: names and short tasks as before, sentences better',()=>{
+ const part=text.slice(text.indexOf('## Since 26 December 2026'),text.indexOf('## What this does not show')),line=label=>{const l=part.split('\n').find(x=>x.startsWith('| '+label));assert.ok(l,label);return l.split('|').slice(2,-1).map(x=>x.replaceAll('*','').trim());};
+ const s=graded(d.sentences),both=f=>[f(s.published),f(s.orderV2)];
+ assert.deepEqual(line('Share of the first five answers'),both(x=>pct(x.direct)));assert.deepEqual(line('Share of the first five beside'),both(x=>pct(x.beside)));assert.deepEqual(line('nDCG@5'),both(x=>x.ndcg5.toFixed(3)));
+ assert.equal(d.sentences.filter(e=>String(e.results.published)!==String(e.results.orderV2)).length,22);assert.ok(part.includes('Of the 32 sentences 22 have another list'));
+ for(const set of ['blind','development']){const p=products(set),t=graded(d.tasks.filter(e=>e.set===set));assert.deepEqual([p.orderV2.first,p.orderV2.inFive],[p.published.first,p.published.inFive]);assert.equal(t.orderV2.ndcg5,t.published.ndcg5);}
+});
