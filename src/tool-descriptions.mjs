@@ -9,10 +9,10 @@ export const TOOL_TITLES=Object.freeze({
  project_consulting_discover:'Documentation and tool list'
 });
 export const TOOL_DESCRIPTIONS=Object.freeze({
- index_full_text_search:'Finds MCP servers for a task or by name: a product, keywords, a short sentence or an exact identifier, searched in the nightly snapshot of the Official MCP Registry (about 100,000 servers). '+
+ index_full_text_search:'Finds MCP servers for a task or by name: a product, keywords, a short sentence or an exact identifier, searched in the nightly snapshot of the Official MCP Registry (100,000+ servers). '+
   'Returns pages of matches ordered by published rules, with a total count. Each result says how the server runs (remote endpoint, npm, PyPI, container image) and whether a secret is required, plus the Index\u2019s own dated live check '+
-  'and quality signals: published checks passed and warnings such as a known advisory or an archived repository (liveChecks: false or qualitySignals: false omits them). '+
-  'constraints choose from the whole catalog by deployment, package type, required secret and status; explain: true adds which fields matched. '+
+  'and quality signals: checks passed and warnings such as a known advisory or an archived repository (liveChecks: false or qualitySignals: false omits them). '+
+  'constraints choose from the whole catalog by deployment, package type, required secret, status and age of the listing; explain: true adds which fields matched. '+
   'Public names and generic keywords are enough; secrets and personal data are not needed. Publisher metadata only: no proof of installation, safety, uptime or task success.',
  index_search_mcp_servers:'Plain keyword search with short answers: the same nightly catalog and order as the full-text search, without its constraints, live checks and quality signals; with offset paging and a total count. '+
   'Listings are not proof of safety, uptime or task success.',
@@ -32,7 +32,7 @@ export const TOOL_DESCRIPTIONS=Object.freeze({
  index_similar_servers:'Alternatives to one MCP server, given by its exact name: the active servers of the nightly catalog whose public listings have the most in common with its own, ordered by published rules. '+
   'Each result names the shared terms and says whether the listings are close or only related, whether publisher or repository are the same, how the server runs and whether a secret is required, '+
   'plus the Index\u2019s own dated live check and quality signals (liveChecks: false or qualitySignals: false omits them). '+
-  'constraints choose from the whole catalog by deployment, package type, required secret and status. '+
+  'constraints choose from the whole catalog by deployment, package type, required secret, status and age of the listing. '+
   'Likeness of texts only: no proof that one server can replace another, and no installation, uptime, safety or task-success verification.',
  coster_export_guide:'Step-by-step instructions for exporting AI API usage and cost files from a provider\u2019s own console: OpenAI, OpenRouter, Anthropic, Google Gemini, Together AI or Fireworks AI. '+
   'Static text from the documentation of the Coster cost audit; unrelated to MCP server search. Reads no files and sends no data.',

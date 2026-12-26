@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Project Consulting Index — Agent API: search, similar servers, facts by server and by topic",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Free read-only publisher metadata discovery. The POST routes answer non-browser HTTP clients only. No private financial or personal information in search terms; server/provider logging is not guaranteed absent. Results are candidates, not verification of installation, uptime or task success."
   },
   "servers": [
@@ -92,6 +92,21 @@
                               "type": "boolean"
                             }
                           }
+                        },
+                        "refinement": {
+                          "type": "object",
+                          "description": "Which constraints are accepted now.",
+                          "properties": {
+                            "constraints": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "constraintsAvailable": {
+                              "type": "boolean"
+                            }
+                          }
                         }
                       }
                     },
@@ -175,6 +190,10 @@
                         "data": {
                           "const": "https://pc.zp.ua/index/topics/<topic>/data.json"
                         },
+                        "feed": {
+                          "const": "https://pc.zp.ua/index/topics/<topic>/feed.xml",
+                          "description": "Atom feed of the new servers of one topic. Absent in answers of an earlier service."
+                        },
                         "method": {
                           "const": "GET"
                         },
@@ -256,7 +275,7 @@
                     "type": "object",
                     "additionalProperties": false,
                     "minProperties": 1,
-                    "description": "Choose from the whole catalog by what publishers declare. packageTypes does not go together with deployment remote.",
+                    "description": "Choose from the whole catalog by what publishers declare, by the status and by the age of the listing. packageTypes does not go together with deployment remote.",
                     "properties": {
                       "deployment": {
                         "enum": [
@@ -284,6 +303,12 @@
                       },
                       "activeOnly": {
                         "type": "boolean"
+                      },
+                      "addedWithinDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 30,
+                        "description": "Only servers that the nightly reading of the registry first saw within so many last days. Each result then has addedOn. Accepted while the constraints named in the capabilities include it."
                       }
                     }
                   },
@@ -388,7 +413,13 @@
                     "catalogRows": {
                       "type": "integer",
                       "minimum": 1,
-                      "maximum": 200000
+                      "maximum": 200000,
+                      "description": "Servers in the catalog. Stops at 200,000 for the sake of earlier clients."
+                    },
+                    "catalogServers": {
+                      "type": "integer",
+                      "minimum": 200001,
+                      "description": "The size of a catalog of more than 200,000 servers; absent for a smaller one."
                     },
                     "refreshStatus": {
                       "enum": [
@@ -517,6 +548,76 @@
                           "orderedBy": {
                             "type": "object",
                             "description": "Facts behind the place of this result: https://pc.zp.ua/index/ranking/"
+                          },
+                          "addedOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date",
+                            "description": "The day the Index first saw this server; only with addedWithinDays."
+                          }
+                        }
+                      }
+                    },
+                    "refinement": {
+                      "type": "object",
+                      "description": "Only with constraints or explain: what was applied, how many servers of the catalog fit, which constraint left out how many of the best candidates, and up to three of these as alternatives.",
+                      "properties": {
+                        "constraintsApplied": {
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "addedUntil": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "With addedWithinDays: the day it counts back from, the newest night the Index has compared."
+                        },
+                        "serversFittingConstraints": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "excluded": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "alternatives": {
+                          "type": "array",
+                          "maxItems": 3,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "exclusion"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "exclusion": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        },
+                        "suggestions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
                           }
                         }
                       }
@@ -692,7 +793,7 @@
                     "type": "object",
                     "additionalProperties": false,
                     "minProperties": 1,
-                    "description": "Choose from the whole catalog by what publishers declare. packageTypes does not go together with deployment remote.",
+                    "description": "Choose from the whole catalog by what publishers declare, by the status and by the age of the listing. packageTypes does not go together with deployment remote.",
                     "properties": {
                       "deployment": {
                         "enum": [
@@ -720,6 +821,12 @@
                       },
                       "activeOnly": {
                         "type": "boolean"
+                      },
+                      "addedWithinDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 30,
+                        "description": "Only servers that the nightly reading of the registry first saw within so many last days. Each result then has addedOn. Accepted while the constraints named in the capabilities include it."
                       }
                     }
                   },
@@ -934,6 +1041,14 @@
                               ]
                             },
                             "description": "Those of them that declare no required secret."
+                          },
+                          "addedOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date",
+                            "description": "The day the Index first saw this server; only with addedWithinDays."
                           }
                         }
                       }
@@ -943,6 +1058,11 @@
                         "object",
                         "null"
                       ]
+                    },
+                    "addedUntil": {
+                      "type": "string",
+                      "format": "date",
+                      "description": "With addedWithinDays: the day it counts back from."
                     },
                     "serversFittingConstraints": {
                       "type": "integer",
@@ -956,7 +1076,13 @@
                     "catalogRows": {
                       "type": "integer",
                       "minimum": 1,
-                      "maximum": 200000
+                      "maximum": 200000,
+                      "description": "Servers in the catalog. Stops at 200,000 for the sake of earlier clients."
+                    },
+                    "catalogServers": {
+                      "type": "integer",
+                      "minimum": 200001,
+                      "description": "The size of a catalog of more than 200,000 servers; absent for a smaller one."
                     },
                     "catalogGeneratedAt": {
                       "type": "string",
@@ -1316,7 +1442,7 @@
       "get": {
         "operationId": "listMcpTopics",
         "summary": "All topics that have a page",
-        "description": "Products and tasks, such as PostgreSQL, Google Sheets or invoices, in groups, with their names in English and Ukrainian.",
+        "description": "Products and tasks, such as PostgreSQL, Google Sheets or invoices, in groups, with their names in English and Ukrainian. With the number of active servers of each topic, and how many of them are new.",
         "responses": {
           "200": {
             "description": "List of topics",
@@ -1359,6 +1485,23 @@
                         }
                       }
                     },
+                    "numbers": {
+                      "type": "object",
+                      "description": "What the numbers of the topics mean, and until: the newest night they know.",
+                      "properties": {
+                        "until": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date"
+                        },
+                        "catalogGeneratedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
                     "topics": {
                       "type": "array",
                       "items": {
@@ -1381,6 +1524,18 @@
                           },
                           "group": {
                             "type": "string"
+                          },
+                          "servers": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "newIn7Days": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "newIn30Days": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         }
                       }
@@ -1590,6 +1745,149 @@
                           "page": {
                             "type": "string",
                             "format": "uri"
+                          },
+                          "addedOn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date",
+                            "description": "The day the Index first saw this server, if within the last 30 days."
+                          }
+                        }
+                      }
+                    },
+                    "new": {
+                      "type": "object",
+                      "description": "Servers first seen in the last 30 days, newest first. Absent while the days are not known.",
+                      "properties": {
+                        "last7Days": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "last30Days": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "until": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "feed": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "shown": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 50
+                        },
+                        "items": {
+                          "type": "array",
+                          "maxItems": 50,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "name",
+                              "status",
+                              "title",
+                              "description",
+                              "offers",
+                              "offersWithoutRequiredSecret",
+                              "page"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9./_:-]{1,159}$"
+                              },
+                              "status": {
+                                "enum": [
+                                  "active",
+                                  "deprecated",
+                                  "deleted",
+                                  "unknown"
+                                ]
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "description": {
+                                "type": "string"
+                              },
+                              "offers": {
+                                "type": "array",
+                                "items": {
+                                  "enum": [
+                                    "remote",
+                                    "npm",
+                                    "pypi",
+                                    "oci",
+                                    "mcpb",
+                                    "nuget",
+                                    "package"
+                                  ]
+                                },
+                                "description": "Ways to run it that the publisher declares."
+                              },
+                              "offersWithoutRequiredSecret": {
+                                "type": "array",
+                                "items": {
+                                  "enum": [
+                                    "remote",
+                                    "npm",
+                                    "pypi",
+                                    "oci",
+                                    "mcpb",
+                                    "nuget",
+                                    "package"
+                                  ]
+                                },
+                                "description": "Those of them that declare no required secret."
+                              },
+                              "version": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "repositoryUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "endpointUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "stars": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "liveCheck": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ]
+                              },
+                              "page": {
+                                "type": "string",
+                                "format": "uri"
+                              },
+                              "addedOn": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date",
+                                "description": "The day the Index first saw this server, if within the last 30 days."
+                              }
+                            }
                           }
                         }
                       }
@@ -1617,6 +1915,49 @@
                       "const": false
                     }
                   }
+                }
+              }
+            }
+          },
+          "301": {
+            "description": "The same facts under the exact spelling of the name"
+          },
+          "404": {
+            "description": "No such name"
+          },
+          "429": {
+            "description": "The limit shared by all users is used up; Retry-After says when to come back"
+          },
+          "503": {
+            "description": "No catalog right now; Retry-After says when to come back"
+          }
+        }
+      }
+    },
+    "/index/topics/{topic}/feed.xml": {
+      "get": {
+        "operationId": "getNewMcpServersOfTopic",
+        "summary": "Atom feed of the new MCP servers of one topic",
+        "description": "Up to 50 active servers of the topic that the nightly reading of the registry first saw in the last 30 days, newest first. Each entry leads to the page of the server. Listings, not a recommendation.",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "description": "A topic of /index/topics/data.json, such as postgresql. Other common names lead there.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Atom feed",
+            "content": {
+              "application/atom+xml": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }

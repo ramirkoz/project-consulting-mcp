@@ -60,10 +60,10 @@ test('similar servers name them; a server that is not found has no page',async()
 });
 test('capabilities and the product overview say where the pages are',()=>{
  const p=capabilitiesProjection({...CAPABILITIES,...OFFER});
- assert.deepEqual(p.pages,{servers:SERVER_PAGES,topics:'https://pc.zp.ua/index/topics/'});assert.ok(indexCapabilitiesOutputSchema.safeParse(p).success);
+ assert.deepEqual(p.pages,{servers:SERVER_PAGES,topics:'https://pc.zp.ua/index/topics/',newByTopic:null});assert.ok(indexCapabilitiesOutputSchema.safeParse(p).success);
  assert.match(capabilitiesText(p),/\n- Pages of the website with the same facts \(data\.json after an address gives them to programs\): one server https:\/\/pc\.zp\.ua\/index\/server\/\{name\}\/; servers by topic https:\/\/pc\.zp\.ua\/index\/topics\/\n/);
  for(const offered of [{},{freeAgentServerPages:{address:'https://example.com/<name>/'},freeAgentTopicPages:'yes'}]){
-  const none=capabilitiesProjection({...CAPABILITIES,...offered});assert.deepEqual(none.pages,{servers:null,topics:null});assert.doesNotMatch(capabilitiesText(none),/Pages of the website/);
+  const none=capabilitiesProjection({...CAPABILITIES,...offered});assert.deepEqual(none.pages,{servers:null,topics:null,newByTopic:null});assert.doesNotMatch(capabilitiesText(none),/Pages of the website/);
  }
  const d=discoverProducts();assert.ok(productDiscoveryOutputSchema.safeParse(d.structuredContent).success);
  assert.deepEqual([d.structuredContent.products[1].serverPages,d.structuredContent.products[1].topicPages],[SERVER_PAGES,'https://pc.zp.ua/index/topics/']);

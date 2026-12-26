@@ -17,12 +17,12 @@
     "url": "https://github.com/ramirkoz/project-consulting-mcp",
     "source": "github"
   },
-  "version": "0.1.20",
+  "version": "0.1.21",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ramirkoz/project-consulting-mcp",
-      "version": "0.1.20",
+      "version": "0.1.21",
       "transport": {
         "type": "stdio"
       }
