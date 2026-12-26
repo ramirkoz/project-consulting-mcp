@@ -1,0 +1,173 @@
+{
+ "about": "Why each tool of https://mcp.pc.zp.ua/mcp carries its hints, for the review form of the plugin directory of ChatGPT and Codex. The hints themselves are set in src/tools.mjs.",
+ "tools": {
+  "search": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Looks up public MCP servers in the nightly catalog by keywords and returns names with links. The words of a search are not stored; the service only adds one to a daily count of requests."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The results are entries that thousands of independent publishers wrote in the public MCP registry, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "A search has nothing to delete, overwrite, send or buy, whatever is typed."
+   }
+  },
+  "fetch": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Returns the public record of one server from the catalog. The name or page address in the input is only used to find the record; the tool does not open addresses given by a user."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The record was written by its publisher, and the dated facts about its package and repository come from the open internet, read from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It reads one record. The server behind the record is not contacted, installed or changed."
+   }
+  },
+  "index_full_text_search": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Runs a search with filters and pages over the nightly catalog and returns the matches. The words of a search are not stored; the service only adds to daily totals."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The matches are listings of independent publishers from the public MCP registry, with dated checks of public addresses, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "Every input only narrows, orders or pages a list of results. None of them leads to a change."
+   }
+  },
+  "index_search_mcp_servers": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "A plain keyword search over the same nightly catalog, with a total count and pages. It returns text and changes nothing."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The results are listings that independent publishers wrote in the public MCP registry, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It can only look up entries. There is no input that edits, removes or sends anything."
+   }
+  },
+  "index_shortlist_mcp_servers": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Keeps the matches of a keyword search that have a public repository or endpoint link and returns these links. It does not open them."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The listings and links come from independent publishers in the public MCP registry, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "The tool filters a list. It does not contact, start or change the servers it names."
+   }
+  },
+  "index_compare_mcp_servers": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Puts the public records of two to four named servers side by side and returns them as text and data."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The records come from independent publishers and from dated public facts about their packages and repositories, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It only reads records. The compared servers are not contacted, started or changed."
+   }
+  },
+  "index_installation_metadata": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Returns the packages, addresses and settings that a publisher declared, and on request a configuration template as text. It installs nothing, writes no file and runs no command."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The declarations were written by the publisher of the server in the public MCP registry, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "The template is text with placeholders instead of secrets, for the user to review. Nothing is installed, replaced or removed on a computer or in an account."
+   }
+  },
+  "index_capabilities": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Reports the current state of the service: which tools work, how fresh the data is and which request limits apply."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The state is read over the internet from pc.zp.ua and includes counts of public registry entries."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It takes no input and only reports; there is nothing it could change."
+   }
+  },
+  "index_catalog_changes": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Returns the published daily logs of the public MCP registry for the last one to seven days."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The logs name servers that independent publishers added, changed or withdrew, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It reports changes that others made in the registry. It cannot add, change or remove an entry itself."
+   }
+  },
+  "index_similar_servers": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Compares the public listing of one named server with the other listings of the nightly catalog and returns the closest ones."
+   },
+   "openWorldHint": {
+    "value": true,
+    "why": "The listings were written by independent publishers in the public MCP registry, read over the internet from pc.zp.ua."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It returns suggestions as text. No server is contacted, installed, replaced or removed."
+   }
+  },
+  "coster_export_guide": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Returns written steps for exporting one’s own usage and cost files from the console of an AI provider. The tool performs none of these steps."
+   },
+   "openWorldHint": {
+    "value": false,
+    "why": "Static text that ships with the server. It makes no request, and the console of a provider is not opened."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It has no access to accounts, files or keys. The steps it describes are read-only exports that the user does alone."
+   }
+  },
+  "project_consulting_discover": {
+   "readOnlyHint": {
+    "value": true,
+    "why": "Returns links to the documentation, the list of tools and their limits."
+   },
+   "openWorldHint": {
+    "value": false,
+    "why": "Static data of the package. It makes no request and searches nothing outside."
+   },
+   "destructiveHint": {
+    "value": false,
+    "why": "It takes no input and returns the same text every time."
+   }
+  }
+ }
+}
