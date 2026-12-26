@@ -36,7 +36,7 @@ The Index tools read a daily copy of the official MCP registry and add their own
 
 ## Answer
 
-Give up to five servers with the exact name, what it does, local or remote, the settings it needs, and the warnings with their dates. Name the strongest candidate and why, and what is still unknown.
+Give up to five servers with the exact name, linked to its page `https://pc.zp.ua/index/server/<exact name>/`, what it does, local or remote, the settings it needs, and the warnings with their dates. Name the strongest candidate and why, and what is still unknown.
 
 For "how do I add it", show the configuration of the person's own app from `index_installation_metadata` and name the placeholders to fill in. If it is marked incomplete, say what is missing and point to the repository of the publisher.
 
