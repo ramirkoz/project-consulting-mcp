@@ -1,5 +1,9 @@
 # Project Consulting MCP — Index для AI-агентів
 
+[![Codex відповідає на запитання про сервери PostgreSQL за допомогою інструментів цього сервера](https://pc.zp.ua/index/demo/index-demo-20261226-poster.png)](https://pc.zp.ua/index/demo/#uk)
+
+[Вісім справжніх запитань у Codex](https://pc.zp.ua/index/demo/#uk), фільмом і письмово.
+
 Безкоштовні MCP-інструменти пошуку та порівняння MCP-серверів, а також довідка про експорт витрат на AI. Index і Coster залишаються безкоштовними.
 
 **Підключення:** [покрокова інструкція з прикладами запитів](https://pc.zp.ua/index/connect/#uk) для Claude, Claude Code, ChatGPT, VS Code, Codex і Gemini CLI · [приватність](https://pc.zp.ua/index/privacy/#uk): що ми отримуємо і зберігаємо · [умови використання](https://pc.zp.ua/index/terms/#uk).
