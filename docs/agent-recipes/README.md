@@ -206,7 +206,7 @@ console.log({
 
 For other integration environments, see [the OpenAPI 3.1 HTTP contract](../../integrations/openapi/index-agent-fts.openapi.json). The service accepts an integer limit 1–24, a search of 2–160 characters (up to 12 tokens), and a maximum 1024 UTF-8-byte JSON request body. Without `offset`, as in the example, `totalMatches` is null; with `"offset":0` the answer has `selectionScope` `whole_catalog_pages`, the number of matches, `hasMore` and `nextOffset`. Use public generic terms and no query parameters, no browser Origin or Sec-Fetch headers. A 429 or other error means stop; do not attempt to bypass limits.
 
-## Configure Coster Local 0.0.11 for explicitly selected export files
+## Configure Coster Local 0.0.13 for explicitly selected export files
 
 This **separate** local stdio package needs Node.js 24+. The owner selects supported CSV/JSON export files before startup and approves the resulting minimized financial summary being available to the chosen client. Replace the example path on the owner's device only; never commit a real path to the public documentation.
 
@@ -215,7 +215,7 @@ This **separate** local stdio package needs Node.js 24+. The owner selects suppo
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.11", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.13", "--file=/absolute/path/export.csv"]
     }
   }
 }
@@ -231,7 +231,7 @@ The audit uses the startup-selected inputs only. It accepts up to 16 CSV/JSON fi
 
 Keep provider totals separate; report status, periods, exclusions and missing evidence before drawing conclusions. Amounts in USD micro-units convert by dividing by 1,000,000; null means unknown rather than zero. Avoid inferred savings, fabricated values or automatic account changes.
 
-See [the released Coster Local package](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) and [local audit skill](../../skills/coster-local-billing-audit/SKILL.md).
+See [the released Coster Local package](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.13) and [local audit skill](../../skills/coster-local-billing-audit/SKILL.md).
 
 ## Agent Skills
 

@@ -38,7 +38,7 @@ Browse the [Index MCP listing on Glama](https://glama.ai/mcp/servers/ramirkoz/pr
 | --- | --- | --- |
 | Discover and compare MCP servers using public metadata | [Index / Project Consulting MCP 0.1.21](https://www.npmjs.com/package/@ramirkoz/project-consulting-mcp/v/0.1.21) | Node.js 20+, local stdio; selected tools use the Index HTTPS API |
 | The same Index tools from a remote MCP client | `https://mcp.pc.zp.ua/mcp` | MCP Streamable HTTP, no sign-in, read-only |
-| Audit selected local AI billing CSV or JSON files | [Coster Local 0.0.11](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.11) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
+| Audit selected local AI billing CSV or JSON files; estimate and compare selected Claude Code and Codex sessions (CLI) | [Coster Local 0.0.13](https://www.npmjs.com/package/@ramirkoz/coster-local/v/0.0.13) | Node.js 24+, local stdio; no audit-time network requests by the audit implementation |
 
 These are independent packages, not two modes of one server. Index has ten tools and Coster Local has one. Both are free. Index tools are also served at the remote endpoint above; Coster Local runs only on your machine. Neither grants research consent or accepts payments.
 
@@ -162,11 +162,13 @@ Coster Web Free Audit and Full Report are free; Full Report requires explicit Re
 
 **New in 0.1.7:** `index_full_text_search` accepts an optional `explain` flag and closed `constraints` (deployment, package types, no declared required secrets, active only). `index_installation_metadata` accepts optional `templates: true` and returns per-client configuration templates (Claude Code, Claude Desktop, VS Code, Codex, Gemini CLI, Cline, Zed, Devin) with secrets as placeholders only. The templates are publisher declarations: never run them automatically. Tool names are unchanged.
 
-## Separate Coster Local MCP 0.0.11
+## Separate Coster Local MCP 0.0.13
 
-[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.11) · MIT license · Node.js 24+.
+[Official Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.ramirkoz%2Fcoster-local/versions/0.0.13) · MIT license · Node.js 24+.
 
 Since 0.0.3 Coster Local reads FOCUS 1.x billing exports. AI services from them are reported under closed labels such as `Amazon Bedrock (FOCUS)`; any other service appears as `Other AI service (FOCUS)`. Since 0.0.4 it also reports partner and open models billed through Vertex AI in the Google Cloud billing export (Claude, Llama, DeepSeek, Qwen and others) under one closed label, `Vertex AI partner and open models`. Since 0.0.5 it also reads the DeepSeek Platform monthly usage export (usage and cost CSV files; user ids and API keys are never read into results). Since 0.0.6 it also reads the xAI account usage CSV (Billing Item ID, Usage JSON, Pricing Contracted; public examples cover Grok products; e-mails and principal ids are never read into results). Since 0.0.7 the `coster_local_audit` tool takes an optional `budgetUsd` (CLI: `--budget-usd=N`, exit code 3 when a provider is over): each provider's billed total for the export period is marked `WITHIN`, `EXCEEDED` or `UNKNOWN`; totals are never combined and the limit is not stored. Since 0.0.8, exports with daily rows from the first day of the month also give each provider a month-end projection, and the budget adds a pace: `ON_TRACK`, `AT_RISK` or `PROJECTED_TO_EXCEED`. Since 0.0.9, savings screens use the versioned price catalog (list prices checked on 2026-12-24, with effective dates) and the summary names the price date in `prices.snapshot`. Since 0.0.10, each provider carries `listPrice`: counts of billed models whose cost matches, is below or is above the list prices of the billing period (no model names; a gap is a reason to check the invoice, not proof of an overcharge). Since 0.0.11 it also reads the Together AI cost analytics CSV (Date, Line Item, Dimensions, Quantity, Unit Price (USD), Amount (USD)): billed amounts by line item and day. Token counts are not derived because the unit of Quantity is not documented. It also reads the Fireworks AI usage costs CSV from firectl billing export-usage-costs: rated subtotals by model and day, not the invoice; no token counts, and account, user and API key ids are never returned. 0.0.11 also fixes Google Cloud Cost Table exports whose cost column is headed "Cost (USD)": earlier versions found no Gemini or Vertex partner total in them. When an export has no request counts and a model's input passes its long-context threshold, `listPrice` now counts it as a range (`withinRange`) instead of pricing every token at the long-context rate.
+
+Since 0.0.12 the CLI also counts the tokens of one selected Claude Code or Codex session log and estimates its cost from your own rates (`session`, in English or Ukrainian). Since 0.0.13 it compares projects by their estimates (`projects`) and sets a daily USD API bill of OpenAI or Anthropic against session usage (`billing`), in English, Ukrainian or JSON. These commands are CLI only: the MCP tool reads billing exports and nothing else, and no command looks for logs on its own. An estimate is not a payment. [Commands and examples](https://pc.zp.ua/developers/en/#projects-cli).
 
 After choosing a trusted local MCP client, configure the separate server with an explicit owner-selected file:
 
@@ -175,7 +177,7 @@ After choosing a trusted local MCP client, configure the separate server with an
   "mcpServers": {
     "coster-local": {
       "command": "npx",
-      "args": ["-y", "@ramirkoz/coster-local@0.0.11", "--file=/absolute/path/export.csv"]
+      "args": ["-y", "@ramirkoz/coster-local@0.0.13", "--file=/absolute/path/export.csv"]
     }
   }
 }
